@@ -21,7 +21,7 @@ export interface ClockTime {
 export type DateStyle = 'long' | 'full' | 'medium' | 'short' | 'numeric';
 
 // @public
-export type ErrorCode = 'INVALID_TYPE' | 'OUT_OF_RANGE' | 'INVALID_FORMAT' | 'UNKNOWN_OPERATOR' | 'PRECISION_LOSS' | 'AMBIGUOUS';
+export type ErrorCode = 'INVALID_TYPE' | 'OUT_OF_RANGE' | 'INVALID_FORMAT' | 'UNKNOWN_OPERATOR' | 'PRECISION_LOSS';
 
 // @public
 export function formatDate(date: string | CalendarDate | Date, style?: DateStyle): string;
@@ -62,7 +62,7 @@ export type SafeParseResult<T> = {
 export function safeParseTime(text: unknown): SafeParseResult<ClockTime>;
 
 // @public
-export const SPEC_VERSION = "0.10.0";
+export const SPEC_VERSION = "0.11.0";
 
 // @public
 export function spellTime(time: string | ClockTime | Date): string;
