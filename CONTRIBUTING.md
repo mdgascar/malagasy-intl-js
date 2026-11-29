@@ -1,7 +1,7 @@
 # Contributing to mdg-utils-js
 
 A stranger should be able to make a correct contribution in one evening. If something here
-slows you down, that is a bug — please open an issue.
+slows you down, that is a bug, please open an issue.
 
 The [organisation guide](https://github.com/mdgascar/.github/blob/main/CONTRIBUTING.md)
 and [Code of Conduct](https://github.com/mdgascar/.github/blob/main/CODE_OF_CONDUCT.md)
@@ -77,8 +77,8 @@ together, so `words` 0.3.0 always goes with `utils` 0.3.0. Spec bumps follow the
 | New data (operator, prefix, word)    | minor | minor                                  |
 | New helper function                  | minor | minor                                  |
 | Output changes for an existing input | major | major                                  |
-| Function renamed or removed          | —     | major (deprecated for one minor first) |
-| Minimum language version raised      | —     | major                                  |
+| Function renamed or removed          | none  | major (deprecated for one minor first) |
+| Minimum language version raised      | none  | major                                  |
 
 Each package README states the spec version it implements; CI fails if it does not match.
 

@@ -1,7 +1,7 @@
 # mdg-utils-js
 
-Small, dependency-free JavaScript helpers for Malagasy data — number words, phone numbers,
-Ariary amounts and dates — built from **one shared spec** so every language behaves the same.
+Small, dependency-free JavaScript helpers for Malagasy data, number words, phone numbers,
+Ariary amounts and dates, built from **one shared spec** so every language behaves the same.
 
 [![CI](https://github.com/mdgascar/mdg-utils-js/actions/workflows/ci.yml/badge.svg)](https://github.com/mdgascar/mdg-utils-js/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@mdgascar/utils?label=%40mdgascar%2Futils)](https://www.npmjs.com/package/@mdgascar/utils)
@@ -60,7 +60,7 @@ docs/                coding handbook
 
 ## Contributing
 
-Data and test vectors go to [mdg-utils-spec](https://github.com/mdgascar/mdg-utils-spec) — no code needed. Code changes: start with
+Data and test vectors go to [mdg-utils-spec](https://github.com/mdgascar/mdg-utils-spec), no code needed. Code changes: start with
 [CONTRIBUTING.md](CONTRIBUTING.md) and issues labelled
 [`good first issue`](https://github.com/mdgascar/mdg-utils-js/labels/good%20first%20issue) or
 [`no-code`](https://github.com/mdgascar/mdg-utils-js/labels/no-code).

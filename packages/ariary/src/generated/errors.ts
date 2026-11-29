@@ -1,4 +1,4 @@
-// GENERATED — edit spec/ instead. Run `just codegen` to refresh.
+// GENERATED: edit spec/ instead. Run `just codegen` to refresh.
 
 /** Version of the shared spec this code was generated from. */
 export const SPEC_VERSION = '0.10.0';
