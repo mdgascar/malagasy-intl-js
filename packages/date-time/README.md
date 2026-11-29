@@ -4,7 +4,7 @@ Malagasy dates and times: write `23 Novambra 2026` and read it back, say the tim
 (`amin'ny roa sy telopolo minitra tolakandro`), month and weekday names.
 Zero dependencies, ESM + CommonJS + types.
 
-Implements spec 0.13.0.
+Implements spec 0.14.0.
 
 ```sh
 npm install @mdgascar/date-time

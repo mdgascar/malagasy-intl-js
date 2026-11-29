@@ -1,6 +1,6 @@
 // GENERATED: edit spec/ instead. Run `just codegen` to refresh.
 
-// From spec/modules/number-words/data.yaml, spec 0.13.0.
+// From spec/modules/number-words/data.yaml, spec 0.14.0.
 
 /** @internal */
 export const ZERO_WORD = 'aotra' as const;
