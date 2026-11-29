@@ -48,24 +48,24 @@ export default tseslint.config(
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules: {
-      // Rule 1 — names carry the meaning
+      // Rule 1: names carry the meaning
       '@typescript-eslint/naming-convention': ['error', ...namingRules],
       'id-length': [
         'error',
         { min: MIN_IDENTIFIER_LENGTH, exceptions: ['i', 'n', '_'], properties: 'never' },
       ],
-      // Rule 2 — one function, one job
+      // Rule 2: one function, one job
       complexity: ['error', MAX_COMPLEXITY],
       'max-params': ['error', MAX_PARAMS],
       'max-depth': ['error', MAX_DEPTH],
-      // Rule 4 — immutable data
+      // Rule 4: immutable data
       'prefer-const': 'error',
       'no-param-reassign': ['error', { props: true }],
       '@typescript-eslint/prefer-readonly': 'error',
-      // Rule 5 — strict types
+      // Rule 5: strict types
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/explicit-module-boundary-types': 'error',
-      // Rule 6 — no magic values anywhere (library, tools, tests): name every literal
+      // Rule 6: no magic values anywhere (library, tools, tests): name every literal
       '@typescript-eslint/no-magic-numbers': [
         'error',
         {
@@ -79,7 +79,7 @@ export default tseslint.config(
           ignoreReadonlyClassProperties: true,
         },
       ],
-      // Performance — regexes built once
+      // Performance: regexes built once
       'prefer-regex-literals': ['error', { disallowRedundantWrapping: true }],
     },
   },
@@ -92,7 +92,7 @@ export default tseslint.config(
       'n/no-unsupported-features/es-syntax': 'error',
       'n/no-unsupported-features/es-builtins': 'error',
       'n/no-unsupported-features/node-builtins': 'error',
-      // Rule 2 — about 20 lines max, no flag arguments
+      // Rule 2: about 20 lines max, no flag arguments
       'max-lines-per-function': [
         'error',
         { max: MAX_FUNCTION_LINES, skipBlankLines: true, skipComments: true },
@@ -108,7 +108,7 @@ export default tseslint.config(
           message: 'No inheritance hierarchies: share logic with small internal functions.',
         },
       ],
-      // Rule 3 — pure by default: no I/O, globals or hidden state
+      // Rule 3: pure by default: no I/O, globals or hidden state
       'no-console': 'error',
       'no-restricted-globals': ['error', 'process', 'window', 'document', 'globalThis'],
       'no-restricted-imports': [
@@ -127,7 +127,7 @@ export default tseslint.config(
         { object: 'Date', property: 'now', message: 'Pass the date in; library code is pure.' },
         { object: 'Math', property: 'random', message: 'Library code is deterministic.' },
       ],
-      // Rule 6 — no magic values: Malagasy values come from generated constants
+      // Rule 6: no magic values: Malagasy values come from generated constants
       // Public API docs are required, with one example
       'jsdoc/require-jsdoc': [
         'error',

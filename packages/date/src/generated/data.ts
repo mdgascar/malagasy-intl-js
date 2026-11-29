@@ -1,4 +1,4 @@
-// GENERATED — edit spec/ instead. Run `just codegen` to refresh.
+// GENERATED: edit spec/ instead. Run `just codegen` to refresh.
 
 // From spec/modules/date/data.yaml, spec 0.10.0.
 
