@@ -1,6 +1,6 @@
 {
   "name": "@mdgascar/malagasy-intl",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "description": "Every malagasy-intl module in one package: Malagasy number words, phone numbers, Ariary amounts and dates.",
   "license": "MIT",
   "author": "Mdgascar contributors",

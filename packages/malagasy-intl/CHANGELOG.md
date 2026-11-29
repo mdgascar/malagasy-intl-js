@@ -1,5 +1,18 @@
 # @mdgascar/utils
 
+## 0.13.1
+
+### Patch Changes
+
+- [#70](https://github.com/mdgascar/malagasy-intl-js/pull/70) [`d5b42a2`](https://github.com/mdgascar/malagasy-intl-js/commit/d5b42a2a1f91c1253894de90214f132089d9c484) Thanks [@johan-mickael](https://github.com/johan-mickael)! - First release of the renamed packages from CI, with npm provenance. 0.13.0 of
+  `number-words`, `phone-number`, `date-time` and `malagasy-intl` was published by hand without
+  provenance; 0.13.1 is the same code, built and signed by GitHub Actions. No behaviour change.
+- Updated dependencies [[`d5b42a2`](https://github.com/mdgascar/malagasy-intl-js/commit/d5b42a2a1f91c1253894de90214f132089d9c484)]:
+  - @mdgascar/number-words@0.13.1
+  - @mdgascar/phone-number@0.13.1
+  - @mdgascar/ariary@0.13.1
+  - @mdgascar/date-time@0.13.1
+
 ## 0.13.0
 
 ### Minor Changes
