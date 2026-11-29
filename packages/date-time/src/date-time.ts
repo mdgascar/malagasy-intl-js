@@ -19,7 +19,11 @@ const DATE_TIME_TEXT = /^(\d{4}-\d{2}-\d{2})[T ](\d{1,2}:\d{2})$/;
 const DATE_PLACE = '{1}';
 const TIME_PLACE = '{0}';
 
-function parts(input: unknown): readonly [string | CalendarDate | Date, string | ClockTime | Date] {
+const INVALID_INPUT_MESSAGE = 'Expected YYYY-MM-DDTHH:MM text, date-time fields or a Date.';
+
+function splitDateAndTime(
+  input: unknown,
+): readonly [string | CalendarDate | Date, string | ClockTime | Date] {
   if (typeof input === 'string') {
     const match = DATE_TIME_TEXT.exec(input);
     if (match === null) throw new MalagasyIntlError('INVALID_FORMAT', 'Expected YYYY-MM-DDTHH:MM.');
@@ -33,10 +37,7 @@ function parts(input: unknown): readonly [string | CalendarDate | Date, string |
       { hour, minute },
     ];
   }
-  throw new MalagasyIntlError(
-    'INVALID_TYPE',
-    'Expected YYYY-MM-DDTHH:MM text, date-time fields or a Date.',
-  );
+  throw new MalagasyIntlError('INVALID_TYPE', INVALID_INPUT_MESSAGE);
 }
 
 /**
@@ -60,7 +61,7 @@ export function spellDateTime(
   dateTime: string | CalendarDateTime | Date,
   style?: DateStyle,
 ): string {
-  const [date, time] = parts(dateTime);
+  const [date, time] = splitDateAndTime(dateTime);
   const dateText = formatDate(date, style);
   return DATE_TIME_PATTERN.replace(DATE_PLACE, dateText).replace(TIME_PLACE, spellTime(time));
 }

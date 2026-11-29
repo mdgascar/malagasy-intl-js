@@ -16,7 +16,7 @@ const TRAILING_DECIMAL_ZEROS = /\.?0+$/;
  * @param value - A non-negative finite number.
  * @returns Its digits: `1500.5` → `'1500.5'`, `1e-7` → `'0.0000001'`.
  */
-export function plainDecimal(value: number): string {
+export function toPlainDecimal(value: number): string {
   const text = String(value);
   const match = NEGATIVE_EXPONENT.exec(text);
   if (match === null) return text;

@@ -20,7 +20,7 @@ export interface ReadSeparators {
 
 type Reader = (amount: string) => string | undefined;
 
-const readers = new Map<string, Reader>();
+const amountReaders = new Map<string, Reader>();
 
 function isWhitespace(character: string): boolean {
   return WHITESPACE.test(character);
@@ -39,7 +39,7 @@ function groupedPattern(separatorClass: string): RegExp {
 }
 
 /** Spaces of every kind count as one separator: they are turned into a plain space first. */
-function wholeReader(grouping: readonly string[]): Reader {
+function wholeAmountReader(grouping: readonly string[]): Reader {
   const spaces = grouping.filter(isWhitespace);
   const normalizeSpaces = new RegExp(`[${spaces.map(escapeForClass).join('')}]`, 'g');
   const others = grouping.filter((character) => !isWhitespace(character));
@@ -52,8 +52,8 @@ function wholeReader(grouping: readonly string[]): Reader {
   };
 }
 
-function makeReader({ grouping, decimal }: ReadSeparators): Reader {
-  const wholeDigits = wholeReader(grouping);
+function buildAmountReader({ grouping, decimal }: ReadSeparators): Reader {
+  const wholeDigits = wholeAmountReader(grouping);
   return (amount) => {
     const [whole = '', decimals, extra] = amount.split(decimal);
     if (extra !== undefined) return undefined;
@@ -63,12 +63,12 @@ function makeReader({ grouping, decimal }: ReadSeparators): Reader {
   };
 }
 
-function readerFor(separators: ReadSeparators): Reader {
+function amountReaderFor(separators: ReadSeparators): Reader {
   const key = `${separators.grouping.join('')}|${separators.decimal}`;
-  const cached = readers.get(key);
+  const cached = amountReaders.get(key);
   if (cached !== undefined) return cached;
-  const reader = makeReader(separators);
-  readers.set(key, reader);
+  const reader = buildAmountReader(separators);
+  amountReaders.set(key, reader);
   return reader;
 }
 
@@ -88,7 +88,7 @@ function stripCurrency(text: string): string | undefined {
  * @returns Every Malagasy separator (spaces and dot) when none is chosen; else the chosen one,
  *   a space standing for every kind of space.
  */
-export function readableGrouping(grouping: string | undefined, decimal: string): string[] {
+export function acceptedGroupings(grouping: string | undefined, decimal: string): string[] {
   if (grouping === undefined) return READABLE_SEPARATORS.filter((value) => value !== decimal);
   return isWhitespace(grouping) ? READABLE_SEPARATORS.filter(isWhitespace) : [grouping];
 }
@@ -103,11 +103,11 @@ export function readableGrouping(grouping: string | undefined, decimal: string):
  *
  * @example
  * ```ts
- * readDigits('1 500,50', { grouping: [' ', '.'], decimal: ',' }); // '1500.50'
+ * parseTypedDigits('1 500,50', { grouping: [' ', '.'], decimal: ',' }); // '1500.50'
  * ```
  */
-export function readDigits(text: string, separators: ReadSeparators): string | undefined {
+export function parseTypedDigits(text: string, separators: ReadSeparators): string | undefined {
   const amount = stripCurrency(text.trim());
   if (amount === undefined) return undefined;
-  return readerFor(separators)(amount);
+  return amountReaderFor(separators)(amount);
 }

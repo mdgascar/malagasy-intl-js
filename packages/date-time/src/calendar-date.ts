@@ -44,7 +44,7 @@ function isRealDate(date: CalendarDate): boolean {
   );
 }
 
-function checked(
+function assertRealDate(
   date: CalendarDate,
   impossibleDateCode: 'INVALID_FORMAT' | 'OUT_OF_RANGE',
 ): CalendarDate {
@@ -66,30 +66,30 @@ function checked(
  * @param date - Fields read from text.
  * @returns The same fields, when they are a real date.
  */
-export function checkedTextDate(date: CalendarDate): CalendarDate {
-  return checked(date, 'INVALID_FORMAT');
+export function assertRealTextDate(date: CalendarDate): CalendarDate {
+  return assertRealDate(date, 'INVALID_FORMAT');
 }
 
-function fromText(text: string): CalendarDate {
+function calendarDateFromText(text: string): CalendarDate {
   const match = ISO_DATE.exec(text);
   if (match === null)
     throw new MalagasyIntlError('INVALID_FORMAT', 'Expected a date as YYYY-MM-DD.');
   const [, year, month, day] = match;
-  return checkedTextDate({ year: Number(year), month: Number(month), day: Number(day) });
+  return assertRealTextDate({ year: Number(year), month: Number(month), day: Number(day) });
 }
 
-function fromFields(fields: object): CalendarDate {
+function calendarDateFromFields(fields: object): CalendarDate {
   const { year, month, day } = fields as Partial<Record<keyof CalendarDate, unknown>>;
   if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
     throw new MalagasyIntlError('INVALID_TYPE', 'Expected whole numbers for year, month and day.');
   }
-  return checked({ year, month, day } as CalendarDate, 'OUT_OF_RANGE');
+  return assertRealDate({ year, month, day } as CalendarDate, 'OUT_OF_RANGE');
 }
 
-function fromDate(date: Date): CalendarDate {
+function calendarDateFromDate(date: Date): CalendarDate {
   if (Number.isNaN(date.getTime())) throw new MalagasyIntlError('INVALID_FORMAT', 'Invalid Date.');
   const fields = { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
-  return checked(fields, 'OUT_OF_RANGE');
+  return assertRealDate(fields, 'OUT_OF_RANGE');
 }
 
 /**
@@ -99,9 +99,9 @@ function fromDate(date: Date): CalendarDate {
  * @returns The validated calendar date.
  */
 export function toCalendarDate(input: unknown): CalendarDate {
-  if (typeof input === 'string') return fromText(input);
-  if (input instanceof Date) return fromDate(input);
-  if (typeof input === 'object' && input !== null) return fromFields(input);
+  if (typeof input === 'string') return calendarDateFromText(input);
+  if (input instanceof Date) return calendarDateFromDate(input);
+  if (typeof input === 'object' && input !== null) return calendarDateFromFields(input);
   throw new MalagasyIntlError(
     'INVALID_TYPE',
     'Expected YYYY-MM-DD text, { year, month, day } or a Date.',
@@ -111,7 +111,7 @@ export function toCalendarDate(input: unknown): CalendarDate {
 /**
  * @internal ISO weekday of a valid calendar date.
  *
- * @param date - A date already checked by {@link toCalendarDate}.
+ * @param date - A date already assertRealDate by {@link toCalendarDate}.
  * @returns Monday 1 … Sunday 7.
  */
 export function isoWeekdayOf(date: CalendarDate): IsoWeekday {

@@ -44,7 +44,7 @@ export function assertOptionsObject(options: unknown): asserts options is Record
  * @param options - The caller's options.
  * @returns The decimal character, a comma by default.
  */
-export function decimalFor(options: AriarySeparatorOptions): string {
+export function resolveDecimalSeparator(options: AriarySeparatorOptions): string {
   const decimal = DECIMAL_SEPARATORS.get(options.decimal ?? DEFAULT_DECIMAL);
   if (decimal === undefined)
     throw new MalagasyIntlError('INVALID_TYPE', 'decimal is comma or dot.');
@@ -58,7 +58,7 @@ export function decimalFor(options: AriarySeparatorOptions): string {
  * @param decimal - The decimal character in use.
  * @returns The grouping character.
  */
-export function groupingFor(id: AriaryGrouping, decimal: string): string {
+export function resolveGrouping(id: AriaryGrouping, decimal: string): string {
   const grouping = GROUP_SEPARATORS.get(id);
   if (grouping === undefined)
     throw new MalagasyIntlError('INVALID_TYPE', 'grouping is space, dot or comma.');

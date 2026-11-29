@@ -4,7 +4,7 @@
  */
 import { MAX_TEXT_LENGTH, MIN_AMOUNT } from './generated/currency-format.ts';
 import { MalagasyIntlError, type SafeParseResult } from './generated/error-codes.ts';
-import { plainDecimal } from './exact-decimal.ts';
+import { toPlainDecimal } from './exact-decimal.ts';
 
 /** @internal The spec sets no maximum: number amounts stop where a number stops being exact. */
 export const MAX_AMOUNT = Number.MAX_SAFE_INTEGER;
@@ -57,7 +57,7 @@ const POINT = '.';
  * @param text - Digits with an optional point and decimals.
  * @returns `'0012.50'` → `'12.5'`.
  */
-export function canonical(text: string): string {
+export function canonicalDigits(text: string): string {
   const whole = text.replace(LEADING_ZEROS, '');
   return whole.includes(POINT) ? whole.replace(TRAILING_DECIMAL_ZEROS, '') : whole;
 }
@@ -82,7 +82,7 @@ export function assertInRange(value: number): void {
  * @param value - A number from 0 to `Number.MAX_SAFE_INTEGER`, or plain decimal text.
  * @returns Canonical decimal text: `1500.50` → `'1500.5'`.
  */
-export function amountDigits(value: unknown): string {
+export function parseAmountDigits(value: unknown): string {
   if (typeof value === 'string') {
     if (value.length > MAX_TEXT_LENGTH || !DECIMAL_TEXT.test(value)) {
       throw new MalagasyIntlError(
@@ -90,13 +90,13 @@ export function amountDigits(value: unknown): string {
         `Amount text is digits with an optional .decimals, at most ${String(MAX_TEXT_LENGTH)} characters.`,
       );
     }
-    return canonical(value);
+    return canonicalDigits(value);
   }
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new MalagasyIntlError('INVALID_TYPE', 'Amounts are finite numbers or decimal text.');
   }
   assertInRange(value);
-  return plainDecimal(value);
+  return toPlainDecimal(value);
 }
 
 /**
@@ -105,7 +105,7 @@ export function amountDigits(value: unknown): string {
  * @param options - The options the caller passed.
  * @returns `number` or `text`, or `undefined` for bad options.
  */
-export function resultKind(options: unknown): AmountResultKind | undefined {
+export function readResultKind(options: unknown): AmountResultKind | undefined {
   if (typeof options !== 'object' || options === null) return undefined;
   const { as = 'number' } = options as AmountResultOptions;
   return RESULT_KINDS.has(as) ? as : undefined;
@@ -117,9 +117,10 @@ export function resultKind(options: unknown): AmountResultKind | undefined {
  * @param digits - Canonical decimal text.
  * @returns The number, or PRECISION_LOSS: never a silent rounding.
  */
-export function exactNumber(digits: string): SafeParseResult<number> {
+export function toExactNumber(digits: string): SafeParseResult<number> {
   const value = Number(digits);
-  if (value <= MAX_AMOUNT && plainDecimal(value) === digits) return { success: true, data: value };
+  if (value <= MAX_AMOUNT && toPlainDecimal(value) === digits)
+    return { success: true, data: value };
   return {
     success: false,
     error: new MalagasyIntlError(
@@ -136,9 +137,9 @@ export function exactNumber(digits: string): SafeParseResult<number> {
  * @param kind - `number` or `text`.
  * @returns The number or the text.
  */
-export function amountResult(digits: string, kind: AmountResultKind): number | string {
+export function toRequestedKind(digits: string, kind: AmountResultKind): number | string {
   if (kind === 'text') return digits;
-  const result = exactNumber(digits);
+  const result = toExactNumber(digits);
   if (!result.success) throw result.error;
   return result.data;
 }

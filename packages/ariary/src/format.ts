@@ -7,12 +7,12 @@ import {
   SYMBOL_SEPARATOR,
 } from './generated/currency-format.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
-import { amountDigits } from './amount-digits.ts';
+import { parseAmountDigits } from './amount-digits.ts';
 import {
   assertOptionsObject,
-  decimalFor,
+  resolveDecimalSeparator,
   formatGroupingId,
-  groupingFor,
+  resolveGrouping,
   type AriarySeparatorOptions,
 } from './separator-options.ts';
 
@@ -73,7 +73,7 @@ interface Layout {
   readonly display: AriaryCurrencyDisplay;
 }
 
-function layoutFor(options: unknown): Layout {
+function resolveLayout(options: unknown): Layout {
   assertOptionsObject(options);
   const { symbolPosition = 'before', currencyDisplay = 'symbol' } = options as AriaryFormatOptions;
   if (!SYMBOL_POSITIONS.has(symbolPosition)) {
@@ -82,14 +82,18 @@ function layoutFor(options: unknown): Layout {
   if (!CURRENCY_DISPLAYS.has(currencyDisplay)) {
     throw new MalagasyIntlError('INVALID_TYPE', 'currencyDisplay is symbol or code.');
   }
-  const decimal = decimalFor(options);
-  const grouping = groupingFor(formatGroupingId(options), decimal);
+  const decimal = resolveDecimalSeparator(options);
+  const grouping = resolveGrouping(formatGroupingId(options), decimal);
   return { grouping, decimal, symbolAfter: symbolPosition === 'after', display: currencyDisplay };
 }
 
 /** Groups the whole part only; decimals follow a comma as they are, never grouped or rounded. */
-function layOut(digits: string, currency: Currency, options: AriaryFormatOptions): string {
-  const layout = layoutFor(options);
+function assembleAmountText(
+  digits: string,
+  currency: Currency,
+  options: AriaryFormatOptions,
+): string {
+  const layout = resolveLayout(options);
   const symbol = currency[layout.display];
   const [whole = '', decimals] = digits.split(DECIMAL_POINT);
   const grouped = whole.replace(DIGIT_GROUP_BOUNDARY, layout.grouping);
@@ -120,7 +124,7 @@ function layOut(digits: string, currency: Currency, options: AriaryFormatOptions
  * ```
  */
 export function formatAriary(amount: number | string, options: AriaryFormatOptions = {}): string {
-  return layOut(amountDigits(amount), ARIARY, options);
+  return assembleAmountText(parseAmountDigits(amount), ARIARY, options);
 }
 
 /**
@@ -137,5 +141,5 @@ export function formatAriary(amount: number | string, options: AriaryFormatOptio
  * ```
  */
 export function formatFmg(francs: number | string, options: AriaryFormatOptions = {}): string {
-  return layOut(amountDigits(francs), FRANC, options);
+  return assembleAmountText(parseAmountDigits(francs), FRANC, options);
 }

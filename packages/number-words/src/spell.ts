@@ -1,15 +1,15 @@
-import { wholeWords } from './cardinal-speller.ts';
-import { decimalParts } from './exact-decimal.ts';
+import { spellWholeNumber } from './cardinal-speller.ts';
+import { splitDecimalParts } from './exact-decimal.ts';
 import { DECIMAL_SEPARATOR, ZERO_WORD } from './generated/word-tables.ts';
-import { systemOf, type NumberSystem, type SpellOptions } from './number-system.ts';
+import { requireNumberSystem, type NumberSystem, type SpellOptions } from './number-system.ts';
 
 const LEADING_ZEROS = /^0+/;
 
 /** Each leading zero after the point is "aotra"; the rest reads as a whole number. */
-function decimalWords(digits: string, system: NumberSystem): string {
+function spellDecimalDigits(digits: string, system: NumberSystem): string {
   const significant = digits.replace(LEADING_ZEROS, '');
   const zeros = Array.from({ length: digits.length - significant.length }, () => ZERO_WORD);
-  return [...zeros, wholeWords(significant, system)].join(' ');
+  return [...zeros, spellWholeNumber(significant, system)].join(' ');
 }
 
 /**
@@ -20,14 +20,14 @@ function decimalWords(digits: string, system: NumberSystem): string {
  * @param system - `standard` or `traditional`.
  * @returns The words.
  */
-export function partsWords(
+export function spellWholeAndDecimals(
   whole: string,
   decimals: string | undefined,
   system: NumberSystem,
 ): string {
-  const wholePart = wholeWords(whole, system);
+  const wholePart = spellWholeNumber(whole, system);
   if (decimals === undefined) return wholePart;
-  return `${wholePart} ${DECIMAL_SEPARATOR} ${decimalWords(decimals, system)}`;
+  return `${wholePart} ${DECIMAL_SEPARATOR} ${spellDecimalDigits(decimals, system)}`;
 }
 
 /**
@@ -54,6 +54,6 @@ export function partsWords(
  * ```
  */
 export function spell(value: number | string, options: SpellOptions = {}): string {
-  const [whole, decimals] = decimalParts(value, 'spell');
-  return partsWords(whole, decimals, systemOf(options));
+  const [whole, decimals] = splitDecimalParts(value, 'spell');
+  return spellWholeAndDecimals(whole, decimals, requireNumberSystem(options));
 }

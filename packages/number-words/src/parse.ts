@@ -1,12 +1,12 @@
-import { plainDecimal } from './exact-decimal.ts';
+import { toPlainDecimal } from './exact-decimal.ts';
 import { MAX_READ_DIGITS, MAX_WORDS_LENGTH } from './generated/word-tables.ts';
 import {
   MalagasyIntlError,
   type ErrorCode,
   type SafeParseResult,
 } from './generated/error-codes.ts';
-import { readWords } from './words-to-number.ts';
-import { partsWords } from './spell.ts';
+import { readWordCandidates } from './words-to-number.ts';
+import { spellWholeAndDecimals } from './spell.ts';
 import { SYSTEMS } from './number-system.ts';
 
 /**
@@ -52,11 +52,11 @@ const SPLIT_AMBINNY = /\bambin' ny\b|\bamby ny\b/g;
 const AMBINNY = "ambin'ny";
 const TRAILING_ZEROS = /0+$/;
 
-function failure(code: ErrorCode, message: string): SafeParseResult<never> {
+function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
   return { success: false, error: new MalagasyIntlError(code, message) };
 }
 
-function resultKind(options: unknown): ParseResultKind | undefined {
+function readResultKind(options: unknown): ParseResultKind | undefined {
   if (typeof options !== 'object' || options === null) return undefined;
   if (Object.keys(options).some((key) => !OPTION_KEYS.has(key))) return undefined;
   const { as = 'number' } = options as ParseWordsOptions;
@@ -64,7 +64,7 @@ function resultKind(options: unknown): ParseResultKind | undefined {
 }
 
 /** Case, apostrophes, spacing and older spellings do not change the number. */
-function normalise(text: string): string {
+function normaliseWords(text: string): string {
   return text
     .toLowerCase()
     .replace(APOSTROPHES, "'")
@@ -74,8 +74,8 @@ function normalise(text: string): string {
 }
 
 /** Every exact value whose spelling is these words: one, none, or (rarely) more. */
-function spelledReadings(words: string): string[] {
-  const { wholes, decimals } = readWords(words);
+function keepSpelledReadings(words: string): string[] {
+  const { wholes, decimals } = readWordCandidates(words);
   const texts = wholes.flatMap((whole) =>
     (decimals ?? ['']).map((digits) => {
       const significant = digits.replace(TRAILING_ZEROS, '');
@@ -84,7 +84,7 @@ function spelledReadings(words: string): string[] {
   );
   return [...new Set(texts)].filter((text) => {
     const [whole = '', decimal] = text.split('.');
-    return SYSTEMS.some((system) => partsWords(whole, decimal, system) === words);
+    return SYSTEMS.some((system) => spellWholeAndDecimals(whole, decimal, system) === words);
   });
 }
 
@@ -93,14 +93,14 @@ function isReadable(text: string): boolean {
   return text.split('.').every((part) => part.length <= MAX_READ_DIGITS);
 }
 
-function readExact(words: string): SafeParseResult<string> {
-  const readings = spelledReadings(words);
+function requireSingleReading(words: string): SafeParseResult<string> {
+  const readings = keepSpelledReadings(words);
   const [only] = readings;
   if (only === undefined) {
-    return failure('INVALID_FORMAT', 'Expected Malagasy number words, as spell writes them.');
+    return failWith('INVALID_FORMAT', 'Expected Malagasy number words, as spell writes them.');
   }
   if (!readings.every(isReadable)) {
-    return failure(
+    return failWith(
       'OUT_OF_RANGE',
       `parseWords reads up to ${String(MAX_READ_DIGITS)} digits before and after faingo.`,
     );
@@ -109,12 +109,12 @@ function readExact(words: string): SafeParseResult<string> {
 }
 
 /** A number only when it holds the digits exactly: never a silent rounding. */
-function asNumber(text: string): SafeParseResult<number> {
+function toExactNumber(text: string): SafeParseResult<number> {
   const value = Number(text);
-  if (value <= Number.MAX_SAFE_INTEGER && plainDecimal(value) === text) {
+  if (value <= Number.MAX_SAFE_INTEGER && toPlainDecimal(value) === text) {
     return { success: true, data: value };
   }
-  return failure(
+  return failWith(
     'PRECISION_LOSS',
     `${text} does not fit a number exactly; pass { as: 'text' } for the exact digits.`,
   );
@@ -137,15 +137,15 @@ export function safeParseWords(
   text: unknown,
   options: ParseWordsOptions = {},
 ): SafeParseResult<number | string> {
-  if (typeof text !== 'string') return failure('INVALID_TYPE', 'Expected the words as text.');
-  const kind = resultKind(options);
-  if (kind === undefined) return failure('INVALID_TYPE', "as is 'number' or 'text'.");
+  if (typeof text !== 'string') return failWith('INVALID_TYPE', 'Expected the words as text.');
+  const kind = readResultKind(options);
+  if (kind === undefined) return failWith('INVALID_TYPE', "as is 'number' or 'text'.");
   if (text.length > MAX_WORDS_LENGTH) {
-    return failure('INVALID_FORMAT', `Words are at most ${String(MAX_WORDS_LENGTH)} characters.`);
+    return failWith('INVALID_FORMAT', `Words are at most ${String(MAX_WORDS_LENGTH)} characters.`);
   }
-  const exact = readExact(normalise(text));
+  const exact = requireSingleReading(normaliseWords(text));
   if (!exact.success || kind === 'text') return exact;
-  return asNumber(exact.data);
+  return toExactNumber(exact.data);
 }
 
 /**

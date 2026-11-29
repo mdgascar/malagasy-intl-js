@@ -6,7 +6,7 @@ import {
   TRUNK_PREFIX,
 } from './generated/numbering-plan.ts';
 import type { SafeParseResult } from './generated/error-codes.ts';
-import { failure } from './failed-result.ts';
+import { failWith } from './failed-result.ts';
 
 /** Bounded so a parser that reads user input never scans unbounded text. */
 const MAX_INPUT_LENGTH = 32;
@@ -42,14 +42,14 @@ function stripNationalPrefix(compact: string): string | undefined {
  */
 export function readNationalNumber(input: string): SafeParseResult<string> {
   if (input.length > MAX_INPUT_LENGTH) {
-    return failure(
+    return failWith(
       'INVALID_FORMAT',
       `Phone numbers are at most ${String(MAX_INPUT_LENGTH)} characters.`,
     );
   }
   const nationalNumber = stripNationalPrefix(input.replace(SEPARATORS, ''));
   if (nationalNumber === undefined || !NATIONAL_NUMBER_DIGITS.test(nationalNumber)) {
-    return failure('INVALID_FORMAT', 'Expected a Malagasy number such as 034 12 345 67.');
+    return failWith('INVALID_FORMAT', 'Expected a Malagasy number such as 034 12 345 67.');
   }
   return { success: true, data: nationalNumber };
 }

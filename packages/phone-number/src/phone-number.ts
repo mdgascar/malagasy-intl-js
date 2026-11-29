@@ -9,7 +9,7 @@ import {
 } from './generated/numbering-plan.ts';
 import type { SafeParseResult } from './generated/error-codes.ts';
 import { readNationalNumber } from './read-national-number.ts';
-import { failure } from './failed-result.ts';
+import { failWith } from './failed-result.ts';
 
 declare const phoneNumberBrand: unique symbol;
 
@@ -64,7 +64,7 @@ export interface PhoneNumber {
   readonly [phoneNumberBrand]: true;
 }
 
-function areaOf(nationalNumber: string): PhoneArea | null {
+function findArea(nationalNumber: string): PhoneArea | null {
   const area = AREAS.find((entry) => nationalNumber.startsWith(entry.prefix));
   return area === undefined ? null : { name: area.name, province: area.province };
 }
@@ -82,21 +82,22 @@ function areaOf(nationalNumber: string): PhoneArea | null {
  * ```
  */
 export function safeParsePhone(input: unknown): SafeParseResult<PhoneNumber> {
-  if (typeof input !== 'string') return failure('INVALID_TYPE', 'Expected the number as a string.');
+  if (typeof input !== 'string')
+    return failWith('INVALID_TYPE', 'Expected the number as a string.');
   const national = readNationalNumber(input);
   if (!national.success) return national;
   const prefix = national.data.slice(0, OPERATOR_PREFIX_LENGTH);
   const holder = OPERATOR_BY_PREFIX.get(prefix);
   const zone = national.data.charAt(OPERATOR_PREFIX_LENGTH);
   if (holder === undefined || (prefix === FIXED_ZONE_PREFIX && !FIXED_ZONES.has(zone))) {
-    return failure('UNKNOWN_OPERATOR', 'The prefix is not assigned to a Malagasy operator.');
+    return failWith('UNKNOWN_OPERATOR', 'The prefix is not assigned to a Malagasy operator.');
   }
   const phone = {
     e164: `+${COUNTRY_CODE}${national.data}`,
     nationalNumber: national.data,
     operator: holder.operator,
     type: holder.type,
-    area: areaOf(national.data),
+    area: findArea(national.data),
   };
   return { success: true, data: phone as PhoneNumber };
 }

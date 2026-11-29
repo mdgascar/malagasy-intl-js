@@ -43,25 +43,25 @@ const FRACTIONS: ReadonlyMap<number, string> = new Map(TIME_FRACTIONS);
 const HALF_WORD = String(FRACTIONS.get(HALF_HOUR));
 
 /** A number of minutes in words: its own word (fahefany, fahatelony, sasany), or counted. */
-function minuteWords(minutes: number): string {
+function spellMinuteWords(minutes: number): string {
   return FRACTIONS.get(minutes) ?? spell(minutes);
 }
 
 /** The words after the hour, and how many hours later the hour they name is. */
-function minutePhrase(minute: number): readonly [string, number] {
+function spellMinutes(minute: number): readonly [string, number] {
   const { after, before, more } = TIME_WORDS;
   if (minute === 0) return ['', 0];
-  if (minute <= LAST_MINUTE_AFTER) return [`${after} ${minuteWords(minute)}`, 0];
+  if (minute <= LAST_MINUTE_AFTER) return [`${after} ${spellMinuteWords(minute)}`, 0];
   if (minute < HALF_HOUR)
-    return [`${after} ${HALF_WORD} ${before} ${minuteWords(HALF_HOUR - minute)}`, 0];
+    return [`${after} ${HALF_WORD} ${before} ${spellMinuteWords(HALF_HOUR - minute)}`, 0];
   if (minute === HALF_HOUR) return [`${after} ${HALF_WORD}`, 0];
   if (minute < FIRST_MINUTE_BEFORE)
-    return [`${after} ${HALF_WORD} ${more} ${minuteWords(minute - HALF_HOUR)}`, 0];
-  return [`${before} ${minuteWords(MINUTES_PER_HOUR - minute)}`, 1];
+    return [`${after} ${HALF_WORD} ${more} ${spellMinuteWords(minute - HALF_HOUR)}`, 0];
+  return [`${before} ${spellMinuteWords(MINUTES_PER_HOUR - minute)}`, 1];
 }
 
-function timeWords({ hour, minute }: ClockTime): string {
-  const [minutes, hoursLater] = minutePhrase(minute);
+function spellClockTime({ hour, minute }: ClockTime): string {
+  const [minutes, hoursLater] = spellMinutes(minute);
   const named = (hour + hoursLater) % HOURS_PER_DAY;
   const onTheClock = named % HOURS_ON_THE_CLOCK || HOURS_ON_THE_CLOCK;
   return [TIME_WORDS.prefix, spell(onTheClock), minutes, String(DAY_PARTS[named])]
@@ -73,7 +73,7 @@ function isWhole(value: unknown, last: number): value is number {
   return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= last;
 }
 
-function fromFields(fields: object): ClockTime {
+function clockTimeFromFields(fields: object): ClockTime {
   const { hour, minute } = fields as Partial<Record<keyof ClockTime, unknown>>;
   if (!Number.isInteger(hour) || !Number.isInteger(minute)) {
     throw new MalagasyIntlError('INVALID_TYPE', 'Expected whole numbers for hour and minute.');
@@ -95,7 +95,7 @@ function toClockTime(time: unknown): ClockTime {
       throw new MalagasyIntlError('INVALID_FORMAT', 'Invalid Date.');
     return { hour: time.getHours(), minute: time.getMinutes() };
   }
-  if (typeof time === 'object' && time !== null) return fromFields(time);
+  if (typeof time === 'object' && time !== null) return clockTimeFromFields(time);
   throw new MalagasyIntlError('INVALID_TYPE', 'Expected HH:MM text, { hour, minute } or a Date.');
 }
 
@@ -116,29 +116,29 @@ function toClockTime(time: unknown): ClockTime {
  * ```
  */
 export function spellTime(time: string | ClockTime | Date): string {
-  return timeWords(toClockTime(time));
+  return spellClockTime(toClockTime(time));
 }
 
 /** Every time of the day by its words, built once. */
 let byWords: ReadonlyMap<string, ClockTime> | undefined;
 
-function timesByWords(): ReadonlyMap<string, ClockTime> {
+function indexSpelledTimes(): ReadonlyMap<string, ClockTime> {
   byWords ??= new Map(
     Array.from({ length: HOURS_PER_DAY * MINUTES_PER_HOUR }, (_, index) => {
       const time = { hour: Math.floor(index / MINUTES_PER_HOUR), minute: index % MINUTES_PER_HOUR };
-      return [timeWords(time), time] as const;
+      return [spellClockTime(time), time] as const;
     }),
   );
   return byWords;
 }
 
 /** Case, apostrophes and spacing do not change the time, and "amin'ny" may be left out. */
-function normalise(text: string): string {
+function normaliseTimeText(text: string): string {
   const words = text.toLowerCase().replace(APOSTROPHES, "'").replace(SPACES, ' ').trim();
   return words.startsWith(`${TIME_WORDS.prefix} `) ? words : `${TIME_WORDS.prefix} ${words}`;
 }
 
-function failure(code: ErrorCode, message: string): SafeParseResult<never> {
+function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
   return { success: false, error: new MalagasyIntlError(code, message) };
 }
 
@@ -155,16 +155,16 @@ function failure(code: ErrorCode, message: string): SafeParseResult<never> {
  * ```
  */
 export function safeParseTime(text: unknown): SafeParseResult<ClockTime> {
-  if (typeof text !== 'string') return failure('INVALID_TYPE', 'Expected the time as text.');
+  if (typeof text !== 'string') return failWith('INVALID_TYPE', 'Expected the time as text.');
   if (text.length > MAX_TIME_READ_LENGTH) {
-    return failure(
+    return failWith(
       'INVALID_FORMAT',
       `Times are at most ${String(MAX_TIME_READ_LENGTH)} characters.`,
     );
   }
-  const time = timesByWords().get(normalise(text));
+  const time = indexSpelledTimes().get(normaliseTimeText(text));
   if (time === undefined) {
-    return failure('INVALID_FORMAT', "Expected a time such as amin'ny roa sy sasany tolakandro.");
+    return failWith('INVALID_FORMAT', "Expected a time such as amin'ny roa sy sasany tolakandro.");
   }
   return { success: true, data: time };
 }

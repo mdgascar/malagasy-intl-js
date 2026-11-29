@@ -19,7 +19,7 @@ export type NameWidth = 'wide' | 'abbreviated';
 
 const NAME_WIDTHS: ReadonlySet<unknown> = new Set<NameWidth>(['wide', 'abbreviated']);
 
-function checkedNumber(value: unknown, last: number, what: string): number {
+function assertNameNumber(value: unknown, last: number, what: string): number {
   if (typeof value !== 'number' || !Number.isInteger(value)) {
     throw new MalagasyIntlError('INVALID_TYPE', `Expected a whole ${what} number.`);
   }
@@ -29,7 +29,7 @@ function checkedNumber(value: unknown, last: number, what: string): number {
   return value;
 }
 
-function checkedWidth(width: unknown): NameWidth {
+function requireNameWidth(width: unknown): NameWidth {
   if (!NAME_WIDTHS.has(width))
     throw new MalagasyIntlError('INVALID_TYPE', 'Width is wide or abbreviated.');
   return width as NameWidth;
@@ -73,8 +73,8 @@ export function weekdayNameOf(weekday: IsoWeekday, width: NameWidth): string {
  * ```
  */
 export function monthName(month: number, width: NameWidth = 'wide'): string {
-  const checkedMonth = checkedNumber(month, MONTH_NAMES.length - 1, 'Month');
-  return monthNameOf(checkedMonth as MonthNumber, checkedWidth(width));
+  const checkedMonth = assertNameNumber(month, MONTH_NAMES.length - 1, 'Month');
+  return monthNameOf(checkedMonth as MonthNumber, requireNameWidth(width));
 }
 
 /**
@@ -93,6 +93,6 @@ export function monthName(month: number, width: NameWidth = 'wide'): string {
  * ```
  */
 export function weekdayName(isoWeekday: number, width: NameWidth = 'wide'): string {
-  const checkedWeekday = checkedNumber(isoWeekday, WEEKDAY_NAMES.length - 1, 'Weekday');
-  return weekdayNameOf(checkedWeekday as IsoWeekday, checkedWidth(width));
+  const checkedWeekday = assertNameNumber(isoWeekday, WEEKDAY_NAMES.length - 1, 'Weekday');
+  return weekdayNameOf(checkedWeekday as IsoWeekday, requireNameWidth(width));
 }

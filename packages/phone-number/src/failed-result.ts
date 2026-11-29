@@ -13,9 +13,9 @@ import {
  *
  * @example
  * ```ts
- * failure('INVALID_FORMAT', 'Expected a number.'); // { success: false, error: MalagasyIntlError }
+ * failWith('INVALID_FORMAT', 'Expected a number.'); // { success: false, error: MalagasyIntlError }
  * ```
  */
-export function failure(code: ErrorCode, message: string): SafeParseResult<never> {
+export function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
   return { success: false, error: new MalagasyIntlError(code, message) };
 }

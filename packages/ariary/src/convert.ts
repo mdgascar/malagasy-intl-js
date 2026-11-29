@@ -6,9 +6,9 @@ import {
 } from './generated/currency-format.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
 import {
-  amountDigits,
-  amountResult,
-  resultKind,
+  parseAmountDigits,
+  toRequestedKind,
+  readResultKind,
   type AmountResultKind,
   type AmountValue,
 } from './amount-digits.ts';
@@ -31,12 +31,12 @@ import { divideExact, multiplyExact } from './exact-decimal.ts';
  */
 export function spellAriary(amount: number | string, options: SpellOptions = {}): string {
   /** Text is checked by spell (words rule 13); a number by the Ariary range. */
-  if (typeof amount !== 'string') amountDigits(amount);
+  if (typeof amount !== 'string') parseAmountDigits(amount);
   return `${spell(amount, options)} ${CURRENCY_WORD}`;
 }
 
-function kindFor(options: unknown): AmountResultKind {
-  const kind = resultKind(options);
+function requireResultKind(options: unknown): AmountResultKind {
+  const kind = readResultKind(options);
   if (kind === undefined) throw new MalagasyIntlError('INVALID_TYPE', "as is 'number' or 'text'.");
   return kind;
 }
@@ -61,10 +61,10 @@ export function fmgToAriary<Kind extends AmountResultKind = 'number'>(
   francs: number | string,
   options: { readonly as?: Kind } = {},
 ): AmountValue<Kind> {
-  const digits = amountDigits(francs);
-  return amountResult(
+  const digits = parseAmountDigits(francs);
+  return toRequestedKind(
     divideExact(digits, FRANC_DIVISION_FACTOR),
-    kindFor(options),
+    requireResultKind(options),
   ) as AmountValue<Kind>;
 }
 
@@ -85,9 +85,9 @@ export function ariaryToFmg<Kind extends AmountResultKind = 'number'>(
   amount: number | string,
   options: { readonly as?: Kind } = {},
 ): AmountValue<Kind> {
-  const digits = amountDigits(amount);
-  return amountResult(
+  const digits = parseAmountDigits(amount);
+  return toRequestedKind(
     multiplyExact(digits, FRANCS_PER_ARIARY),
-    kindFor(options),
+    requireResultKind(options),
   ) as AmountValue<Kind>;
 }

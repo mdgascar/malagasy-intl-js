@@ -17,7 +17,7 @@ const NEGATIVE_EXPONENT = /^(\d)(?:\.(\d+))?e-(\d+)$/;
  * @param value - A non-negative finite number.
  * @returns Its digits: `1500.5` → `'1500.5'`, `1e-7` → `'0.0000001'`.
  */
-export function plainDecimal(value: number): string {
+export function toPlainDecimal(value: number): string {
   const text = String(value);
   const match = NEGATIVE_EXPONENT.exec(text);
   if (match === null) return text;
@@ -32,7 +32,7 @@ export function plainDecimal(value: number): string {
  * @param caller - Function name for the error message.
  * @returns The whole digits and the decimals.
  */
-export function decimalTextParts(text: string, caller: string): DecimalParts {
+export function splitDecimalText(text: string, caller: string): DecimalParts {
   const match = text.length <= MAX_TEXT_LENGTH ? DECIMAL_TEXT.exec(text) : null;
   if (match === null) {
     throw new MalagasyIntlError(
@@ -73,9 +73,9 @@ export function assertSupportedNumber(value: unknown, caller: string): asserts v
  * @param caller - Function name for error messages.
  * @returns The whole digits and the decimals.
  */
-export function decimalParts(value: unknown, caller: string): DecimalParts {
-  if (typeof value === 'string') return decimalTextParts(value, caller);
+export function splitDecimalParts(value: unknown, caller: string): DecimalParts {
+  if (typeof value === 'string') return splitDecimalText(value, caller);
   assertSupportedNumber(value, caller);
-  const [whole = '', decimals] = plainDecimal(value).split('.');
+  const [whole = '', decimals] = toPlainDecimal(value).split('.');
   return [whole, decimals];
 }

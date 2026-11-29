@@ -18,7 +18,7 @@ function twoDigits(value: number): string {
   return String(value).padStart(TWO_DIGITS, '0');
 }
 
-function render(pattern: string, date: CalendarDate): string {
+function fillDatePattern(pattern: string, date: CalendarDate): string {
   const month = date.month as MonthNumber;
   const values: Readonly<Record<PatternToken, string>> = {
     EEEE: weekdayNameOf(isoWeekdayOf(date), 'wide'),
@@ -61,5 +61,5 @@ export function formatDate(
       `Style is one of: ${[...STYLE_PATTERNS.keys()].join(', ')}.`,
     );
   }
-  return render(pattern, toCalendarDate(date));
+  return fillDatePattern(pattern, toCalendarDate(date));
 }

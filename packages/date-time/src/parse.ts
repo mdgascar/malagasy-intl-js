@@ -11,7 +11,7 @@ import {
   type ErrorCode,
   type SafeParseResult,
 } from './generated/error-codes.ts';
-import { checkedTextDate, isoWeekdayOf, type CalendarDate } from './calendar-date.ts';
+import { assertRealTextDate, isoWeekdayOf, type CalendarDate } from './calendar-date.ts';
 
 type PatternToken = 'EEEE' | 'MMMM' | 'MMM' | 'MM' | 'dd' | 'd' | 'y';
 
@@ -55,7 +55,7 @@ interface StyleReader {
   readonly fields: readonly [FieldName, PatternToken][];
 }
 
-function styleReader(stylePattern: string): StyleReader {
+function buildStyleReader(stylePattern: string): StyleReader {
   const fields: [FieldName, PatternToken][] = [];
   const source = Array.from(stylePattern.matchAll(PATTERN_TOKEN), ([part]) => {
     if (WHITESPACE.test(part)) return ANY_SPACE;
@@ -69,27 +69,27 @@ function styleReader(stylePattern: string): StyleReader {
 }
 
 const READERS: ReadonlyMap<DateStyle, StyleReader> = new Map(
-  [...STYLE_PATTERNS].map(([style, pattern]) => [style, styleReader(pattern)]),
+  [...STYLE_PATTERNS].map(([style, pattern]) => [style, buildStyleReader(pattern)]),
 );
 
-function nameIndex(names: readonly string[], text: string): number {
+function findNameIndex(names: readonly string[], text: string): number {
   return names.findIndex((name) => name.toLowerCase() === text.toLowerCase());
 }
 
 /** The number a capture stands for: a name's index, or the digits. */
-function capturedValue(token: PatternToken, text: string): number {
-  if (token === 'EEEE') return nameIndex(WEEKDAY_NAMES, text);
-  if (token === 'MMMM') return nameIndex(MONTH_NAMES, text);
-  if (token === 'MMM') return nameIndex(MONTH_ABBREVIATIONS, text);
+function captureToNumber(token: PatternToken, text: string): number {
+  if (token === 'EEEE') return findNameIndex(WEEKDAY_NAMES, text);
+  if (token === 'MMMM') return findNameIndex(MONTH_NAMES, text);
+  if (token === 'MMM') return findNameIndex(MONTH_ABBREVIATIONS, text);
   return Number(text);
 }
 
-function readStyle(text: string, reader: StyleReader): ReadFields | undefined {
+function matchStyle(text: string, reader: StyleReader): ReadFields | undefined {
   const match = reader.pattern.exec(text);
   if (match === null) return undefined;
   const fields: Partial<Record<FieldName, number>> = {};
   reader.fields.forEach(([name, token], index) => {
-    fields[name] = capturedValue(token, String(match[index + 1]));
+    fields[name] = captureToNumber(token, String(match[index + 1]));
   });
   /** Every style writes a year, a month and a day; the weekday only in `full`. */
   return {
@@ -100,22 +100,22 @@ function readStyle(text: string, reader: StyleReader): ReadFields | undefined {
   };
 }
 
-function failure(code: ErrorCode, message: string): SafeParseResult<never> {
+function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
   return { success: false, error: new MalagasyIntlError(code, message) };
 }
 
-function readersFor(style: unknown): readonly StyleReader[] | undefined {
+function styleReadersFor(style: unknown): readonly StyleReader[] | undefined {
   if (style === undefined) return [...READERS.values()];
   const reader = READERS.get(style as DateStyle);
   return reader === undefined ? undefined : [reader];
 }
 
 /** The calendar checks the fields; a weekday, when written, must be the date's own. */
-function checkedFields(fields: ReadFields): SafeParseResult<CalendarDate> {
+function assertDateFields(fields: ReadFields): SafeParseResult<CalendarDate> {
   try {
-    const date = checkedTextDate({ year: fields.year, month: fields.month, day: fields.day });
+    const date = assertRealTextDate({ year: fields.year, month: fields.month, day: fields.day });
     if (fields.weekday !== undefined && fields.weekday !== isoWeekdayOf(date)) {
-      return failure('INVALID_FORMAT', 'The weekday does not match the date.');
+      return failWith('INVALID_FORMAT', 'The weekday does not match the date.');
     }
     return { success: true, data: date };
   } catch (error) {
@@ -137,19 +137,21 @@ function checkedFields(fields: ReadFields): SafeParseResult<CalendarDate> {
  * ```
  */
 export function safeParseDate(text: unknown, style?: DateStyle): SafeParseResult<CalendarDate> {
-  if (typeof text !== 'string') return failure('INVALID_TYPE', 'Expected the date as text.');
-  const readers = readersFor(style);
-  if (readers === undefined) {
-    return failure('INVALID_TYPE', `Style is one of: ${[...READERS.keys()].join(', ')}.`);
+  if (typeof text !== 'string') return failWith('INVALID_TYPE', 'Expected the date as text.');
+  const styleReaders = styleReadersFor(style);
+  if (styleReaders === undefined) {
+    return failWith('INVALID_TYPE', `Style is one of: ${[...READERS.keys()].join(', ')}.`);
   }
   const trimmed = text.trim();
   if (text.length > MAX_READ_LENGTH) {
-    return failure('INVALID_FORMAT', `Dates are at most ${String(MAX_READ_LENGTH)} characters.`);
+    return failWith('INVALID_FORMAT', `Dates are at most ${String(MAX_READ_LENGTH)} characters.`);
   }
-  const results = readers.flatMap((reader) => readStyle(trimmed, reader) ?? []).map(checkedFields);
+  const results = styleReaders
+    .flatMap((reader) => matchStyle(trimmed, reader) ?? [])
+    .map(assertDateFields);
   const [first] = results;
   if (first === undefined) {
-    return failure('INVALID_FORMAT', 'Expected a date such as 23 Novambra 2026 or 23/11/2026.');
+    return failWith('INVALID_FORMAT', 'Expected a date such as 23 Novambra 2026 or 23/11/2026.');
   }
   return results.find((result) => result.success) ?? first;
 }

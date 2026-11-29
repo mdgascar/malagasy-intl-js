@@ -34,7 +34,7 @@ const DEFAULT_SYSTEM: NumberSystem = 'standard';
  * @param options - The options the caller passed.
  * @returns `standard` or `traditional`.
  */
-export function systemOf(options: unknown): NumberSystem {
+export function requireNumberSystem(options: unknown): NumberSystem {
   if (typeof options !== 'object' || options === null) {
     throw new MalagasyIntlError('INVALID_TYPE', 'spell options must be an object.');
   }

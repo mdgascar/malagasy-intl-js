@@ -1,5 +1,5 @@
-import { wholeWords } from './cardinal-speller.ts';
-import { decimalParts } from './exact-decimal.ts';
+import { spellWholeNumber } from './cardinal-speller.ts';
+import { splitDecimalParts } from './exact-decimal.ts';
 import {
   ORDINAL_FIRST,
   ORDINAL_PREFIX,
@@ -7,7 +7,7 @@ import {
   VOWELS,
 } from './generated/word-tables.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
-import { systemOf, type SpellOptions } from './number-system.ts';
+import { requireNumberSystem, type SpellOptions } from './number-system.ts';
 
 const STARTS_WITH_VOWEL: ReadonlySet<string> = new Set(VOWELS);
 const LEADING_ZEROS = /^0+/;
@@ -22,7 +22,7 @@ function ordinalDigits(value: unknown): string {
       'spellOrdinal reads whole digits, with no point.',
     );
   }
-  const [whole, decimals] = decimalParts(value, 'spellOrdinal');
+  const [whole, decimals] = splitDecimalParts(value, 'spellOrdinal');
   if (decimals !== undefined) {
     throw new MalagasyIntlError('INVALID_TYPE', 'spellOrdinal expects a whole number.');
   }
@@ -56,7 +56,7 @@ function ordinalDigits(value: unknown): string {
  */
 export function spellOrdinal(value: number | string, options: SpellOptions = {}): string {
   const digits = ordinalDigits(value);
-  const cardinal = wholeWords(digits, systemOf(options));
+  const cardinal = spellWholeNumber(digits, requireNumberSystem(options));
   if (digits === ONE) return ORDINAL_FIRST;
   const prefix = STARTS_WITH_VOWEL.has(cardinal.charAt(0))
     ? ORDINAL_PREFIX_BEFORE_VOWEL
