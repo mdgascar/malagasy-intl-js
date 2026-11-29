@@ -1,14 +1,18 @@
-import { spell, type SpellOptions } from '@mdgascar/words';
-import { CURRENCY_WORD, FRANC_DIVISION_FACTOR, FRANCS_PER_ARIARY } from './generated/data.ts';
-import { MdgError } from './generated/errors.ts';
+import { spell, type SpellOptions } from '@mdgascar/number-words';
 import {
-  amountDigits,
-  amountResult,
-  resultKind,
+  CURRENCY_WORD,
+  FRANC_DIVISION_FACTOR,
+  FRANCS_PER_ARIARY,
+} from './generated/currency-format.ts';
+import { MalagasyIntlError } from './generated/error-codes.ts';
+import {
+  parseAmountDigits,
+  toRequestedKind,
+  readResultKind,
   type AmountResultKind,
   type AmountValue,
-} from './amount.ts';
-import { divideExact, multiplyExact } from './decimal.ts';
+} from './amount-digits.ts';
+import { divideExact, multiplyExact } from './exact-decimal.ts';
 
 /**
  * Writes an Ariary amount in Malagasy words.
@@ -17,7 +21,7 @@ import { divideExact, multiplyExact } from './decimal.ts';
  *   decimal text such as `'1500.25'`, read exactly.
  * @param options - The words `system`: `standard` (default) or `traditional`.
  * @returns The amount in words followed by `ariary`; decimals follow `faingo`.
- * @throws {@link MdgError} `INVALID_TYPE`, `INVALID_FORMAT` (text) or `OUT_OF_RANGE`.
+ * @throws {@link MalagasyIntlError} `INVALID_TYPE`, `INVALID_FORMAT` (text) or `OUT_OF_RANGE`.
  *
  * @example
  * ```ts
@@ -27,13 +31,13 @@ import { divideExact, multiplyExact } from './decimal.ts';
  */
 export function spellAriary(amount: number | string, options: SpellOptions = {}): string {
   /** Text is checked by spell (words rule 13); a number by the Ariary range. */
-  if (typeof amount !== 'string') amountDigits(amount);
+  if (typeof amount !== 'string') parseAmountDigits(amount);
   return `${spell(amount, options)} ${CURRENCY_WORD}`;
 }
 
-function kindFor(options: unknown): AmountResultKind {
-  const kind = resultKind(options);
-  if (kind === undefined) throw new MdgError('INVALID_TYPE', "as is 'number' or 'text'.");
+function requireResultKind(options: unknown): AmountResultKind {
+  const kind = readResultKind(options);
+  if (kind === undefined) throw new MalagasyIntlError('INVALID_TYPE', "as is 'number' or 'text'.");
   return kind;
 }
 
@@ -43,7 +47,7 @@ function kindFor(options: unknown): AmountResultKind {
  * @param francs - Francs from 0 up, whole or decimal, as a number or decimal text.
  * @param options - Optional `as`: `number` (default) or `text` for the exact digits.
  * @returns The amount in ariary: `7501` → `1500.2`.
- * @throws {@link MdgError} `INVALID_TYPE` for a value that is not a finite number or text,
+ * @throws {@link MalagasyIntlError} `INVALID_TYPE` for a value that is not a finite number or text,
  *   `INVALID_FORMAT` for text that is not plain decimal, `OUT_OF_RANGE` for a negative number,
  *   `PRECISION_LOSS` when a number cannot hold the result exactly.
  *
@@ -57,10 +61,10 @@ export function fmgToAriary<Kind extends AmountResultKind = 'number'>(
   francs: number | string,
   options: { readonly as?: Kind } = {},
 ): AmountValue<Kind> {
-  const digits = amountDigits(francs);
-  return amountResult(
+  const digits = parseAmountDigits(francs);
+  return toRequestedKind(
     divideExact(digits, FRANC_DIVISION_FACTOR),
-    kindFor(options),
+    requireResultKind(options),
   ) as AmountValue<Kind>;
 }
 
@@ -70,7 +74,7 @@ export function fmgToAriary<Kind extends AmountResultKind = 'number'>(
  * @param amount - Ariary from 0 up, whole or decimal, as a number or decimal text.
  * @param options - Optional `as`: `number` (default) or `text` for the exact digits.
  * @returns The amount in francs: `0.07` → `0.35`, never `0.35000000000000003`.
- * @throws {@link MdgError} as {@link fmgToAriary}.
+ * @throws {@link MalagasyIntlError} as {@link fmgToAriary}.
  *
  * @example
  * ```ts
@@ -81,9 +85,9 @@ export function ariaryToFmg<Kind extends AmountResultKind = 'number'>(
   amount: number | string,
   options: { readonly as?: Kind } = {},
 ): AmountValue<Kind> {
-  const digits = amountDigits(amount);
-  return amountResult(
+  const digits = parseAmountDigits(amount);
+  return toRequestedKind(
     multiplyExact(digits, FRANCS_PER_ARIARY),
-    kindFor(options),
+    requireResultKind(options),
   ) as AmountValue<Kind>;
 }

@@ -1,0 +1,58 @@
+{
+  "name": "@mdgascar/date-time",
+  "version": "0.13.1",
+  "description": "Malagasy dates: 'Alatsinainy 23 Novambra 2026', month and weekday names, from CLDR.",
+  "license": "MIT",
+  "author": "Mdgascar contributors",
+  "homepage": "https://github.com/mdgascar/malagasy-intl-js/tree/main/packages/date-time#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mdgascar/malagasy-intl-js.git",
+    "directory": "packages/date-time"
+  },
+  "bugs": "https://github.com/mdgascar/malagasy-intl-js/issues",
+  "keywords": [
+    "madagascar",
+    "malagasy",
+    "date",
+    "calendar",
+    "months",
+    "weekdays",
+    "cldr"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup",
+    "api": "api-extractor run --local"
+  },
+  "dependencies": {
+    "@mdgascar/number-words": "workspace:^"
+  }
+}

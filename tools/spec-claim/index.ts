@@ -4,7 +4,7 @@
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { PACKAGES_DIR, readSpecVersion } from '../lib/spec.ts';
+import { PACKAGES_DIR, readSpecVersion } from '../lib/spec-files.ts';
 
 const CLAIM = /Implements spec (\d+\.\d+\.\d+)/;
 const specVersion = readSpecVersion();

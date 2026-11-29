@@ -73,34 +73,34 @@ importers:
 
   packages/ariary:
     dependencies:
-      '@mdgascar/words':
+      '@mdgascar/number-words':
         specifier: workspace:^
-        version: link:../words
+        version: link:../number-words
 
-  packages/date:
+  packages/date-time:
     dependencies:
-      '@mdgascar/words':
+      '@mdgascar/number-words':
         specifier: workspace:^
-        version: link:../words
+        version: link:../number-words
 
-  packages/phone: {}
-
-  packages/utils:
+  packages/malagasy-intl:
     dependencies:
       '@mdgascar/ariary':
         specifier: workspace:^
         version: link:../ariary
-      '@mdgascar/date':
+      '@mdgascar/date-time':
         specifier: workspace:^
-        version: link:../date
-      '@mdgascar/phone':
+        version: link:../date-time
+      '@mdgascar/number-words':
         specifier: workspace:^
-        version: link:../phone
-      '@mdgascar/words':
+        version: link:../number-words
+      '@mdgascar/phone-number':
         specifier: workspace:^
-        version: link:../words
+        version: link:../phone-number
 
-  packages/words: {}
+  packages/number-words: {}
+
+  packages/phone-number: {}
 
 packages:
 

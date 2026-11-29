@@ -1,6 +1,6 @@
 /** ariary: spec data → lookup tables → TypeScript constants. */
-import type { Sourced } from './shared.ts';
-import { constant, literal } from '../emit.ts';
+import type { Sourced } from './spec-entries.ts';
+import { constant, literal } from '../emit-literals.ts';
 
 interface AriaryData {
   readonly currency: { readonly code: string; readonly symbol: string; readonly word: string };

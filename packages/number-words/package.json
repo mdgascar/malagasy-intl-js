@@ -1,0 +1,54 @@
+{
+  "name": "@mdgascar/number-words",
+  "version": "0.13.1",
+  "description": "Malagasy number words: 1234 → efatra amby telopolo sy roanjato sy arivo.",
+  "license": "MIT",
+  "author": "Mdgascar contributors",
+  "homepage": "https://github.com/mdgascar/malagasy-intl-js/tree/main/packages/number-words#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mdgascar/malagasy-intl-js.git",
+    "directory": "packages/number-words"
+  },
+  "bugs": "https://github.com/mdgascar/malagasy-intl-js/issues",
+  "keywords": [
+    "madagascar",
+    "malagasy",
+    "numbers",
+    "words",
+    "number-to-words",
+    "spell"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup",
+    "api": "api-extractor run --local"
+  }
+}

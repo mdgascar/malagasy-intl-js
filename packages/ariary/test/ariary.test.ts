@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import {
-  MdgError,
+  MalagasyIntlError,
   ariaryToFmg,
   fmgToAriary,
   formatAriary,
@@ -53,11 +53,11 @@ describe('formatAriary and parseAriary', () => {
     );
   });
 
-  test('throws only MdgError for any string input', () => {
+  test('throws only MalagasyIntlError for any string input', () => {
     fc.assert(
       fc.property(fc.string({ maxLength: FUZZ_MAX_INPUT_LENGTH }), (text) => {
         const result = safeParseAriary(text);
-        expect(result.success || result.error instanceof MdgError).toBe(true);
+        expect(result.success || result.error instanceof MalagasyIntlError).toBe(true);
       }),
       { numRuns: FUZZ_RUNS },
     );
