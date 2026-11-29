@@ -21,7 +21,10 @@ import { MalagasyIntlError } from './generated/error-codes.ts';
  * ```
  */
 export interface AriarySeparatorOptions {
-  /** Thousand separator: `space` (default), `dot`, or `comma` for another convention. */
+  /**
+   * Thousand separator: `space` (default), `dot`, `comma` for another convention, or `none` for
+   * no separator at all (`1500,5`; reading then accepts only digits and one decimal mark).
+   */
   readonly grouping?: AriaryGrouping;
   /** Decimal separator: `comma` (default), or `dot` for another convention. */
   readonly decimal?: AriaryDecimal;
@@ -61,7 +64,7 @@ export function resolveDecimalSeparator(options: AriarySeparatorOptions): string
 export function resolveGrouping(id: AriaryGrouping, decimal: string): string {
   const grouping = GROUP_SEPARATORS.get(id);
   if (grouping === undefined)
-    throw new MalagasyIntlError('INVALID_TYPE', 'grouping is space, dot or comma.');
+    throw new MalagasyIntlError('INVALID_TYPE', 'grouping is space, dot, comma or none.');
   if (grouping === decimal) {
     throw new MalagasyIntlError(
       'INVALID_TYPE',

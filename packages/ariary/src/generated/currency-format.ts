@@ -1,6 +1,6 @@
 // GENERATED: edit spec/ instead. Run `just codegen` to refresh.
 
-// From spec/modules/ariary/data.yaml, spec 0.13.0.
+// From spec/modules/ariary/data.yaml, spec 0.14.0.
 
 /** @internal */
 export const CURRENCY_SYMBOL = 'Ar' as const;
@@ -21,7 +21,7 @@ export const SYMBOL_SEPARATOR = '\u00a0' as const;
 export const GROUP_SIZE = 3 as const;
 
 /** Thousand separator used by {@link formatAriary}: `space` (default) or `dot`. */
-export type AriaryGrouping = 'space' | 'dot' | 'comma';
+export type AriaryGrouping = 'space' | 'dot' | 'comma' | 'none';
 
 /** @internal Grouping option → separator character; the first entry is the default. */
 export const GROUP_SEPARATORS: ReadonlyMap<AriaryGrouping, string> = new Map<
@@ -31,6 +31,7 @@ export const GROUP_SEPARATORS: ReadonlyMap<AriaryGrouping, string> = new Map<
   ['space', '\u00a0'],
   ['dot', '.'],
   ['comma', ','],
+  ['none', ''],
 ]);
 
 /** @internal */

@@ -5,7 +5,7 @@ comma for decimals; other conventions opt-in), read amounts
 typed by users, write them in words, and convert old francs (FMG). Zero third-party
 dependencies, ESM + CommonJS + types.
 
-Implements spec 0.13.0.
+Implements spec 0.14.0.
 
 ```sh
 npm install @mdgascar/ariary
@@ -29,9 +29,11 @@ formatAriary(1500, { grouping: 'dot' }); // 'Ar 1.500'
 formatAriary(1500, { symbolPosition: 'after' }); // '1 500 Ar'
 formatAriary(1500, { currencyDisplay: 'code' }); // 'MGA 1 500'
 formatAriary(1500.5, { grouping: 'comma', decimal: 'dot' }); // 'Ar 1,500.5' (opt-in)
+formatAriary(1500.5, { grouping: 'none' }); // 'Ar 1500,5' (no thousand separator)
 
 parseAriary('1.500 Ar'); // 1500
 parseAriary('1 500,50 Ar'); // 1500.5
+parseAriary('1.5', { grouping: 'none', decimal: 'dot' }); // 1.5 (strict: digits and one decimal mark)
 parseAriary('1,500'); // 1.5: by default the comma is the decimal separator
 parseAriary('1,500', { grouping: 'comma', decimal: 'dot' }); // 1500, for English-style text
 tryParseAriary('1.5'); // undefined (never throws): a dot is not a decimal point by default
