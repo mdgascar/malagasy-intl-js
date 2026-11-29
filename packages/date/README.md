@@ -4,7 +4,7 @@ Malagasy dates and times: write `23 Novambra 2026` and read it back, say the tim
 (`amin'ny roa sy sasany tolakandro`), month and weekday names.
 Zero dependencies, ESM + CommonJS + types.
 
-Implements spec 0.10.0.
+Implements spec 0.11.0.
 
 ```sh
 npm install @mdgascar/date
@@ -32,10 +32,17 @@ parseDate('23/11/2026'); // { year: 2026, month: 11, day: 23 }
 spellTime('14:30'); // "amin'ny roa sy sasany tolakandro"
 spellTime('07:15'); // "amin'ny fito sy fahefany maraina"
 parseTime("amin'ny roa sy sasany tolakandro"); // { hour: 14, minute: 30 }
+spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy sasany tolakandro"
 
 monthName(6); // 'Jona'
 weekdayName(1); // 'Alatsinainy' (ISO 8601: Monday is 1)
 ```
+
+## Requirements
+
+Node.js 22.18 or later (tested on 22, 24 and 26), Bun, Deno, or a browser with ES2022 (Chrome
+and Edge 94+, Firefox 93+, Safari 16.4+). ESM and CommonJS. Full list:
+[Supported versions](https://mdgascar.github.io/mdg-utils-docs/docs/supported-versions/).
 
 Rules, sources and recorded decisions: [spec/date](https://github.com/mdgascar/mdg-utils-spec/blob/dev/modules/date/README.md).
 

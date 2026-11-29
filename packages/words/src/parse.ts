@@ -1,5 +1,5 @@
 import { plainDecimal } from './decimal-text.ts';
-import { MAX_WORDS_LENGTH } from './generated/data.ts';
+import { MAX_READ_DIGITS, MAX_WORDS_LENGTH } from './generated/data.ts';
 import { MdgError, type ErrorCode, type SafeParseResult } from './generated/errors.ts';
 import { readWords } from './read-words.ts';
 import { partsWords } from './spell.ts';
@@ -84,14 +84,22 @@ function spelledReadings(words: string): string[] {
   });
 }
 
+/** Rule 15: a whole part or decimals longer than this may be written the same for two numbers. */
+function isReadable(text: string): boolean {
+  return text.split('.').every((part) => part.length <= MAX_READ_DIGITS);
+}
+
 function readExact(words: string): SafeParseResult<string> {
   const readings = spelledReadings(words);
-  const [only, ...others] = readings;
+  const [only] = readings;
   if (only === undefined) {
     return failure('INVALID_FORMAT', 'Expected Malagasy number words, as spell writes them.');
   }
-  if (others.length > 0) {
-    return failure('AMBIGUOUS', `These words read as ${readings.join(' and as ')}.`);
+  if (!readings.every(isReadable)) {
+    return failure(
+      'OUT_OF_RANGE',
+      `parseWords reads up to ${String(MAX_READ_DIGITS)} digits before and after faingo.`,
+    );
   }
   return { success: true, data: only };
 }
@@ -144,8 +152,7 @@ export function safeParseWords(
  * @param options - Optional `as`: `number` (default) or `text` for the exact decimal digits.
  * @returns The number, or its digits as text with `{ as: 'text' }`.
  * @throws {@link MdgError} `INVALID_TYPE` for non-strings or bad options, `INVALID_FORMAT` for
- *   anything spell does not write, `AMBIGUOUS` for the rare words that two numbers share (from
- *   one million billion up), `PRECISION_LOSS` when a number cannot hold the value exactly.
+ *   anything spell does not write, `OUT_OF_RANGE` above 15 digits, `PRECISION_LOSS` when a number cannot hold the value exactly.
  *
  * @example
  * ```ts

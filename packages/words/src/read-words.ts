@@ -1,6 +1,6 @@
 /**
  * Malagasy number words → every exact value they can stand for. parse.ts keeps the values that
- * spell back to the same words; more than one left means the words are ambiguous.
+ * spell back to the same words.
  */
 import { countWords } from './cardinal.ts';
 import { SYSTEMS } from './system.ts';

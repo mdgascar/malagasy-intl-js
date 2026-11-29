@@ -22,6 +22,7 @@ interface WordsData {
     readonly min: number;
     readonly maxTextLength: number;
     readonly maxWordsLength: number;
+    readonly maxReadDigits: number;
   };
 }
 
@@ -44,6 +45,7 @@ interface WordsTables {
   readonly minValue: number;
   readonly maxTextLength: number;
   readonly maxWordsLength: number;
+  readonly maxReadDigits: number;
 }
 
 /**
@@ -140,6 +142,7 @@ function wordsTables(data: WordsData): WordsTables {
     minValue: data.limits.min,
     maxTextLength: data.limits.maxTextLength,
     maxWordsLength: data.limits.maxWordsLength,
+    maxReadDigits: data.limits.maxReadDigits,
   };
 }
 
@@ -168,5 +171,6 @@ export function emit(data: WordsData): string[] {
     constant('VOWELS', tables.vowels, 'Letters that take the short ordinal prefix.'),
     constant('MAX_TEXT_LENGTH', tables.maxTextLength, 'Longest decimal text read (rule 13).'),
     constant('MAX_WORDS_LENGTH', tables.maxWordsLength, 'Longest words text read by parseWords.'),
+    constant('MAX_READ_DIGITS', tables.maxReadDigits, 'Most digits parseWords reads per part.'),
   ];
 }

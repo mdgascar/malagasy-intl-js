@@ -1,6 +1,6 @@
 // GENERATED: edit spec/ instead. Run `just codegen` to refresh.
 
-// From spec/modules/date/data.yaml, spec 0.10.0.
+// From spec/modules/date/data.yaml, spec 0.11.0.
 
 /** @internal Index = month number; index 0 is unused. */
 export const MONTH_NAMES = [
@@ -83,6 +83,9 @@ export const MAX_READ_LENGTH = 64 as const;
 
 /** @internal */
 export const MAX_YEAR = 9999 as const;
+
+/** @internal Rule 9: where the date and the time go. */
+export const DATE_TIME_PATTERN = '{1} {0}' as const;
 
 /** @internal Rule 7: the words around the hour. */
 export const TIME_WORDS = {

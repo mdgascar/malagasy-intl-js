@@ -3,7 +3,7 @@
 Malagasy number words: write numbers in words, ordinals, and read words back into numbers.
 Zero dependencies, ESM + CommonJS + types.
 
-Implements spec 0.10.0.
+Implements spec 0.11.0.
 
 ```sh
 npm install @mdgascar/words
@@ -45,6 +45,12 @@ Malagasy also has a name for every power of ten, not used in everyday writing:
 spell(30_000_000); // 'telopolo tapitrisa'
 spell(30_000_000, { system: 'traditional' }); // 'telo safatsiroa'
 ```
+
+## Requirements
+
+Node.js 22.18 or later (tested on 22, 24 and 26), Bun, Deno, or a browser with ES2022 (Chrome
+and Edge 94+, Firefox 93+, Safari 16.4+). ESM and CommonJS. Full list:
+[Supported versions](https://mdgascar.github.io/mdg-utils-docs/docs/supported-versions/).
 
 Rules, sources and recorded disagreements: [spec/words](https://github.com/mdgascar/mdg-utils-spec/blob/dev/modules/words/README.md).
 

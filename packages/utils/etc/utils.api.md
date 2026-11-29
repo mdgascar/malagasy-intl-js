@@ -16,6 +16,7 @@ import { AriarySeparatorOptions } from '@mdgascar/ariary';
 import { AriarySymbolPosition } from '@mdgascar/ariary';
 import { ariaryToFmg } from '@mdgascar/ariary';
 import { CalendarDate } from '@mdgascar/date';
+import { CalendarDateTime } from '@mdgascar/date';
 import { ClockTime } from '@mdgascar/date';
 import { DateStyle } from '@mdgascar/date';
 import { ErrorCode } from '@mdgascar/phone';
@@ -52,6 +53,7 @@ import { safeParseWords } from '@mdgascar/words';
 import { SPEC_VERSION } from '@mdgascar/phone';
 import { spell } from '@mdgascar/words';
 import { spellAriary } from '@mdgascar/ariary';
+import { spellDateTime } from '@mdgascar/date';
 import { SpellOptions } from '@mdgascar/words';
 import { spellOrdinal } from '@mdgascar/words';
 import { spellTime } from '@mdgascar/date';
@@ -85,6 +87,8 @@ export { AriarySymbolPosition }
 export { ariaryToFmg }
 
 export { CalendarDate }
+
+export { CalendarDateTime }
 
 export { ClockTime }
 
@@ -157,6 +161,8 @@ export { SPEC_VERSION }
 export { spell }
 
 export { spellAriary }
+
+export { spellDateTime }
 
 export { SpellOptions }
 
