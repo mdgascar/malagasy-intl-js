@@ -9,7 +9,7 @@ const CODE_FILE = /\.(ts|tsx|js|mjs|cjs)$/;
 const TEXT_FILE = /\.(ts|tsx|js|mjs|cjs|md|mdx|json|ya?ml|astro|php)$/;
 const SKIPPED =
   /(^|\/)(generated|dist|node_modules|etc|spec)\/|\.d\.ts$|CHANGELOG\.md$|pnpm-lock\.yaml$/;
-const LINE_COMMENT = /^\s*\/\/(?!\s*(eslint-|@ts-|prettier-ignore))/;
+const LINE_COMMENT = /^\s*\/\/(?!\s*(eslint-|@ts-|prettier-ignore|GENERATED:))/;
 const EM_DASH = '—';
 
 const files = execFileSync('git', ['ls-files'], { encoding: 'utf8' })
