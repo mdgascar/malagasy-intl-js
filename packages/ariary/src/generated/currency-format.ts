@@ -1,6 +1,6 @@
 // GENERATED: edit spec/ instead. Run `just codegen` to refresh.
 
-// From spec/modules/ariary/data.yaml, spec 0.12.0.
+// From spec/modules/ariary/data.yaml, spec 0.13.0.
 
 /** @internal */
 export const CURRENCY_SYMBOL = 'Ar' as const;

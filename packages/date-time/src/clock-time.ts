@@ -1,10 +1,5 @@
 import { spell } from '@mdgascar/number-words';
-import {
-  DAY_PARTS,
-  MAX_TIME_READ_LENGTH,
-  TIME_FRACTIONS,
-  TIME_WORDS,
-} from './generated/date-formats.ts';
+import { DAY_PARTS, MAX_TIME_READ_LENGTH, TIME_WORDS } from './generated/date-formats.ts';
 import {
   MalagasyIntlError,
   type ErrorCode,
@@ -29,42 +24,18 @@ export interface ClockTime {
 const HOURS_PER_DAY = 24;
 const HOURS_ON_THE_CLOCK = 12;
 const MINUTES_PER_HOUR = 60;
-/**
- * Rule 7: up to a third of an hour the minutes follow the hour with "sy"; from the half hour's
- * neighbours they count from "sasany"; from 40 they count down to the next hour with "latsaka".
- */
-const LAST_MINUTE_AFTER = 20;
-const HALF_HOUR = 30;
-const FIRST_MINUTE_BEFORE = MINUTES_PER_HOUR - LAST_MINUTE_AFTER;
 const TIME_TEXT = /^([01]?[0-9]|2[0-3]):([0-5][0-9])$/;
 const APOSTROPHES = /[‘’ʼ`´]/g;
 const SPACES = /\s+/gu;
-const FRACTIONS: ReadonlyMap<number, string> = new Map(TIME_FRACTIONS);
-const HALF_WORD = String(FRACTIONS.get(HALF_HOUR));
 
-/** A number of minutes in words: its own word (fahefany, fahatelony, sasany), or counted. */
-function spellMinuteWords(minutes: number): string {
-  return FRACTIONS.get(minutes) ?? spell(minutes);
-}
-
-/** The words after the hour, and how many hours later the hour they name is. */
-function spellMinutes(minute: number): readonly [string, number] {
-  const { after, before, more } = TIME_WORDS;
-  if (minute === 0) return ['', 0];
-  if (minute <= LAST_MINUTE_AFTER) return [`${after} ${spellMinuteWords(minute)}`, 0];
-  if (minute < HALF_HOUR)
-    return [`${after} ${HALF_WORD} ${before} ${spellMinuteWords(HALF_HOUR - minute)}`, 0];
-  if (minute === HALF_HOUR) return [`${after} ${HALF_WORD}`, 0];
-  if (minute < FIRST_MINUTE_BEFORE)
-    return [`${after} ${HALF_WORD} ${more} ${spellMinuteWords(minute - HALF_HOUR)}`, 0];
-  return [`${before} ${spellMinuteWords(MINUTES_PER_HOUR - minute)}`, 1];
+/** Rule 7: the minutes after the hour, counted: "sy dimy minitra"; nothing on the hour. */
+function spellMinutes(minute: number): string {
+  return minute === 0 ? '' : `${TIME_WORDS.after} ${spell(minute)} ${TIME_WORDS.minuteWord}`;
 }
 
 function spellClockTime({ hour, minute }: ClockTime): string {
-  const [minutes, hoursLater] = spellMinutes(minute);
-  const named = (hour + hoursLater) % HOURS_PER_DAY;
-  const onTheClock = named % HOURS_ON_THE_CLOCK || HOURS_ON_THE_CLOCK;
-  return [TIME_WORDS.prefix, spell(onTheClock), minutes, String(DAY_PARTS[named])]
+  const onTheClock = hour % HOURS_ON_THE_CLOCK || HOURS_ON_THE_CLOCK;
+  return [TIME_WORDS.prefix, spell(onTheClock), spellMinutes(minute), String(DAY_PARTS[hour])]
     .filter((word) => word !== '')
     .join(' ');
 }
@@ -110,9 +81,9 @@ function toClockTime(time: unknown): ClockTime {
  *
  * @example
  * ```ts
- * spellTime('14:30'); // "amin'ny roa sy sasany tolakandro"
- * spellTime('07:15'); // "amin'ny fito sy fahefany maraina"
- * spellTime('17:45'); // "amin'ny enina latsaka fahefany hariva"
+ * spellTime('14:30'); // "amin'ny roa sy telopolo minitra tolakandro"
+ * spellTime('07:15'); // "amin'ny fito sy dimy ambin'ny folo minitra maraina"
+ * spellTime('17:45'); // "amin'ny dimy sy dimy amby efapolo minitra tolakandro"
  * ```
  */
 export function spellTime(time: string | ClockTime | Date): string {
@@ -150,7 +121,7 @@ function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
  *
  * @example
  * ```ts
- * const result = safeParseTime("amin'ny roa sy sasany tolakandro");
+ * const result = safeParseTime("amin'ny roa sy telopolo minitra tolakandro");
  * if (result.success) result.data; // { hour: 14, minute: 30 }
  * ```
  */
@@ -164,7 +135,10 @@ export function safeParseTime(text: unknown): SafeParseResult<ClockTime> {
   }
   const time = indexSpelledTimes().get(normaliseTimeText(text));
   if (time === undefined) {
-    return failWith('INVALID_FORMAT', "Expected a time such as amin'ny roa sy sasany tolakandro.");
+    return failWith(
+      'INVALID_FORMAT',
+      "Expected a time such as amin'ny roa sy telopolo minitra tolakandro.",
+    );
   }
   return { success: true, data: time };
 }
@@ -179,7 +153,7 @@ export function safeParseTime(text: unknown): SafeParseResult<ClockTime> {
  *
  * @example
  * ```ts
- * parseTime("amin'ny roa sy sasany tolakandro"); // { hour: 14, minute: 30 }
+ * parseTime("amin'ny roa sy telopolo minitra tolakandro"); // { hour: 14, minute: 30 }
  * ```
  */
 export function parseTime(text: string): ClockTime {
