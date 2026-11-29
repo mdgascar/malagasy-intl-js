@@ -66,7 +66,7 @@ export type SafeParseResult<T> = {
 export function safeParseTime(text: unknown): SafeParseResult<ClockTime>;
 
 // @public
-export const SPEC_VERSION = "0.12.0";
+export const SPEC_VERSION = "0.13.0";
 
 // @public
 export function spellDateTime(dateTime: string | CalendarDateTime | Date, style?: DateStyle): string;

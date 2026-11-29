@@ -53,8 +53,8 @@ function splitDateAndTime(
  *
  * @example
  * ```ts
- * spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy sasany tolakandro"
- * spellDateTime('2026-11-23T14:30', 'full'); // "Alatsinainy 23 Novambra 2026 amin'ny roa sy sasany tolakandro"
+ * spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
+ * spellDateTime('2026-11-23T14:30', 'full'); // "Alatsinainy 23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
  * ```
  */
 export function spellDateTime(

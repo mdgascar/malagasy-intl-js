@@ -1,10 +1,10 @@
 # @mdgascar/date-time
 
 Malagasy dates and times: write `23 Novambra 2026` and read it back, say the time
-(`amin'ny roa sy sasany tolakandro`), month and weekday names.
+(`amin'ny roa sy telopolo minitra tolakandro`), month and weekday names.
 Zero dependencies, ESM + CommonJS + types.
 
-Implements spec 0.12.0.
+Implements spec 0.13.0.
 
 ```sh
 npm install @mdgascar/date-time
@@ -29,10 +29,10 @@ formatDate({ year: 1960, month: 6, day: 26 }, 'full'); // 'Alahady 26 Jona 1960'
 parseDate('23 Novambra 2026'); // { year: 2026, month: 11, day: 23 }
 parseDate('23/11/2026'); // { year: 2026, month: 11, day: 23 }
 
-spellTime('14:30'); // "amin'ny roa sy sasany tolakandro"
-spellTime('07:15'); // "amin'ny fito sy fahefany maraina"
-parseTime("amin'ny roa sy sasany tolakandro"); // { hour: 14, minute: 30 }
-spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy sasany tolakandro"
+spellTime('14:30'); // "amin'ny roa sy telopolo minitra tolakandro"
+spellTime('07:15'); // "amin'ny fito sy dimy ambin'ny folo minitra maraina"
+parseTime("amin'ny roa sy telopolo minitra tolakandro"); // { hour: 14, minute: 30 }
+spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
 
 monthName(6); // 'Jona'
 weekdayName(1); // 'Alatsinainy' (ISO 8601: Monday is 1)

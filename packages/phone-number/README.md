@@ -3,7 +3,7 @@
 Parse, validate and format Madagascar (+261) phone numbers, mobile and fixed. Zero dependencies,
 ESM + CommonJS + types.
 
-Implements spec 0.12.0.
+Implements spec 0.13.0.
 
 ```sh
 npm install @mdgascar/phone-number

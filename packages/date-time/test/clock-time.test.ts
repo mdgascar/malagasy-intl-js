@@ -5,8 +5,8 @@ import { parseTime, spellTime, tryParseTime } from '../src/index.ts';
 const LAST_HOUR = 23;
 const LAST_MINUTE = 59;
 const AFTERNOON_HOUR = 14;
-const HALF_HOUR = 30;
-const HALF_PAST_TWO = "amin'ny roa sy sasany tolakandro";
+const THIRTY_MINUTES = 30;
+const TWO_THIRTY_PM = "amin'ny roa sy telopolo minitra tolakandro";
 
 const clockTimes = fc.record({
   hour: fc.integer({ min: 0, max: LAST_HOUR }),
@@ -24,8 +24,8 @@ describe('spellTime and parseTime', () => {
 
   test('spellTime reads a Date in its local time', () => {
     const date = new Date();
-    date.setHours(AFTERNOON_HOUR, HALF_HOUR);
-    expect(spellTime(date)).toBe(HALF_PAST_TWO);
+    date.setHours(AFTERNOON_HOUR, THIRTY_MINUTES);
+    expect(spellTime(date)).toBe(TWO_THIRTY_PM);
   });
 
   test('spellTime rejects an invalid Date', () => {
@@ -35,12 +35,12 @@ describe('spellTime and parseTime', () => {
   });
 
   test('tryParseTime gives the time, or undefined instead of throwing', () => {
-    expect(tryParseTime(HALF_PAST_TWO)).toEqual({ hour: AFTERNOON_HOUR, minute: HALF_HOUR });
+    expect(tryParseTime(TWO_THIRTY_PM)).toEqual({ hour: AFTERNOON_HOUR, minute: THIRTY_MINUTES });
     expect(tryParseTime('two thirty')).toBeUndefined();
   });
 
   test('parseTime rejects text longer than the limit', () => {
-    expect(() => parseTime('roa '.repeat(HALF_HOUR + HALF_HOUR))).toThrow(
+    expect(() => parseTime('roa '.repeat(THIRTY_MINUTES + THIRTY_MINUTES))).toThrow(
       expect.objectContaining({ code: 'INVALID_FORMAT' }),
     );
   });

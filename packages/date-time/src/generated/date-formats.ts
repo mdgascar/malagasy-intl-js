@@ -1,6 +1,6 @@
 // GENERATED: edit spec/ instead. Run `just codegen` to refresh.
 
-// From spec/modules/date-time/data.yaml, spec 0.12.0.
+// From spec/modules/date-time/data.yaml, spec 0.13.0.
 
 /** @internal Index = month number; index 0 is unused. */
 export const MONTH_NAMES = [
@@ -88,26 +88,14 @@ export const MAX_YEAR = 9999 as const;
 export const DATE_TIME_PATTERN = '{1} {0}' as const;
 
 /** @internal Rule 7: the words around the hour. */
-export const TIME_WORDS = {
-  prefix: "amin'ny",
-  after: 'sy',
-  before: 'latsaka',
-  more: 'mahery',
-} as const;
-
-/** @internal Minutes with a word of their own. */
-export const TIME_FRACTIONS = [
-  [15, 'fahefany'],
-  [20, 'fahatelony'],
-  [30, 'sasany'],
-] as const;
+export const TIME_WORDS = { prefix: "amin'ny", after: 'sy', minuteWord: 'minitra' } as const;
 
 /** @internal Index = hour 0–23 → part of the day. */
 export const DAY_PARTS = [
   'alina',
-  'maraina',
-  'maraina',
-  'maraina',
+  'alina',
+  'alina',
+  'alina',
   'maraina',
   'maraina',
   'maraina',
@@ -124,10 +112,10 @@ export const DAY_PARTS = [
   'tolakandro',
   'hariva',
   'hariva',
-  'hariva',
-  'hariva',
-  'hariva',
-  'hariva',
+  'alina',
+  'alina',
+  'alina',
+  'alina',
 ] as const;
 
 /** @internal Longest text parseTime reads. */

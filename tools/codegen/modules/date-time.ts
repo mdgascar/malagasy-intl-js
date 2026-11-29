@@ -17,10 +17,8 @@ interface DateData {
   readonly time: {
     readonly prefix: string;
     readonly after: string;
-    readonly before: string;
-    readonly more: string;
+    readonly minuteWord: string;
   };
-  readonly fractions: readonly { readonly minutes: number; readonly word: string }[];
   readonly dayParts: readonly {
     readonly from: number;
     readonly to: number;
@@ -49,7 +47,6 @@ interface DateTables {
   readonly maxTimeReadLength: number;
   readonly dateTimePattern: string;
   readonly time: DateData['time'];
-  readonly fractions: readonly (readonly [number, string])[];
   readonly dayParts: readonly string[];
 }
 
@@ -80,7 +77,6 @@ function dateTables(data: DateData): DateTables {
     maxTimeReadLength: data.limits.maxTimeReadLength,
     dateTimePattern: data.dateTime.pattern,
     time: data.time,
-    fractions: data.fractions.map(({ minutes, word }) => [minutes, word] as const),
     dayParts: dayPartByHour(data.dayParts),
   };
 }
@@ -121,7 +117,6 @@ export function emit(data: DateData): string[] {
       'Rule 9: where the date and the time go.',
     ),
     constant('TIME_WORDS', tables.time, 'Rule 7: the words around the hour.'),
-    constant('TIME_FRACTIONS', tables.fractions, 'Minutes with a word of their own.'),
     constant('DAY_PARTS', tables.dayParts, 'Index = hour 0–23 → part of the day.'),
     constant('MAX_TIME_READ_LENGTH', tables.maxTimeReadLength, 'Longest text parseTime reads.'),
   ];
