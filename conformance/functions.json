@@ -1,6 +1,6 @@
 {
   "ariary": "formatAriary",
-  "date": "formatDate",
-  "phone": "parsePhone",
-  "words": "spell"
+  "date-time": "formatDate",
+  "number-words": "spell",
+  "phone-number": "parsePhone"
 }

@@ -5,7 +5,7 @@ comma for decimals; other conventions opt-in), read amounts
 typed by users, write them in words, and convert old francs (FMG). Zero third-party
 dependencies, ESM + CommonJS + types.
 
-Implements spec 0.11.0.
+Implements spec 0.12.0.
 
 ```sh
 npm install @mdgascar/ariary
@@ -35,7 +35,7 @@ parseAriary('1 500,50 Ar'); // 1500.5
 parseAriary('1,500'); // 1.5: by default the comma is the decimal separator
 parseAriary('1,500', { grouping: 'comma', decimal: 'dot' }); // 1500, for English-style text
 tryParseAriary('1.5'); // undefined (never throws): a dot is not a decimal point by default
-safeParseAriary('1.5'); // { success: false, error: MdgError INVALID_FORMAT }
+safeParseAriary('1.5'); // { success: false, error: MalagasyIntlError INVALID_FORMAT }
 
 spellAriary(1500); // 'dimanjato sy arivo ariary'
 spellAriary(1500.5); // 'dimanjato sy arivo faingo dimy ariary'
@@ -52,8 +52,8 @@ Nothing is ever rounded: an amount a number cannot hold exactly throws `PRECISIO
 
 Node.js 22.18 or later (tested on 22, 24 and 26), Bun, Deno, or a browser with ES2022 (Chrome
 and Edge 94+, Firefox 93+, Safari 16.4+). ESM and CommonJS. Full list:
-[Supported versions](https://mdgascar.github.io/mdg-utils-docs/docs/supported-versions/).
+[Supported versions](https://mdgascar.github.io/malagasy-intl-docs/docs/supported-versions/).
 
-Rules, sources and recorded decisions: [spec/ariary](https://github.com/mdgascar/mdg-utils-spec/blob/dev/modules/ariary/README.md).
+Rules, sources and recorded decisions: [spec/ariary](https://github.com/mdgascar/malagasy-intl-spec/blob/dev/modules/ariary/README.md).
 
-Docs, API reference and a live playground: [mdgascar.github.io/mdg-utils-docs/docs/ariary/](https://mdgascar.github.io/mdg-utils-docs/docs/ariary/).
+Docs, API reference and a live playground: [mdgascar.github.io/malagasy-intl-docs/docs/ariary/](https://mdgascar.github.io/malagasy-intl-docs/docs/ariary/).

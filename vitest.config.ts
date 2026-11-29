@@ -20,7 +20,10 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['packages/*/src/**/*.ts'],
-      exclude: ['packages/utils/src/**', 'packages/*/src/generated/data.ts'],
+      exclude: [
+        'packages/malagasy-intl/src/**',
+        'packages/*/src/generated/{currency-format,word-tables,numbering-plan,date-formats}.ts',
+      ],
       reporter: ['text', 'lcov'],
       thresholds: {
         branches: FULL_COVERAGE,

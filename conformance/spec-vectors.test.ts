@@ -3,7 +3,12 @@
  * A module is "done" in JS when all of its vectors pass here.
  */
 import { describe, expect, test } from 'vitest';
-import { hasPackage, listModules, readTestVectors, type TestVector } from '../tools/lib/spec.ts';
+import {
+  hasPackage,
+  listModules,
+  readTestVectors,
+  type TestVector,
+} from '../tools/lib/spec-files.ts';
 import defaultFunctions from './functions.json' with { type: 'json' };
 
 type AnyFunction = (...args: unknown[]) => unknown;
@@ -40,7 +45,9 @@ describe.each(modules)('spec/modules/%s/tests.yaml', async (module) => {
       if (vector.error === undefined) {
         expect(call()).toEqual(vector.expected);
       } else {
-        expect(call).toThrow(expect.objectContaining({ name: 'MdgError', code: vector.error }));
+        expect(call).toThrow(
+          expect.objectContaining({ name: 'MalagasyIntlError', code: vector.error }),
+        );
       }
     },
   );

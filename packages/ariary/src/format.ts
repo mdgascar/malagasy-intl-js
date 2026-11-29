@@ -5,16 +5,16 @@ import {
   FRANC_SYMBOL,
   GROUP_SIZE,
   SYMBOL_SEPARATOR,
-} from './generated/data.ts';
-import { MdgError } from './generated/errors.ts';
-import { amountDigits } from './amount.ts';
+} from './generated/currency-format.ts';
+import { MalagasyIntlError } from './generated/error-codes.ts';
+import { parseAmountDigits } from './amount-digits.ts';
 import {
   assertOptionsObject,
-  decimalFor,
+  resolveDecimalSeparator,
   formatGroupingId,
-  groupingFor,
+  resolveGrouping,
   type AriarySeparatorOptions,
-} from './separators.ts';
+} from './separator-options.ts';
 
 /**
  * Where the currency symbol goes: `before` (default, `Ar 1 500`) or `after` (`1 500 Ar`).
@@ -73,23 +73,27 @@ interface Layout {
   readonly display: AriaryCurrencyDisplay;
 }
 
-function layoutFor(options: unknown): Layout {
+function resolveLayout(options: unknown): Layout {
   assertOptionsObject(options);
   const { symbolPosition = 'before', currencyDisplay = 'symbol' } = options as AriaryFormatOptions;
   if (!SYMBOL_POSITIONS.has(symbolPosition)) {
-    throw new MdgError('INVALID_TYPE', 'symbolPosition is before or after.');
+    throw new MalagasyIntlError('INVALID_TYPE', 'symbolPosition is before or after.');
   }
   if (!CURRENCY_DISPLAYS.has(currencyDisplay)) {
-    throw new MdgError('INVALID_TYPE', 'currencyDisplay is symbol or code.');
+    throw new MalagasyIntlError('INVALID_TYPE', 'currencyDisplay is symbol or code.');
   }
-  const decimal = decimalFor(options);
-  const grouping = groupingFor(formatGroupingId(options), decimal);
+  const decimal = resolveDecimalSeparator(options);
+  const grouping = resolveGrouping(formatGroupingId(options), decimal);
   return { grouping, decimal, symbolAfter: symbolPosition === 'after', display: currencyDisplay };
 }
 
 /** Groups the whole part only; decimals follow a comma as they are, never grouped or rounded. */
-function layOut(digits: string, currency: Currency, options: AriaryFormatOptions): string {
-  const layout = layoutFor(options);
+function assembleAmountText(
+  digits: string,
+  currency: Currency,
+  options: AriaryFormatOptions,
+): string {
+  const layout = resolveLayout(options);
   const symbol = currency[layout.display];
   const [whole = '', decimals] = digits.split(DECIMAL_POINT);
   const grouped = whole.replace(DIGIT_GROUP_BOUNDARY, layout.grouping);
@@ -107,7 +111,7 @@ function layOut(digits: string, currency: Currency, options: AriaryFormatOptions
  * @param options - Optional `grouping` (`space`, `dot` or `comma`), `decimal` (`comma` or `dot`),
  *   `symbolPosition` (`before` or `after`) and `currencyDisplay` (`symbol` or `code`). The defaults are the Malagasy way.
  * @returns The formatted amount, e.g. `Ar 1 500` or `Ar 1 500,5` (the spaces are U+00A0).
- * @throws {@link MdgError} `INVALID_TYPE` for a value that is not a finite number or text, or
+ * @throws {@link MalagasyIntlError} `INVALID_TYPE` for a value that is not a finite number or text, or
  *   unknown options; `INVALID_FORMAT` for text that is not plain decimal; `OUT_OF_RANGE` for a
  *   number outside 0 to `Number.MAX_SAFE_INTEGER`.
  *
@@ -120,7 +124,7 @@ function layOut(digits: string, currency: Currency, options: AriaryFormatOptions
  * ```
  */
 export function formatAriary(amount: number | string, options: AriaryFormatOptions = {}): string {
-  return layOut(amountDigits(amount), ARIARY, options);
+  return assembleAmountText(parseAmountDigits(amount), ARIARY, options);
 }
 
 /**
@@ -129,7 +133,7 @@ export function formatAriary(amount: number | string, options: AriaryFormatOptio
  * @param francs - Francs from 0 to `Number.MAX_SAFE_INTEGER`, whole or decimal, or decimal text.
  * @param options - Same options as {@link formatAriary}.
  * @returns The formatted amount, e.g. `Fmg 7 500`.
- * @throws {@link MdgError} as {@link formatAriary}.
+ * @throws {@link MalagasyIntlError} as {@link formatAriary}.
  *
  * @example
  * ```ts
@@ -137,5 +141,5 @@ export function formatAriary(amount: number | string, options: AriaryFormatOptio
  * ```
  */
 export function formatFmg(francs: number | string, options: AriaryFormatOptions = {}): string {
-  return layOut(amountDigits(francs), FRANC, options);
+  return assembleAmountText(parseAmountDigits(francs), FRANC, options);
 }

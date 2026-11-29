@@ -4,7 +4,13 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { JSON_INDENT, MODULES_DIR, PACKAGES_DIR, ROOT_DIR, readSpecVersion } from '../lib/spec.ts';
+import {
+  JSON_INDENT,
+  MODULES_DIR,
+  PACKAGES_DIR,
+  ROOT_DIR,
+  readSpecVersion,
+} from '../lib/spec-files.ts';
 
 const MODULE_NAME = /^[a-z][a-z0-9]*$/;
 const name = process.argv[2] ?? '';
@@ -14,7 +20,7 @@ if (!MODULE_NAME.test(name)) {
 }
 if (!existsSync(join(MODULES_DIR, name, 'data.yaml'))) {
   console.error(
-    `Module "${name}" is not in spec/. Add it to mdg-utils-spec and bump the submodule first.`,
+    `Module "${name}" is not in spec/. Add it to malagasy-intl-spec and bump the submodule first.`,
   );
   process.exit(1);
 }
@@ -45,7 +51,7 @@ const manifest = JSON.stringify(
   },
   null,
   JSON_INDENT,
-).replaceAll('packages/words', `packages/${name}`);
+).replaceAll('packages/number-words', `packages/${name}`);
 write(join(packageDir, 'package.json'), `${manifest}\n`);
 for (const file of ['tsup.config.ts', 'api-extractor.json', 'LICENSE']) {
   write(join(packageDir, file), readFileSync(join(PACKAGES_DIR, 'words', file), 'utf8'));
@@ -63,32 +69,32 @@ Implements spec ${readSpecVersion()}.
 npm install @mdgascar/${name}
 \`\`\`
 
-Rules and sources: [spec/${name}](https://github.com/mdgascar/mdg-utils-spec/blob/dev/modules/${name}/README.md).
+Rules and sources: [spec/${name}](https://github.com/mdgascar/malagasy-intl-spec/blob/dev/modules/${name}/README.md).
 `,
 );
 
 write(
   join(packageDir, 'src', 'index.ts'),
   `/**
- * TODO: describe ${name}. Part of mdg-utils by Mdgascar.
+ * TODO: describe ${name}. Part of malagasy-intl by Mdgascar.
  *
  * @packageDocumentation
  */
 export { ${fnName} } from './${name}.ts';
-export { MdgError, SPEC_VERSION, type ErrorCode } from './generated/errors.ts';
+export { MalagasyIntlError, SPEC_VERSION, type ErrorCode } from './generated/error-codes.ts';
 `,
 );
 
 write(
   join(packageDir, 'src', `${name}.ts`),
-  `import { MdgError } from './generated/errors.ts';
+  `import { MalagasyIntlError } from './generated/error-codes.ts';
 
 /**
  * Placeholder: replace with the module's real function, spec first.
  *
  * @param input - A string.
  * @returns The same string.
- * @throws {@link MdgError} \`INVALID_TYPE\` if \`input\` is not a string.
+ * @throws {@link MalagasyIntlError} \`INVALID_TYPE\` if \`input\` is not a string.
  *
  * @example
  * \`\`\`ts
@@ -96,7 +102,7 @@ write(
  * \`\`\`
  */
 export function ${fnName}(input: unknown): string {
-  if (typeof input !== 'string') throw new MdgError('INVALID_TYPE', 'Expected a string.');
+  if (typeof input !== 'string') throw new MalagasyIntlError('INVALID_TYPE', 'Expected a string.');
   return input;
 }
 `,

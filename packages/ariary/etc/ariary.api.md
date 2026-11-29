@@ -4,8 +4,8 @@
 
 ```ts
 
-import { NumberSystem } from '@mdgascar/words';
-import { SpellOptions } from '@mdgascar/words';
+import { NumberSystem } from '@mdgascar/number-words';
+import { SpellOptions } from '@mdgascar/number-words';
 
 // @public
 export type AmountResultKind = 'number' | 'text';
@@ -67,11 +67,11 @@ export function formatAriary(amount: number | string, options?: AriaryFormatOpti
 export function formatFmg(francs: number | string, options?: AriaryFormatOptions): string;
 
 // @public
-export class MdgError extends Error {
+export class MalagasyIntlError extends Error {
     static [Symbol.hasInstance](value: unknown): boolean;
     constructor(code: ErrorCode, message: string);
     readonly code: ErrorCode;
-    readonly name = "MdgError";
+    readonly name = "MalagasyIntlError";
 }
 
 export { NumberSystem }
@@ -90,11 +90,11 @@ export type SafeParseResult<T> = {
     readonly data: T;
 } | {
     readonly success: false;
-    readonly error: MdgError;
+    readonly error: MalagasyIntlError;
 };
 
 // @public
-export const SPEC_VERSION = "0.11.0";
+export const SPEC_VERSION = "0.12.0";
 
 // @public
 export function spellAriary(amount: number | string, options?: SpellOptions): string;

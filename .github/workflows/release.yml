@@ -59,7 +59,7 @@ jobs:
       # Publishing uses npm trusted publishing (OIDC) only. npm can't add a trusted publisher
       # to a package that doesn't exist yet, so a NEW package needs one manual first version:
       # stage it with `npm stage publish --provenance`, approve it with 2FA, then add the
-      # trusted publisher (repo mdgascar/mdg-utils-js, workflow release.yml, environment npm).
+      # trusted publisher (repo mdgascar/malagasy-intl-js, workflow release.yml, environment npm).
       - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           publish-script: pnpm release
