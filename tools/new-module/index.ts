@@ -1,5 +1,7 @@
-// Scaffolds the JS side of a module that already exists in spec/: a package and test wiring.
-// Usage: just new-module <name>   (lower-case, e.g. ariary)
+/**
+ * Scaffolds the JS side of a module that already exists in spec/: a package and test wiring.
+ * Usage: just new-module <name>   (lower-case, e.g. ariary)
+ */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { JSON_INDENT, MODULES_DIR, PACKAGES_DIR, ROOT_DIR, readSpecVersion } from '../lib/spec.ts';

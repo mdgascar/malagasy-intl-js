@@ -11,7 +11,7 @@ import { checkedTextDate, isoWeekdayOf, type CalendarDate } from './calendar.ts'
 
 type PatternToken = 'EEEE' | 'MMMM' | 'MMM' | 'MM' | 'dd' | 'd' | 'y';
 
-// Fields read from one style, before the calendar checks them.
+/** Fields read from one style, before the calendar checks them. */
 interface ReadFields {
   readonly year: number;
   readonly month: number;
@@ -21,8 +21,10 @@ interface ReadFields {
 
 type FieldName = keyof ReadFields;
 
-// Each pattern letter (CLDR, as in formatDate) becomes a capture: names by their index,
-// numbers as people type them (one or two digits for day and month, up to four for the year).
+/**
+ * Each pattern letter (CLDR, as in formatDate) becomes a capture: names by their index,
+ * numbers as people type them (one or two digits for day and month, up to four for the year).
+ */
 const PATTERN_TOKEN = /EEEE|MMMM|MMM|MM|dd|d|y|\s+|[^\sEMdy]+/g;
 const REGEX_SPECIAL = /[\\^$.*+?()[\]{}|-]/g;
 const ANY_SPACE = '\\s+';
@@ -70,7 +72,7 @@ function nameIndex(names: readonly string[], text: string): number {
   return names.findIndex((name) => name.toLowerCase() === text.toLowerCase());
 }
 
-// The number a capture stands for: a name's index, or the digits.
+/** The number a capture stands for: a name's index, or the digits. */
 function capturedValue(token: PatternToken, text: string): number {
   if (token === 'EEEE') return nameIndex(WEEKDAY_NAMES, text);
   if (token === 'MMMM') return nameIndex(MONTH_NAMES, text);
@@ -85,7 +87,7 @@ function readStyle(text: string, reader: StyleReader): ReadFields | undefined {
   reader.fields.forEach(([name, token], index) => {
     fields[name] = capturedValue(token, String(match[index + 1]));
   });
-  // Every style writes a year, a month and a day; the weekday only in `full`.
+  /** Every style writes a year, a month and a day; the weekday only in `full`. */
   return {
     year: Number(fields.year),
     month: Number(fields.month),
@@ -104,7 +106,7 @@ function readersFor(style: unknown): readonly StyleReader[] | undefined {
   return reader === undefined ? undefined : [reader];
 }
 
-// The calendar checks the fields; a weekday, when written, must be the date's own.
+/** The calendar checks the fields; a weekday, when written, must be the date's own. */
 function checkedFields(fields: ReadFields): SafeParseResult<CalendarDate> {
   try {
     const date = checkedTextDate({ year: fields.year, month: fields.month, day: fields.day });
@@ -151,7 +153,7 @@ function dateKey({ year, month, day }: CalendarDate): string {
   return [year, month, day].join('-');
 }
 
-// A text two styles read as different dates ('5 Mey 12': May is 'Mey' in both) is ambiguous.
+/** A text two styles read as different dates ('5 Mey 12': May is 'Mey' in both) is ambiguous. */
 function oneDate(
   first: SafeParseResult<CalendarDate>,
   others: readonly SafeParseResult<CalendarDate>[],

@@ -12,7 +12,7 @@
     "new-module": "node tools/new-module/index.ts",
     "build": "pnpm -r --filter \"./packages/*\" build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint . && prettier --check . && pnpm typecheck && knip",
+    "lint": "eslint . && prettier --check . && pnpm typecheck && knip && pnpm style-check",
     "format": "prettier --write . && eslint --fix .",
     "test": "vitest run --coverage",
     "bench": "vitest bench --run --reporter=verbose",
@@ -20,7 +20,8 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "pnpm build && changeset publish",
-    "spec-claim": "node tools/spec-claim/index.ts"
+    "spec-claim": "node tools/spec-claim/index.ts",
+    "style-check": "node tools/style-check/index.ts"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^1.0.1",

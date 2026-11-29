@@ -1,5 +1,7 @@
-// Reads the digits of an amount typed by a user: an optional currency token, then plain or
-// grouped digits, then optionally a decimal separator and the decimals.
+/**
+ * Reads the digits of an amount typed by a user: an optional currency token, then plain or
+ * grouped digits, then optionally a decimal separator and the decimals.
+ */
 import { CURRENCY_TOKENS, GROUP_SIZE, READABLE_SEPARATORS } from './generated/data.ts';
 
 const SPACE = ' ';
@@ -28,7 +30,7 @@ function escapeForClass(character: string): string {
   return character.replace(REGEX_SPECIAL, '\\$&');
 }
 
-// One digit group of three after the first, repeating the same separator: '1 500 000'.
+/** One digit group of three after the first, repeating the same separator: '1 500 000'. */
 function groupedPattern(separatorClass: string): RegExp {
   const group = `\\d{${String(GROUP_SIZE)}}`;
   return new RegExp(
@@ -36,7 +38,7 @@ function groupedPattern(separatorClass: string): RegExp {
   );
 }
 
-// Spaces of every kind count as one separator: they are turned into a plain space first.
+/** Spaces of every kind count as one separator: they are turned into a plain space first. */
 function wholeReader(grouping: readonly string[]): Reader {
   const spaces = grouping.filter(isWhitespace);
   const normalizeSpaces = new RegExp(`[${spaces.map(escapeForClass).join('')}]`, 'g');

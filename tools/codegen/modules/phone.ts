@@ -1,4 +1,4 @@
-// phone: spec data → lookup tables → TypeScript constants.
+/** phone: spec data → lookup tables → TypeScript constants. */
 import { constant, literal, publicConstant } from '../emit.ts';
 
 interface PhoneData {
@@ -67,7 +67,6 @@ function phoneTables(data: PhoneData): PhoneTables {
     operatorPrefixLength: operatorByPrefix[0]?.[0].length ?? 0,
     fixedZonePrefix: data.fixedZones.prefix,
     fixedZoneDigits: data.fixedZones.zones.map((zone) => zone.digit),
-    // Longest prefix first, so the most precise area wins.
     areas: [...data.areas.entries].sort((left, right) => right.prefix.length - left.prefix.length),
   };
 }

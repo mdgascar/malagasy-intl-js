@@ -52,7 +52,7 @@ export interface AriaryFormatOptions extends AriarySeparatorOptions {
   readonly currencyDisplay?: AriaryCurrencyDisplay;
 }
 
-// The symbol and the ISO code of each currency.
+/** The symbol and the ISO code of each currency. */
 interface Currency {
   readonly symbol: string;
   readonly code: string;
@@ -87,7 +87,7 @@ function layoutFor(options: unknown): Layout {
   return { grouping, decimal, symbolAfter: symbolPosition === 'after', display: currencyDisplay };
 }
 
-// Groups the whole part only; decimals follow a comma as they are, never grouped or rounded.
+/** Groups the whole part only; decimals follow a comma as they are, never grouped or rounded. */
 function layOut(digits: string, currency: Currency, options: AriaryFormatOptions): string {
   const layout = layoutFor(options);
   const symbol = currency[layout.display];

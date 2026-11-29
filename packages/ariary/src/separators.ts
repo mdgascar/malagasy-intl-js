@@ -1,5 +1,7 @@
-// Grouping and decimal options shared by formatting and reading. Every default is the Malagasy
-// way; the comma grouping and the decimal dot are opt-in for text in another convention.
+/**
+ * Grouping and decimal options shared by formatting and reading. Every default is the Malagasy
+ * way; the comma grouping and the decimal dot are opt-in for text in another convention.
+ */
 import {
   DECIMAL_SEPARATORS,
   DEFAULT_DECIMAL,

@@ -1,4 +1,4 @@
-// words: spec data → lookup tables → TypeScript constants.
+/** words: spec data → lookup tables → TypeScript constants. */
 import type { Valued, Worded } from './shared.ts';
 import { constant } from '../emit.ts';
 
@@ -46,15 +46,17 @@ interface WordsTables {
   readonly maxWordsLength: number;
 }
 
-// A group word, the power of ten it stands for, and how many digits its count takes
-// (null for the largest group, whose count has no limit).
+/**
+ * A group word, the power of ten it stands for, and how many digits its count takes
+ * (null for the largest group, whose count has no limit).
+ */
 interface Scale {
   readonly word: string;
   readonly exponent: number;
   readonly countDigits: number | null;
 }
 
-// Place values of the digits each word table covers.
+/** Place values of the digits each word table covers. */
 const UNIT_STEP = 1;
 
 const TEN_STEP = 10;

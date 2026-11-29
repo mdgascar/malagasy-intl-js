@@ -1,5 +1,7 @@
-// spec/ → TypeScript constants. Output is formatted with Prettier so `git diff --exit-code`
-// after `just codegen` detects any drift between spec and generated code.
+/**
+ * spec/ → TypeScript constants. Output is formatted with Prettier so `git diff --exit-code`
+ * after `just codegen` detects any drift between spec and generated code.
+ */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as prettier from 'prettier';

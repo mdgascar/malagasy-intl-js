@@ -25,10 +25,10 @@ export type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DAYS_PER_WEEK = WEEKDAY_NAMES.length - 1;
-// JavaScript numbers Sunday 0; ISO 8601 numbers it 7.
+/** JavaScript numbers Sunday 0; ISO 8601 numbers it 7. */
 const JAVASCRIPT_SUNDAY = 0;
 
-// A UTC date at midnight, so the calendar checks never depend on the local time zone.
+/** A UTC date at midnight, so the calendar checks never depend on the local time zone. */
 function utcDate({ year, month, day }: CalendarDate): Date {
   const date = new Date(0);
   date.setUTCFullYear(year, month - 1, day);
