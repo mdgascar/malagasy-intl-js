@@ -33,6 +33,12 @@ if (!result.success) console.log(result.error.code); // 'INVALID_FORMAT' | 'UNKN
 OPERATOR_NAMES.yas; // 'Yas Madagascar'
 ```
 
+## Requirements
+
+Node.js 22.18 or later (tested on 22, 24 and 26), Bun, Deno, or a browser with ES2022 (Chrome
+and Edge 94+, Firefox 93+, Safari 16.4+). ESM and CommonJS. Full list:
+[Supported versions](https://mdgascar.github.io/mdg-utils-docs/docs/supported-versions/).
+
 Rules, operator prefixes and sources: [spec/phone](https://github.com/mdgascar/mdg-utils-spec/blob/dev/modules/phone/README.md).
 
 Docs, API reference and a live playground: [mdgascar.github.io/mdg-utils-docs/docs/phone/](https://mdgascar.github.io/mdg-utils-docs/docs/phone/).

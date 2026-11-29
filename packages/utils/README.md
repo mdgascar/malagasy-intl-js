@@ -22,4 +22,10 @@ spellTime('14:30'); // "amin'ny roa sy sasany tolakandro"
 Prefer the single-module packages (`@mdgascar/words`, `phone`, `ariary`, `date`) when
 you need only one.
 
+## Requirements
+
+Node.js 22.18 or later (tested on 22, 24 and 26), Bun, Deno, or a browser with ES2022 (Chrome
+and Edge 94+, Firefox 93+, Safari 16.4+). ESM and CommonJS. Full list:
+[Supported versions](https://mdgascar.github.io/mdg-utils-docs/docs/supported-versions/).
+
 Docs, API reference and a live playground: [mdgascar.github.io/mdg-utils-docs/docs/installation/using-utils-bundle/](https://mdgascar.github.io/mdg-utils-docs/docs/installation/using-utils-bundle/).
