@@ -1,5 +1,22 @@
 # @mdgascar/phone
 
+## 0.13.0
+
+### Minor Changes
+
+- [#66](https://github.com/mdgascar/malagasy-intl-js/pull/66) [`2e87a52`](https://github.com/mdgascar/malagasy-intl-js/commit/2e87a525823bcc7689ea1aa0a1d629d9890daeb3) Thanks [@johan-mickael](https://github.com/johan-mickael)! - **Breaking: packages renamed** so each name says what it does (spec 0.12.0, no behaviour change).
+  
+  | Before            | Now                       |
+  | ----------------- | ------------------------- |
+  | `@mdgascar/utils` | `@mdgascar/malagasy-intl` |
+  | `@mdgascar/words` | `@mdgascar/number-words`  |
+  | `@mdgascar/phone` | `@mdgascar/phone-number`  |
+  | `@mdgascar/date`  | `@mdgascar/date-time`     |
+  | `MdgError`        | `MalagasyIntlError`       |
+  
+  `@mdgascar/ariary` keeps its name. Every function keeps its name and behaviour. Replace the
+  package names in your imports and `package.json`.
+
 ## 0.12.0
 
 ### Minor Changes
