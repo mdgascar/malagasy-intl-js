@@ -71,7 +71,7 @@ export type SafeParseResult<T> = {
 };
 
 // @public
-export const SPEC_VERSION = "0.12.0";
+export const SPEC_VERSION = "0.13.0";
 
 // @public
 export function tryParsePhone(input: unknown): PhoneNumber | undefined;

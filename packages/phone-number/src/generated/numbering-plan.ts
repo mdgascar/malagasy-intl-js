@@ -1,6 +1,6 @@
 // GENERATED: edit spec/ instead. Run `just codegen` to refresh.
 
-// From spec/modules/phone-number/data.yaml, spec 0.12.0.
+// From spec/modules/phone-number/data.yaml, spec 0.13.0.
 
 /** @internal */
 export const COUNTRY_CODE = '261' as const;
