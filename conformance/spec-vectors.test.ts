@@ -1,5 +1,7 @@
-// Runs every vector in spec/modules/*/tests.yaml against the JavaScript packages.
-// A module is "done" in JS when all of its vectors pass here.
+/**
+ * Runs every vector in spec/modules/<module>/tests.yaml against the JavaScript packages.
+ * A module is "done" in JS when all of its vectors pass here.
+ */
 import { describe, expect, test } from 'vitest';
 import { hasPackage, listModules, readTestVectors, type TestVector } from '../tools/lib/spec.ts';
 import defaultFunctions from './functions.json' with { type: 'json' };

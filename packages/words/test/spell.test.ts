@@ -3,20 +3,20 @@ import { describe, expect, test } from 'vitest';
 import { spell } from '../src/index.ts';
 
 const BIGINT_INPUT = 12n;
-// First integer a number cannot hold exactly next to its neighbours.
+/** First integer a number cannot hold exactly next to its neighbours. */
 const FIRST_UNSAFE_INTEGER = Number.MAX_SAFE_INTEGER + 1;
 const WORDS_ONLY = /^[a-z' ]+$/;
 const BROKEN_JOIN = / {2}|\b(sy|amby|faingo) \1\b|^ | $/;
 const DECIMAL_SEPARATOR = 'faingo';
 
 const TRADITIONAL = { system: 'traditional' } as const;
-// Extra zeros added around decimal text, well within the 100-character limit.
+/** Extra zeros added around decimal text, well within the 100-character limit. */
 const TEXT_PADDING = 20;
-// Below 10 000 both systems write the same words (spec rule 12).
+/** Below 10 000 both systems write the same words (spec rule 12). */
 const FIRST_DIFFERENT_POWER = 10_000;
 const TRADITIONAL_NAMES =
   /(alina|hetsy|tapitrisa|safatsiroa|tsitamboisa|lavitrisa|alinkisa|tsipesimpesenina|tsitokotsiforohana|tsihitanoanoa)(faharoa)?$/;
-// A tens or hundreds word right before a name: a count above 9, which rule 12 never writes.
+/** A tens or hundreds word right before a name: a count above 9, which rule 12 never writes. */
 const COUNT_ABOVE_NINE = /(polo|folo|zato|jato|arivo) \S+$/;
 
 const supportedIntegers = fc.integer({ min: 0, max: Number.MAX_SAFE_INTEGER });

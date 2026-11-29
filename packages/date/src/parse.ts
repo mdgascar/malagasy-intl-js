@@ -11,7 +11,7 @@ import { checkedTextDate, isoWeekdayOf, type CalendarDate } from './calendar.ts'
 
 type PatternToken = 'EEEE' | 'MMMM' | 'MMM' | 'MM' | 'dd' | 'd' | 'y';
 
-// Fields read from one style, before the calendar checks them.
+/** Fields read from one style, before the calendar checks them. */
 interface ReadFields {
   readonly year: number;
   readonly month: number;
@@ -21,8 +21,10 @@ interface ReadFields {
 
 type FieldName = keyof ReadFields;
 
-// Each pattern letter (CLDR, as in formatDate) becomes a capture: names by their index,
-// numbers as people type them (one or two digits for day and month, up to four for the year).
+/**
+ * Each pattern letter (CLDR, as in formatDate) becomes a capture: names by their index,
+ * numbers as people type them (one or two digits for day and month, up to four for the year).
+ */
 const PATTERN_TOKEN = /EEEE|MMMM|MMM|MM|dd|d|y|\s+|[^\sEMdy]+/g;
 const REGEX_SPECIAL = /[\\^$.*+?()[\]{}|-]/g;
 const ANY_SPACE = '\\s+';
@@ -70,7 +72,7 @@ function nameIndex(names: readonly string[], text: string): number {
   return names.findIndex((name) => name.toLowerCase() === text.toLowerCase());
 }
 
-// The number a capture stands for: a name's index, or the digits.
+/** The number a capture stands for: a name's index, or the digits. */
 function capturedValue(token: PatternToken, text: string): number {
   if (token === 'EEEE') return nameIndex(WEEKDAY_NAMES, text);
   if (token === 'MMMM') return nameIndex(MONTH_NAMES, text);
@@ -85,7 +87,7 @@ function readStyle(text: string, reader: StyleReader): ReadFields | undefined {
   reader.fields.forEach(([name, token], index) => {
     fields[name] = capturedValue(token, String(match[index + 1]));
   });
-  // Every style writes a year, a month and a day; the weekday only in `full`.
+  /** Every style writes a year, a month and a day; the weekday only in `full`. */
   return {
     year: Number(fields.year),
     month: Number(fields.month),
@@ -104,7 +106,7 @@ function readersFor(style: unknown): readonly StyleReader[] | undefined {
   return reader === undefined ? undefined : [reader];
 }
 
-// The calendar checks the fields; a weekday, when written, must be the date's own.
+/** The calendar checks the fields; a weekday, when written, must be the date's own. */
 function checkedFields(fields: ReadFields): SafeParseResult<CalendarDate> {
   try {
     const date = checkedTextDate({ year: fields.year, month: fields.month, day: fields.day });
@@ -140,30 +142,12 @@ export function safeParseDate(text: unknown, style?: DateStyle): SafeParseResult
   if (text.length > MAX_READ_LENGTH) {
     return failure('INVALID_FORMAT', `Dates are at most ${String(MAX_READ_LENGTH)} characters.`);
   }
-  const [first, ...others] = readers.flatMap((reader) => readStyle(trimmed, reader) ?? []);
+  const results = readers.flatMap((reader) => readStyle(trimmed, reader) ?? []).map(checkedFields);
+  const [first] = results;
   if (first === undefined) {
     return failure('INVALID_FORMAT', 'Expected a date such as 23 Novambra 2026 or 23/11/2026.');
   }
-  return oneDate(checkedFields(first), others.map(checkedFields));
-}
-
-function dateKey({ year, month, day }: CalendarDate): string {
-  return [year, month, day].join('-');
-}
-
-// A text two styles read as different dates ('5 Mey 12': May is 'Mey' in both) is ambiguous.
-function oneDate(
-  first: SafeParseResult<CalendarDate>,
-  others: readonly SafeParseResult<CalendarDate>[],
-): SafeParseResult<CalendarDate> {
-  const [date, ...rest] = [first, ...others].flatMap((result) =>
-    result.success ? [result.data] : [],
-  );
-  if (date === undefined) return first;
-  if (rest.some((other) => dateKey(other) !== dateKey(date))) {
-    return failure('AMBIGUOUS', 'This text reads as more than one date; pass the style.');
-  }
-  return { success: true, data: date };
+  return results.find((result) => result.success) ?? first;
 }
 
 /**
@@ -176,8 +160,8 @@ function oneDate(
  * @returns The calendar date.
  * @throws {@link MdgError} `INVALID_TYPE` for non-strings or an unknown style,
  *   `INVALID_FORMAT` for text in no style, a day that does not exist or a wrong weekday,
- *   `OUT_OF_RANGE` for a year outside 1–9999, `AMBIGUOUS` when two styles read different dates
- *   (only for years up to 31, such as `5 Mey 12`; pass the style).
+ *   `OUT_OF_RANGE` for a year outside 1–9999. Without a style, the styles are tried in order and
+ *   the first that reads wins (`5 Mey 12` is 5 May of year 12).
  *
  * @example
  * ```ts

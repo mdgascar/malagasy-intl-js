@@ -11,9 +11,9 @@ import {
   type AriaryFormatOptions,
 } from '../src/index.ts';
 
-// The spec sets no max: amounts stop where a number stops being exact.
+/** The spec sets no max: amounts stop where a number stops being exact. */
 const LARGEST_SUPPORTED_AMOUNT = Number.MAX_SAFE_INTEGER;
-// 9 007 199 254 740 992 is the first integer a number cannot tell from its neighbour.
+/** 9 007 199 254 740 992 is the first integer a number cannot tell from its neighbour. */
 const FIRST_UNSAFE_AMOUNT_TEXT = '9 007 199 254 740 992';
 const FRANCS_PER_ARIARY = 5;
 const FIRST_AMOUNT_TOO_LARGE_IN_FRANCS =
@@ -47,7 +47,6 @@ describe('formatAriary and parseAriary', () => {
     fc.assert(
       fc.property(amounts, layouts, (amount, { grouping, decimal, symbolPosition }) => {
         const text = formatAriary(amount, { grouping, decimal, symbolPosition });
-        // Reading stops at 32 characters (ADR 0004); 5e-324 formats to over 300.
         fc.pre(text.length <= MAX_INPUT_LENGTH);
         expect(parseAriary(text, { grouping, decimal })).toBe(amount);
       }),

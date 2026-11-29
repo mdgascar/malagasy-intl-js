@@ -1,4 +1,4 @@
-// words: spec data → lookup tables → TypeScript constants.
+/** words: spec data → lookup tables → TypeScript constants. */
 import type { Valued, Worded } from './shared.ts';
 import { constant } from '../emit.ts';
 
@@ -22,6 +22,7 @@ interface WordsData {
     readonly min: number;
     readonly maxTextLength: number;
     readonly maxWordsLength: number;
+    readonly maxReadDigits: number;
   };
 }
 
@@ -44,17 +45,20 @@ interface WordsTables {
   readonly minValue: number;
   readonly maxTextLength: number;
   readonly maxWordsLength: number;
+  readonly maxReadDigits: number;
 }
 
-// A group word, the power of ten it stands for, and how many digits its count takes
-// (null for the largest group, whose count has no limit).
+/**
+ * A group word, the power of ten it stands for, and how many digits its count takes
+ * (null for the largest group, whose count has no limit).
+ */
 interface Scale {
   readonly word: string;
   readonly exponent: number;
   readonly countDigits: number | null;
 }
 
-// Place values of the digits each word table covers.
+/** Place values of the digits each word table covers. */
 const UNIT_STEP = 1;
 
 const TEN_STEP = 10;
@@ -138,6 +142,7 @@ function wordsTables(data: WordsData): WordsTables {
     minValue: data.limits.min,
     maxTextLength: data.limits.maxTextLength,
     maxWordsLength: data.limits.maxWordsLength,
+    maxReadDigits: data.limits.maxReadDigits,
   };
 }
 
@@ -166,5 +171,6 @@ export function emit(data: WordsData): string[] {
     constant('VOWELS', tables.vowels, 'Letters that take the short ordinal prefix.'),
     constant('MAX_TEXT_LENGTH', tables.maxTextLength, 'Longest decimal text read (rule 13).'),
     constant('MAX_WORDS_LENGTH', tables.maxWordsLength, 'Longest words text read by parseWords.'),
+    constant('MAX_READ_DIGITS', tables.maxReadDigits, 'Most digits parseWords reads per part.'),
   ];
 }

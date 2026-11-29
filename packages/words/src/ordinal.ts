@@ -14,7 +14,7 @@ const LEADING_ZEROS = /^0+/;
 const ONE = '1';
 const POINT = '.';
 
-// Rule 14: whole digits from 1 up; a point in text or decimals in a number are not ordinals.
+/** Rule 14: whole digits from 1 up; a point in text or decimals in a number are not ordinals. */
 function ordinalDigits(value: unknown): string {
   if (typeof value === 'string' && value.includes(POINT)) {
     throw new MdgError('INVALID_FORMAT', 'spellOrdinal reads whole digits, with no point.');

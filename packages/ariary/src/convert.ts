@@ -26,7 +26,7 @@ import { divideExact, multiplyExact } from './decimal.ts';
  * ```
  */
 export function spellAriary(amount: number | string, options: SpellOptions = {}): string {
-  // Text is checked by spell (words rule 13); a number by the Ariary range.
+  /** Text is checked by spell (words rule 13); a number by the Ariary range. */
   if (typeof amount !== 'string') amountDigits(amount);
   return `${spell(amount, options)} ${CURRENCY_WORD}`;
 }

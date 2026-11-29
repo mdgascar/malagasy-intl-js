@@ -1,5 +1,16 @@
 # @mdgascar/words
 
+## 0.12.0
+
+### Minor Changes
+
+- [#62](https://github.com/mdgascar/mdg-utils-js/pull/62) [`d3717b0`](https://github.com/mdgascar/mdg-utils-js/commit/d3717b087e3134e477f10c2a4d5162ca32c5d44d) Thanks [@johan-mickael](https://github.com/johan-mickael)! - Spec 0.11.0: the `AMBIGUOUS` error code is gone.
+  
+  - **words**: `parseWords` reads up to 15 digits before and after `faingo` (below one million
+    billion, where every phrase names one number). Larger values throw `OUT_OF_RANGE`.
+  - **date**: without a style, `parseDate` tries the styles in order and the first that reads wins:
+    `parseDate('5 Mey 12')` is 5 May of year 12.
+
 ## 0.11.0
 
 ### Minor Changes

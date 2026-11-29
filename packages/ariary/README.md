@@ -5,7 +5,7 @@ comma for decimals; other conventions opt-in), read amounts
 typed by users, write them in words, and convert old francs (FMG). Zero third-party
 dependencies, ESM + CommonJS + types.
 
-Implements spec 0.10.0.
+Implements spec 0.11.0.
 
 ```sh
 npm install @mdgascar/ariary
@@ -47,6 +47,12 @@ formatFmg(7500); // 'Fmg 7 500'
 
 Nothing is ever rounded: an amount a number cannot hold exactly throws `PRECISION_LOSS`, and
 `{ as: 'text' }` gives the exact digits (`parseAriary('1 500,50', { as: 'text' })` → `'1500.5'`).
+
+## Requirements
+
+Node.js 22.18 or later (tested on 22, 24 and 26), Bun, Deno, or a browser with ES2022 (Chrome
+and Edge 94+, Firefox 93+, Safari 16.4+). ESM and CommonJS. Full list:
+[Supported versions](https://mdgascar.github.io/mdg-utils-docs/docs/supported-versions/).
 
 Rules, sources and recorded decisions: [spec/ariary](https://github.com/mdgascar/mdg-utils-spec/blob/dev/modules/ariary/README.md).
 

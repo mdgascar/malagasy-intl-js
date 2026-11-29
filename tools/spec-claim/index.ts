@@ -1,5 +1,7 @@
-// Every package README states the spec version it implements ("Implements spec 0.1.0").
-// CI runs this after the spec vectors pass, so a claim can only match vectors that passed.
+/**
+ * Every package README states the spec version it implements ("Implements spec 0.1.0").
+ * CI runs this after the spec vectors pass, so a claim can only match vectors that passed.
+ */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PACKAGES_DIR, readSpecVersion } from '../lib/spec.ts';

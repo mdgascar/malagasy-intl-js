@@ -1,4 +1,4 @@
-// Whole numbers in words, from their decimal digits, so counts of any length stay exact.
+/** Whole numbers in words, from their decimal digits, so counts of any length stay exact. */
 import {
   HUNDRED_WORDS,
   JOINER_BELOW_THOUSAND,
@@ -16,14 +16,16 @@ import type { NumberSystem } from './system.ts';
 type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 type Scale = (typeof SCALES)[number] | (typeof TRADITIONAL_SCALES)[number];
 type ScaleTable = readonly Scale[];
-// A whole number joins its groups with "sy" (rule 8); a count before a group word is one
-// phrase, every part joined by "amby" (rule 6).
+/**
+ * A whole number joins its groups with "sy" (rule 8); a count before a group word is one
+ * phrase, every part joined by "amby" (rule 6).
+ */
 type Role = 'number' | 'count';
 
 const BASE = 10;
 const HUNDRED = BASE * BASE;
 const BELOW_THOUSAND_DIGITS = 3;
-// Rule 7: a count of one is bare only for arivo.
+/** Rule 7: a count of one is bare only for arivo. */
 const BARE_ONE_EXPONENT = SCALES[0].exponent;
 const LEADING_ZEROS = /^0+/;
 const ONE = '1';
@@ -40,21 +42,23 @@ function isNotEmpty(word: string): boolean {
   return word !== '';
 }
 
-// 11–19 join with "ambin'ny", other units onto tens with "amby".
+/** 11–19 join with "ambin'ny", other units onto tens with "amby". */
 function belowHundredWords(unitWord: string, units: Digit, tens: Digit): string {
   if (tens === 1 && units > 0) return `${unitWord} ${JOINER_UNITS_BEFORE_TEN} ${TEN_WORDS[1]}`;
   return [unitWord, TEN_WORDS[tens]].filter(isNotEmpty).join(` ${JOINER_BELOW_THOUSAND} `);
 }
 
-// The part below 1000, and the joiner that follows it ('' when nothing does).
+/** The part below 1000, and the joiner that follows it ('' when nothing does). */
 interface Lowest {
   readonly value: number;
   readonly role: Role;
   readonly nextJoiner: string;
 }
 
-// Rule 4: the part below 100 joins exactly 100 with "amby" and 200–900 with "sy"; inside a
-// count every join is "amby". "iraika" replaces "iray" right before "amby" or "ambin'ny".
+/**
+ * Rule 4: the part below 100 joins exactly 100 with "amby" and 200–900 with "sy"; inside a
+ * count every join is "amby". "iraika" replaces "iray" right before "amby" or "ambin'ny".
+ */
 function belowThousandWords({ value, role, nextJoiner }: Lowest): string {
   const units = digitAt(value, 1);
   const tens = digitAt(value, BASE);
@@ -67,20 +71,20 @@ function belowThousandWords({ value, role, nextJoiner }: Lowest): string {
   return [belowHundred, HUNDRED_WORDS[hundreds]].filter(isNotEmpty).join(` ${joiner} `);
 }
 
-// How many digits the traditional names reach: up to the largest name's single digit.
+/** How many digits the traditional names reach: up to the largest name's single digit. */
 const TRADITIONAL_REACH = TRADITIONAL_SCALES.reduce(
   (most, scale) => Math.max(most, scale.exponent + scale.countDigits),
   0,
 );
 
-// Rule 12: a number longer than the traditional names reach is read with the standard scales.
+/** Rule 12: a number longer than the traditional names reach is read with the standard scales. */
 function scalesFor(digits: string, system: NumberSystem): ScaleTable {
   return system === 'traditional' && digits.length <= TRADITIONAL_REACH
     ? TRADITIONAL_SCALES
     : SCALES;
 }
 
-// The digits a group counts, without leading zeros: '' when the group is absent.
+/** The digits a group counts, without leading zeros: '' when the group is absent. */
 function scaleCount(digits: string, scale: Scale): string {
   const end = digits.length - scale.exponent;
   if (end <= 0) return '';

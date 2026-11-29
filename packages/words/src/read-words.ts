@@ -1,5 +1,7 @@
-// Malagasy number words → every exact value they can stand for. parse.ts keeps the values that
-// spell back to the same words; more than one left means the words are ambiguous.
+/**
+ * Malagasy number words → every exact value they can stand for. parse.ts keeps the values that
+ * spell back to the same words.
+ */
 import { countWords } from './cardinal.ts';
 import { SYSTEMS } from './system.ts';
 import {
@@ -23,11 +25,11 @@ export interface Readings {
 }
 
 const BASE = 10;
-// A phrase alternates a word and a joiner: word, joiner, word, ….
+/** A phrase alternates a word and a joiner: word, joiner, word, …. */
 const TOKENS_PER_STEP = 2;
 const TEN = BigInt(BASE);
 const HUNDRED = BASE * BASE;
-// Readings kept per part: real words have one or two; more only in made-up text.
+/** Readings kept per part: real words have one or two; more only in made-up text. */
 const MAX_READINGS = 8;
 const PHRASE_JOINERS: ReadonlySet<string> = new Set([
   JOINER_BELOW_THOUSAND,
@@ -38,7 +40,7 @@ function wordValues(words: readonly string[], step: number): [string, number][] 
   return words.flatMap((word, digit) => (word === '' ? [] : [[word, digit * step]]));
 }
 
-// Every word a phrase below 1000 is made of, with its value.
+/** Every word a phrase below 1000 is made of, with its value. */
 const PHRASE_VALUES: ReadonlyMap<string, number> = new Map([
   ...wordValues(UNIT_WORDS, 1),
   [UNIT_ONE_IN_COMPOUND, 1],
@@ -46,13 +48,15 @@ const PHRASE_VALUES: ReadonlyMap<string, number> = new Map([
   ...wordValues(HUNDRED_WORDS, HUNDRED),
 ]);
 
-// The longest phrase below 1000: "iraika ambin'ny folo amby zato" style, three words, two joiners.
+/**
+ * The longest phrase below 1000: "iraika ambin'ny folo amby zato" style, three words, two joiners.
+ */
 const MAX_PHRASE_TOKENS = 5;
 
 interface GroupWord {
   readonly factor: bigint;
   readonly hasPhraseCount: boolean;
-  // Most words the smaller part before this group can have: the words of factor − 1.
+  /** Most words the smaller part before this group can have: the words of factor − 1. */
   readonly maxLeftTokens: number;
 }
 
@@ -62,9 +66,11 @@ function groupWord(exponent: number, countDigits: number | null): GroupWord {
   return { factor, hasPhraseCount: countDigits !== null, maxLeftTokens };
 }
 
-// Group words of both systems: their power of ten, and whether their count is a phrase below
-// 1000 (every group but the largest), which bounds where that count can start. Standard comes
-// last so lavitrisa, in both tables, keeps its count of any size.
+/**
+ * Group words of both systems: their power of ten, and whether their count is a phrase below
+ * 1000 (every group but the largest), which bounds where that count can start. Standard comes
+ * last so lavitrisa, in both tables, keeps its count of any size.
+ */
 const GROUP_WORDS: ReadonlyMap<string, GroupWord> = new Map(
   [...TRADITIONAL_SCALES, ...SCALES].map((scale) => [
     scale.word,
@@ -72,7 +78,7 @@ const GROUP_WORDS: ReadonlyMap<string, GroupWord> = new Map(
   ]),
 );
 
-// "valo amby efapolo amby telonjato": words alternate with amby or ambin'ny.
+/** "valo amby efapolo amby telonjato": words alternate with amby or ambin'ny. */
 function readPhrase(tokens: readonly string[]): bigint | undefined {
   let total = 0;
   for (const [index, token] of tokens.entries()) {
@@ -87,7 +93,7 @@ function sums(lefts: Iterable<bigint>, rights: Iterable<bigint>, factor: bigint)
   return [...lefts].flatMap((left) => [...rights].map((right) => left + right * factor));
 }
 
-// Smallest part first: what comes before a group is always smaller than one of that group.
+/** Smallest part first: what comes before a group is always smaller than one of that group. */
 function groupSums(lefts: Iterable<bigint>, counts: Iterable<bigint>, factor: bigint): bigint[] {
   return sums(
     [...lefts].filter((left) => left < factor),
@@ -123,7 +129,7 @@ class CountReader {
     );
   }
 
-  // Every value of tokens[start, end): a phrase, or parts joined by amby ending in a group.
+  /** Every value of tokens[start, end): a phrase, or parts joined by amby ending in a group. */
   private values(start: number, end: number): bigint[] {
     const key = `${String(start)}:${String(end)}`;
     const known = this.spans.get(key);
@@ -134,7 +140,7 @@ class CountReader {
     return found;
   }
 
-  // "dimy arivo amby roa alina": whatever comes before an amby, plus a count of the last group.
+  /** "dimy arivo amby roa alina": whatever comes before an amby, plus a count of the last group. */
   private grouped(start: number, end: number): bigint[] {
     const group = GROUP_WORDS.get(String(this.tokens[end - 1]));
     if (group === undefined) return [];
@@ -160,7 +166,7 @@ function splitOn(tokens: readonly string[], separator: string): string[][] {
   return parts;
 }
 
-// One group of a whole number: a count and a group word ("roa arivo"), or a phrase.
+/** One group of a whole number: a count and a group word ("roa arivo"), or a phrase. */
 function groupValues(tokens: readonly string[]): bigint[] {
   const factor = GROUP_WORDS.get(String(tokens[tokens.length - 1]))?.factor;
   if (factor === undefined) {
@@ -172,7 +178,7 @@ function groupValues(tokens: readonly string[]): bigint[] {
   return counts.map((count) => count * factor);
 }
 
-// A whole number: groups joined by "sy", or "aotra".
+/** A whole number: groups joined by "sy", or "aotra". */
 function wholeValues(tokens: readonly string[]): bigint[] {
   if (tokens.length === 1 && tokens[0] === ZERO_WORD) return [BigInt(0)];
   return splitOn(tokens, JOINER_BETWEEN_GROUPS).reduce<bigint[]>(
@@ -181,7 +187,7 @@ function wholeValues(tokens: readonly string[]): bigint[] {
   );
 }
 
-// After "faingo": one "aotra" per leading zero, then a whole number.
+/** After "faingo": one "aotra" per leading zero, then a whole number. */
 function decimalValues(tokens: readonly string[]): string[] {
   const zeros = tokens.findIndex((token) => token !== ZERO_WORD);
   if (zeros < 0) return [];

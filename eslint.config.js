@@ -1,4 +1,4 @@
-// Every coding rule in docs/CODING.md that a tool can check is enforced here.
+/** Every coding rule in docs/CODING.md that a tool can check is enforced here. */
 import eslint from '@eslint/js';
 import jsdoc from 'eslint-plugin-jsdoc';
 import nodePlugin from 'eslint-plugin-n';
@@ -6,7 +6,7 @@ import tsdoc from 'eslint-plugin-tsdoc';
 import tseslint from 'typescript-eslint';
 
 const MIN_NODE_VERSION = '>=22.18.0';
-// Coding rule 2 limits (docs/CODING.md)
+/** Coding rule 2 limits (docs/CODING.md) */
 const MAX_COMPLEXITY = 10;
 const MAX_PARAMS = 3;
 const MAX_DEPTH = 3;
@@ -14,6 +14,11 @@ const MAX_FUNCTION_LINES = 20;
 const MIN_IDENTIFIER_LENGTH = 2;
 const LIBRARY_SOURCES = ['packages/*/src/**/*.ts'];
 const GENERATED_SOURCES = ['packages/*/src/generated/**'];
+const EXPORTED_FUNCTIONS = [
+  'ExportNamedDeclaration > FunctionDeclaration',
+  'ExportNamedDeclaration > TSDeclareFunction',
+  'MethodDefinition:not([accessibility="private"])',
+];
 const TEST_FILES = ['**/*.test.ts', '**/*.bench.ts', 'conformance/**'];
 
 const namingRules = [
@@ -48,24 +53,19 @@ export default tseslint.config(
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules: {
-      // Rule 1 — names carry the meaning
       '@typescript-eslint/naming-convention': ['error', ...namingRules],
       'id-length': [
         'error',
         { min: MIN_IDENTIFIER_LENGTH, exceptions: ['i', 'n', '_'], properties: 'never' },
       ],
-      // Rule 2 — one function, one job
       complexity: ['error', MAX_COMPLEXITY],
       'max-params': ['error', MAX_PARAMS],
       'max-depth': ['error', MAX_DEPTH],
-      // Rule 4 — immutable data
       'prefer-const': 'error',
       'no-param-reassign': ['error', { props: true }],
       '@typescript-eslint/prefer-readonly': 'error',
-      // Rule 5 — strict types
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/explicit-module-boundary-types': 'error',
-      // Rule 6 — no magic values anywhere (library, tools, tests): name every literal
       '@typescript-eslint/no-magic-numbers': [
         'error',
         {
@@ -79,7 +79,6 @@ export default tseslint.config(
           ignoreReadonlyClassProperties: true,
         },
       ],
-      // Performance — regexes built once
       'prefer-regex-literals': ['error', { disallowRedundantWrapping: true }],
     },
   },
@@ -88,11 +87,9 @@ export default tseslint.config(
     plugins: { jsdoc, tsdoc, n: nodePlugin },
     settings: { node: { version: MIN_NODE_VERSION } },
     rules: {
-      // Minimum-version syntax, checked not remembered
       'n/no-unsupported-features/es-syntax': 'error',
       'n/no-unsupported-features/es-builtins': 'error',
       'n/no-unsupported-features/node-builtins': 'error',
-      // Rule 2 — about 20 lines max, no flag arguments
       'max-lines-per-function': [
         'error',
         { max: MAX_FUNCTION_LINES, skipBlankLines: true, skipComments: true },
@@ -108,7 +105,6 @@ export default tseslint.config(
           message: 'No inheritance hierarchies: share logic with small internal functions.',
         },
       ],
-      // Rule 3 — pure by default: no I/O, globals or hidden state
       'no-console': 'error',
       'no-restricted-globals': ['error', 'process', 'window', 'document', 'globalThis'],
       'no-restricted-imports': [
@@ -127,8 +123,6 @@ export default tseslint.config(
         { object: 'Date', property: 'now', message: 'Pass the date in; library code is pure.' },
         { object: 'Math', property: 'random', message: 'Library code is deterministic.' },
       ],
-      // Rule 6 — no magic values: Malagasy values come from generated constants
-      // Public API docs are required, with one example
       'jsdoc/require-jsdoc': [
         'error',
         {
@@ -147,9 +141,9 @@ export default tseslint.config(
         },
       ],
       'jsdoc/require-description': ['error', { exemptedBy: ['internal'] }],
-      'jsdoc/require-param': ['error', { checkDestructured: false }],
+      'jsdoc/require-param': ['error', { checkDestructured: false, contexts: EXPORTED_FUNCTIONS }],
       'jsdoc/require-param-type': 'off',
-      'jsdoc/require-returns': 'error',
+      'jsdoc/require-returns': ['error', { contexts: EXPORTED_FUNCTIONS }],
       'jsdoc/require-returns-type': 'off',
       'jsdoc/check-tag-names': ['error', { definedTags: ['internal', 'remarks', 'throws'] }],
       'tsdoc/syntax': 'error',

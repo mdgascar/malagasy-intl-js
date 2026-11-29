@@ -3,42 +3,47 @@ import { describe, expect, test } from 'vitest';
 import { parseWords, safeParseWords, spell, tryParseWords } from '../src/index.ts';
 
 const TWO_THOUSAND = 2000;
-// Past the 4096-character limit.
+/** Past the 4096-character limit. */
 const TOO_LONG_REPEATS = 1100;
 const TOO_LONG = 'roa '.repeat(TOO_LONG_REPEATS);
-// Both 25 000 000 000 000 000 and 20 000 005 000 000 000 are written so (spec rule 15).
-const AMBIGUOUS_WORDS = 'dimy amby roapolo tapitrisa lavitrisa';
-const ABOVE_SAFE_WORDS = 'iray lavitrisa lavitrisa';
-const ABOVE_SAFE_TEXT = '1000000000000000000';
+/** Both 25 000 000 000 000 000 and 20 000 005 000 000 000 are written so (spec rule 15). */
+const TOO_LARGE_WORDS = 'dimy amby roapolo tapitrisa lavitrisa';
+/** 30 digits: exact as text, more than any number holds. */
+const PRECISE_TEXT = '999999999999999.123456789012345';
 const SYSTEMS = ['standard', 'traditional'] as const;
+/** Spec rule 15: parseWords reads up to 15 digits before and after faingo. */
+const LARGEST_READ = 999_999_999_999_999;
+/** Amounts with cents: up to a million, two decimals. */
+const CENTS_PER_UNIT = 100;
+const LARGEST_CENTS = 100_000_000;
 
-const supportedNumbers = fc.oneof(
-  fc.integer({ min: 0, max: Number.MAX_SAFE_INTEGER }),
-  fc.double({ min: 0, max: Number.MAX_SAFE_INTEGER, noNaN: true }),
+const readableNumbers = fc.oneof(
+  fc.integer({ min: 0, max: LARGEST_READ }),
+  fc.integer({ min: 0, max: LARGEST_CENTS }).map((cents) => cents / CENTS_PER_UNIT),
 );
 
 describe('parseWords', () => {
   test('reads back every number spell writes, in both systems', () => {
     fc.assert(
-      fc.property(supportedNumbers, fc.constantFrom(...SYSTEMS), (value, system) => {
+      fc.property(readableNumbers, fc.constantFrom(...SYSTEMS), (value, system) => {
         expect(parseWords(spell(value, { system }))).toBe(value);
       }),
     );
   });
 
   test('gives the exact digits as text', () => {
-    expect(parseWords(ABOVE_SAFE_WORDS, { as: 'text' })).toBe(ABOVE_SAFE_TEXT);
+    expect(parseWords(spell(PRECISE_TEXT), { as: 'text' })).toBe(PRECISE_TEXT);
   });
 
   test('throws PRECISION_LOSS instead of rounding', () => {
-    expect(() => parseWords(ABOVE_SAFE_WORDS)).toThrow(
+    expect(() => parseWords(spell(PRECISE_TEXT))).toThrow(
       expect.objectContaining({ code: 'PRECISION_LOSS' }),
     );
   });
 
-  test('throws AMBIGUOUS when two numbers share the words', () => {
-    expect(() => parseWords(AMBIGUOUS_WORDS)).toThrow(
-      expect.objectContaining({ code: 'AMBIGUOUS' }),
+  test('throws OUT_OF_RANGE above 15 digits, where two numbers may share the words', () => {
+    expect(() => parseWords(TOO_LARGE_WORDS)).toThrow(
+      expect.objectContaining({ code: 'OUT_OF_RANGE' }),
     );
   });
 

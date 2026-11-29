@@ -1,4 +1,4 @@
-// Numbers and decimal text, turned into their exact decimal digits.
+/** Numbers and decimal text, turned into their exact decimal digits. */
 import { MAX_TEXT_LENGTH, MIN_VALUE } from './generated/data.ts';
 import { MdgError } from './generated/errors.ts';
 
@@ -6,9 +6,9 @@ import { MdgError } from './generated/errors.ts';
 export type DecimalParts = readonly [string, string | undefined];
 
 const TRAILING_ZEROS = /0+$/;
-// Rule 13: ASCII digits, then optionally a point and more digits. Nothing else.
+/** Rule 13: ASCII digits, then optionally a point and more digits. Nothing else. */
 const DECIMAL_TEXT = /^([0-9]+)(?:\.([0-9]+))?$/;
-// String(value) of a small number, e.g. '1e-7' or '1.5e-10'.
+/** String(value) of a small number, e.g. '1e-7' or '1.5e-10'. */
 const NEGATIVE_EXPONENT = /^(\d)(?:\.(\d+))?e-(\d+)$/;
 
 /**

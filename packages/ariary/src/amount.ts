@@ -1,5 +1,7 @@
-// Amounts at the public boundary: a number, or decimal text read exactly. Both become the
-// amount's exact decimal digits, so nothing below ever rounds.
+/**
+ * Amounts at the public boundary: a number, or decimal text read exactly. Both become the
+ * amount's exact decimal digits, so nothing below ever rounds.
+ */
 import { MAX_TEXT_LENGTH, MIN_AMOUNT } from './generated/data.ts';
 import { MdgError, type SafeParseResult } from './generated/errors.ts';
 import { plainDecimal } from './decimal.ts';
@@ -43,7 +45,7 @@ export interface AmountResultOptions {
 export type AmountValue<Kind extends AmountResultKind> = Kind extends 'text' ? string : number;
 
 const RESULT_KINDS: ReadonlySet<unknown> = new Set<AmountResultKind>(['number', 'text']);
-// Words rule 13: ASCII digits, then optionally a point and more digits. Nothing else.
+/** Words rule 13: ASCII digits, then optionally a point and more digits. Nothing else. */
 const DECIMAL_TEXT = /^[0-9]+(?:\.[0-9]+)?$/;
 const LEADING_ZEROS = /^0+(?=\d)/;
 const TRAILING_DECIMAL_ZEROS = /\.?0+$/;

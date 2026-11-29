@@ -1,4 +1,4 @@
-// date: spec data → lookup tables → TypeScript constants.
+/** date: spec data → lookup tables → TypeScript constants. */
 import { constant, literal } from '../emit.ts';
 
 interface DateData {
@@ -13,6 +13,7 @@ interface DateData {
     readonly abbreviation: string;
   }[];
   readonly styles: readonly { readonly id: string; readonly pattern: string }[];
+  readonly dateTime: { readonly pattern: string };
   readonly time: {
     readonly prefix: string;
     readonly after: string;
@@ -46,6 +47,7 @@ interface DateTables {
   readonly maxYear: number;
   readonly maxReadLength: number;
   readonly maxTimeReadLength: number;
+  readonly dateTimePattern: string;
   readonly time: DateData['time'];
   readonly fractions: readonly (readonly [number, string])[];
   readonly dayParts: readonly string[];
@@ -76,6 +78,7 @@ function dateTables(data: DateData): DateTables {
     maxReadLength: data.limits.maxReadLength,
     maxYear: data.limits.maxYear,
     maxTimeReadLength: data.limits.maxTimeReadLength,
+    dateTimePattern: data.dateTime.pattern,
     time: data.time,
     fractions: data.fractions.map(({ minutes, word }) => [minutes, word] as const),
     dayParts: dayPartByHour(data.dayParts),
@@ -112,6 +115,11 @@ export function emit(data: DateData): string[] {
     constant('MIN_YEAR', tables.minYear),
     constant('MAX_READ_LENGTH', tables.maxReadLength, 'Longest text parseDate reads.'),
     constant('MAX_YEAR', tables.maxYear),
+    constant(
+      'DATE_TIME_PATTERN',
+      tables.dateTimePattern,
+      'Rule 9: where the date and the time go.',
+    ),
     constant('TIME_WORDS', tables.time, 'Rule 7: the words around the hour.'),
     constant('TIME_FRACTIONS', tables.fractions, 'Minutes with a word of their own.'),
     constant('DAY_PARTS', tables.dayParts, 'Index = hour 0–23 → part of the day.'),

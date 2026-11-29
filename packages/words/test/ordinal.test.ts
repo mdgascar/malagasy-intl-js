@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { spell, spellOrdinal } from '../src/index.ts';
 
 const FIRST = 'voalohany';
-// From 2 on, every ordinal is faha or fah before the cardinal.
+/** From 2 on, every ordinal is faha or fah before the cardinal. */
 const SECOND = 2;
 const ORDINAL = /^(fah|faha)/;
 

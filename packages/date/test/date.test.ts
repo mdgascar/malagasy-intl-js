@@ -2,7 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import { formatDate, type CalendarDate } from '../src/index.ts';
 
-// Years with four digits, so the CLDR `short` style (y-MM-dd) writes them exactly as ISO text.
+/** Years with four digits, so the CLDR `short` style (y-MM-dd) writes them exactly as ISO text. */
 const FIRST_FOUR_DIGIT_YEAR = 1000;
 const LAST_SUPPORTED_YEAR = 9999;
 const DECEMBER_INDEX = 11;

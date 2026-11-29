@@ -5,7 +5,7 @@ import { monthNameOf, weekdayNameOf } from './names.ts';
 
 type PatternToken = 'EEEE' | 'MMMM' | 'MMM' | 'MM' | 'dd' | 'd' | 'y';
 
-// CLDR pattern letters used by the spec styles; longest first so `MMMM` wins over `MM`.
+/** CLDR pattern letters used by the spec styles; longest first so `MMMM` wins over `MM`. */
 const PATTERN_TOKEN = /EEEE|MMMM|MMM|MM|dd|d|y/g;
 const TWO_DIGITS = 2;
 

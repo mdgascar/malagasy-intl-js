@@ -1,5 +1,5 @@
-// Prints TypeScript literals and constants for generated files.
-export const GENERATED_HEADER = '// GENERATED — edit spec/ instead. Run `just codegen` to refresh.';
+/** Prints TypeScript literals and constants for generated files. */
+export const GENERATED_HEADER = '// GENERATED: edit spec/ instead. Run `just codegen` to refresh.';
 
 const NON_ASCII = /[^\x20-\x7e]/g;
 const HEX = 16;

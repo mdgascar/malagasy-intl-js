@@ -1,6 +1,6 @@
-// GENERATED — edit spec/ instead. Run `just codegen` to refresh.
+// GENERATED: edit spec/ instead. Run `just codegen` to refresh.
 
-// From spec/modules/words/data.yaml, spec 0.10.0.
+// From spec/modules/words/data.yaml, spec 0.11.0.
 
 /** @internal */
 export const ZERO_WORD = 'aotra' as const;
@@ -111,3 +111,6 @@ export const MAX_TEXT_LENGTH = 100 as const;
 
 /** @internal Longest words text read by parseWords. */
 export const MAX_WORDS_LENGTH = 4096 as const;
+
+/** @internal Most digits parseWords reads per part. */
+export const MAX_READ_DIGITS = 15 as const;

@@ -1,4 +1,4 @@
-// ariary: spec data → lookup tables → TypeScript constants.
+/** ariary: spec data → lookup tables → TypeScript constants. */
 import type { Sourced } from './shared.ts';
 import { constant, literal } from '../emit.ts';
 

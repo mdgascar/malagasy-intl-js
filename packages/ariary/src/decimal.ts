@@ -1,9 +1,11 @@
-// Exact decimal helpers. Money must never show binary rounding artefacts (0.07 × 5 is
-// 0.35000000000000003 in floating point), so these work on decimal digits only.
+/**
+ * Exact decimal helpers. Money must never show binary rounding artefacts (0.07 × 5 is
+ * 0.35000000000000003 in floating point), so these work on decimal digits only.
+ */
 
 const DECIMAL_POINT = '.';
 const ZERO = '0';
-// String(value) of a small number, e.g. '1e-7' or '1.5e-10'.
+/** String(value) of a small number, e.g. '1e-7' or '1.5e-10'. */
 const NEGATIVE_EXPONENT = /^(\d)(?:\.(\d+))?e-(\d+)$/;
 const LEADING_ZEROS = /^0+(?=\d)/;
 const TRAILING_DECIMAL_ZEROS = /\.?0+$/;
@@ -34,7 +36,7 @@ function toScaled(digits: string): Scaled {
   return { units: BigInt(`${whole}${decimals}`), places: decimals.length };
 }
 
-// Canonical decimal text: no leading zeros, no trailing decimal zeros.
+/** Canonical decimal text: no leading zeros, no trailing decimal zeros. */
 function toDigits({ units, places }: Scaled): string {
   const digits = units.toString().padStart(places + 1, ZERO);
   const point = digits.length - places;
