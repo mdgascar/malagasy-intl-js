@@ -5,16 +5,16 @@ import {
   FRANC_SYMBOL,
   GROUP_SIZE,
   SYMBOL_SEPARATOR,
-} from './generated/data.ts';
-import { MdgError } from './generated/errors.ts';
-import { amountDigits } from './amount.ts';
+} from './generated/currency-format.ts';
+import { MalagasyIntlError } from './generated/error-codes.ts';
+import { amountDigits } from './amount-digits.ts';
 import {
   assertOptionsObject,
   decimalFor,
   formatGroupingId,
   groupingFor,
   type AriarySeparatorOptions,
-} from './separators.ts';
+} from './separator-options.ts';
 
 /**
  * Where the currency symbol goes: `before` (default, `Ar 1 500`) or `after` (`1 500 Ar`).
@@ -77,10 +77,10 @@ function layoutFor(options: unknown): Layout {
   assertOptionsObject(options);
   const { symbolPosition = 'before', currencyDisplay = 'symbol' } = options as AriaryFormatOptions;
   if (!SYMBOL_POSITIONS.has(symbolPosition)) {
-    throw new MdgError('INVALID_TYPE', 'symbolPosition is before or after.');
+    throw new MalagasyIntlError('INVALID_TYPE', 'symbolPosition is before or after.');
   }
   if (!CURRENCY_DISPLAYS.has(currencyDisplay)) {
-    throw new MdgError('INVALID_TYPE', 'currencyDisplay is symbol or code.');
+    throw new MalagasyIntlError('INVALID_TYPE', 'currencyDisplay is symbol or code.');
   }
   const decimal = decimalFor(options);
   const grouping = groupingFor(formatGroupingId(options), decimal);
@@ -107,7 +107,7 @@ function layOut(digits: string, currency: Currency, options: AriaryFormatOptions
  * @param options - Optional `grouping` (`space`, `dot` or `comma`), `decimal` (`comma` or `dot`),
  *   `symbolPosition` (`before` or `after`) and `currencyDisplay` (`symbol` or `code`). The defaults are the Malagasy way.
  * @returns The formatted amount, e.g. `Ar 1 500` or `Ar 1 500,5` (the spaces are U+00A0).
- * @throws {@link MdgError} `INVALID_TYPE` for a value that is not a finite number or text, or
+ * @throws {@link MalagasyIntlError} `INVALID_TYPE` for a value that is not a finite number or text, or
  *   unknown options; `INVALID_FORMAT` for text that is not plain decimal; `OUT_OF_RANGE` for a
  *   number outside 0 to `Number.MAX_SAFE_INTEGER`.
  *
@@ -129,7 +129,7 @@ export function formatAriary(amount: number | string, options: AriaryFormatOptio
  * @param francs - Francs from 0 to `Number.MAX_SAFE_INTEGER`, whole or decimal, or decimal text.
  * @param options - Same options as {@link formatAriary}.
  * @returns The formatted amount, e.g. `Fmg 7 500`.
- * @throws {@link MdgError} as {@link formatAriary}.
+ * @throws {@link MalagasyIntlError} as {@link formatAriary}.
  *
  * @example
  * ```ts

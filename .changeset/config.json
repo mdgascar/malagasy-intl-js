@@ -3,12 +3,18 @@
   "changelog": [
     "@changesets/changelog-github",
     {
-      "repo": "mdgascar/mdg-utils-js"
+      "repo": "mdgascar/malagasy-intl-js"
     }
   ],
   "commit": false,
   "fixed": [
-    ["@mdgascar/words", "@mdgascar/phone", "@mdgascar/ariary", "@mdgascar/date", "@mdgascar/utils"]
+    [
+      "@mdgascar/number-words",
+      "@mdgascar/phone-number",
+      "@mdgascar/ariary",
+      "@mdgascar/date-time",
+      "@mdgascar/malagasy-intl"
+    ]
   ],
   "linked": [],
   "access": "public",

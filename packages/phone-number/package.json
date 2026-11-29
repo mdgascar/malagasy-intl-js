@@ -1,0 +1,54 @@
+{
+  "name": "@mdgascar/phone-number",
+  "version": "0.12.0",
+  "description": "Parse, validate and format Madagascar (+261) mobile phone numbers.",
+  "license": "MIT",
+  "author": "Mdgascar contributors",
+  "homepage": "https://github.com/mdgascar/malagasy-intl-js/tree/main/packages/phone-number#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mdgascar/malagasy-intl-js.git",
+    "directory": "packages/phone-number"
+  },
+  "bugs": "https://github.com/mdgascar/malagasy-intl-js/issues",
+  "keywords": [
+    "madagascar",
+    "malagasy",
+    "phone",
+    "phone-number",
+    "validation",
+    "e164"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup",
+    "api": "api-extractor run --local"
+  }
+}

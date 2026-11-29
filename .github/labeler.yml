@@ -10,15 +10,15 @@ ci:
 docs:
   - changed-files:
       - any-glob-to-any-file: [docs/**, '**/*.md']
-phone:
+phone-number:
   - changed-files:
-      - any-glob-to-any-file: packages/phone/**
-words:
+      - any-glob-to-any-file: packages/phone-number/**
+number-words:
   - changed-files:
-      - any-glob-to-any-file: packages/words/**
+      - any-glob-to-any-file: packages/number-words/**
 ariary:
   - changed-files:
       - any-glob-to-any-file: packages/ariary/**
-date:
+date-time:
   - changed-files:
-      - any-glob-to-any-file: packages/date/**
+      - any-glob-to-any-file: packages/date-time/**

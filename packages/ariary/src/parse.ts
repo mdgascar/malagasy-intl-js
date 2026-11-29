@@ -1,13 +1,22 @@
-import { canonical, exactNumber, type AmountResultKind, type AmountValue } from './amount.ts';
-import { MAX_READ_LENGTH } from './generated/data.ts';
-import { MdgError, type ErrorCode, type SafeParseResult } from './generated/errors.ts';
-import { readableGrouping, readDigits, type ReadSeparators } from './read-digits.ts';
+import {
+  canonical,
+  exactNumber,
+  type AmountResultKind,
+  type AmountValue,
+} from './amount-digits.ts';
+import { MAX_READ_LENGTH } from './generated/currency-format.ts';
+import {
+  MalagasyIntlError,
+  type ErrorCode,
+  type SafeParseResult,
+} from './generated/error-codes.ts';
+import { readableGrouping, readDigits, type ReadSeparators } from './typed-amount.ts';
 import {
   assertOptionsObject,
   decimalFor,
   groupingFor,
   type AriarySeparatorOptions,
-} from './separators.ts';
+} from './separator-options.ts';
 
 /**
  * Options for reading amounts: which `grouping` and `decimal` separators the text uses, and
@@ -33,25 +42,29 @@ const PARSE_OPTION_KEYS: ReadonlySet<string> = new Set(['grouping', 'decimal', '
 const RESULT_KINDS: ReadonlySet<unknown> = new Set<AmountResultKind>(['number', 'text']);
 
 function failure(code: ErrorCode, message: string): SafeParseResult<never> {
-  return { success: false, error: new MdgError(code, message) };
+  return { success: false, error: new MalagasyIntlError(code, message) };
 }
 
 /** The parsers never throw for bad options either: the error comes back as a value. */
-function safeReadOptions(options: unknown): ReadOptions | MdgError {
+function safeReadOptions(options: unknown): ReadOptions | MalagasyIntlError {
   try {
     return readOptionsFor(options);
   } catch (error) {
-    return error as MdgError;
+    return error as MalagasyIntlError;
   }
 }
 
 function readOptionsFor(options: unknown): ReadOptions {
   assertOptionsObject(options);
   if (Object.keys(options).some((key) => !PARSE_OPTION_KEYS.has(key))) {
-    throw new MdgError('INVALID_TYPE', 'Reading takes only the grouping, decimal and as options.');
+    throw new MalagasyIntlError(
+      'INVALID_TYPE',
+      'Reading takes only the grouping, decimal and as options.',
+    );
   }
   const { as: kind = 'number', ...separators } = options as AriaryParseOptions;
-  if (!RESULT_KINDS.has(kind)) throw new MdgError('INVALID_TYPE', "as is 'number' or 'text'.");
+  if (!RESULT_KINDS.has(kind))
+    throw new MalagasyIntlError('INVALID_TYPE', "as is 'number' or 'text'.");
   const decimal = decimalFor(separators);
   const grouping =
     separators.grouping === undefined ? undefined : groupingFor(separators.grouping, decimal);
@@ -77,7 +90,7 @@ export function safeParseAriary(
 ): SafeParseResult<number | string> {
   if (typeof text !== 'string') return failure('INVALID_TYPE', 'Expected the amount as text.');
   const read = safeReadOptions(options);
-  if (read instanceof MdgError) return { success: false, error: read };
+  if (read instanceof MalagasyIntlError) return { success: false, error: read };
   if (text.length > MAX_READ_LENGTH) {
     return failure('INVALID_FORMAT', `Amounts are at most ${String(MAX_READ_LENGTH)} characters.`);
   }
@@ -95,7 +108,7 @@ export function safeParseAriary(
  * @param text - An amount such as `Ar 1 500`, `1.500 Ar`, `MGA 1500` or `1 500,50`.
  * @param options - Optional `grouping` and `decimal`; see {@link AriaryParseOptions}.
  * @returns The amount, whole or decimal.
- * @throws {@link MdgError} `INVALID_TYPE` for non-strings or bad options, `INVALID_FORMAT` for text
+ * @throws {@link MalagasyIntlError} `INVALID_TYPE` for non-strings or bad options, `INVALID_FORMAT` for text
  *   that is not an amount (signs, a dot as decimal point by default), `PRECISION_LOSS` when a
  *   number cannot hold the amount exactly (pass `{ as: 'text' }` for the exact digits).
  *

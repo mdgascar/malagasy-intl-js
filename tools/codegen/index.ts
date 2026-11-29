@@ -15,9 +15,9 @@ import {
   readSpecVersion,
   readYaml,
   stripProvenance,
-} from '../lib/spec.ts';
-import { errorsFile } from './errors-file.ts';
-import { dataFile } from './modules/index.ts';
+} from '../lib/spec-files.ts';
+import { errorsFile } from './error-codes-file.ts';
+import { dataFile, dataFileName } from './modules/index.ts';
 
 const specVersion = readSpecVersion();
 const errors = readErrors();
@@ -33,8 +33,8 @@ for (const module of listModules().filter(hasPackage)) {
   const outDir = join(PACKAGES_DIR, module, 'src', 'generated');
   mkdirSync(outDir, { recursive: true });
   const data = stripProvenance(readYaml(moduleFile(module, 'data.yaml')));
-  await write(join(outDir, 'data.ts'), dataFile(module, data, specVersion));
-  await write(join(outDir, 'errors.ts'), errorsFile(errors, specVersion));
+  await write(join(outDir, dataFileName(module)), dataFile(module, data, specVersion));
+  await write(join(outDir, 'error-codes.ts'), errorsFile(errors, specVersion));
   written.push(module);
 }
 console.log(`Generated TypeScript for: ${written.join(', ') || '(no packages)'}`);
