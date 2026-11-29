@@ -3,7 +3,7 @@
 Every malagasy-intl module in one install: Malagasy number words, phone numbers, Ariary amounts
 and dates.
 
-Implements spec 0.13.0.
+Implements spec 0.14.0.
 
 ```sh
 npm install @mdgascar/malagasy-intl
