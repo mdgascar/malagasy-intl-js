@@ -1,5 +1,19 @@
 # @mdgascar/utils
 
+## 0.15.0
+
+### Minor Changes
+
+- [#77](https://github.com/mdgascar/malagasy-intl-js/pull/77) [`289c209`](https://github.com/mdgascar/malagasy-intl-js/commit/289c209cb2e056deae90b7720ab99451fca44bef) Thanks [@johan-mickael](https://github.com/johan-mickael)! - New `grouping: 'none'` (spec 0.14.0): no thousand separator. `formatAriary(1500.5, { grouping: 'none' })` writes `Ar 1500,5`; `parseAriary` then accepts only digits and one decimal mark, so `parseAriary('1.5', { grouping: 'none', decimal: 'dot' })` is `1.5` and `1 500` is `INVALID_FORMAT`. The defaults do not change.
+
+### Patch Changes
+
+- Updated dependencies [[`289c209`](https://github.com/mdgascar/malagasy-intl-js/commit/289c209cb2e056deae90b7720ab99451fca44bef)]:
+  - @mdgascar/ariary@0.15.0
+  - @mdgascar/date-time@0.15.0
+  - @mdgascar/number-words@0.15.0
+  - @mdgascar/phone-number@0.15.0
+
 ## 0.14.0
 
 ### Minor Changes
