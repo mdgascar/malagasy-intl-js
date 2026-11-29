@@ -36,7 +36,7 @@ function failure(code: ErrorCode, message: string): SafeParseResult<never> {
   return { success: false, error: new MdgError(code, message) };
 }
 
-// The parsers never throw for bad options either: the error comes back as a value.
+/** The parsers never throw for bad options either: the error comes back as a value. */
 function safeReadOptions(options: unknown): ReadOptions | MdgError {
   try {
     return readOptionsFor(options);

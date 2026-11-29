@@ -5,7 +5,7 @@ import { systemOf, type NumberSystem, type SpellOptions } from './system.ts';
 
 const LEADING_ZEROS = /^0+/;
 
-// Each leading zero after the point is "aotra"; the rest reads as a whole number.
+/** Each leading zero after the point is "aotra"; the rest reads as a whole number. */
 function decimalWords(digits: string, system: NumberSystem): string {
   const significant = digits.replace(LEADING_ZEROS, '');
   const zeros = Array.from({ length: digits.length - significant.length }, () => ZERO_WORD);

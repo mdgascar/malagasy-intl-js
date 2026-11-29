@@ -20,8 +20,10 @@ export interface ClockTime {
 const HOURS_PER_DAY = 24;
 const HOURS_ON_THE_CLOCK = 12;
 const MINUTES_PER_HOUR = 60;
-// Rule 7: up to a third of an hour the minutes follow the hour with "sy"; from the half hour's
-// neighbours they count from "sasany"; from 40 they count down to the next hour with "latsaka".
+/**
+ * Rule 7: up to a third of an hour the minutes follow the hour with "sy"; from the half hour's
+ * neighbours they count from "sasany"; from 40 they count down to the next hour with "latsaka".
+ */
 const LAST_MINUTE_AFTER = 20;
 const HALF_HOUR = 30;
 const FIRST_MINUTE_BEFORE = MINUTES_PER_HOUR - LAST_MINUTE_AFTER;
@@ -31,12 +33,12 @@ const SPACES = /\s+/gu;
 const FRACTIONS: ReadonlyMap<number, string> = new Map(TIME_FRACTIONS);
 const HALF_WORD = String(FRACTIONS.get(HALF_HOUR));
 
-// A number of minutes in words: its own word (fahefany, fahatelony, sasany), or counted.
+/** A number of minutes in words: its own word (fahefany, fahatelony, sasany), or counted. */
 function minuteWords(minutes: number): string {
   return FRACTIONS.get(minutes) ?? spell(minutes);
 }
 
-// The words after the hour, and how many hours later the hour they name is.
+/** The words after the hour, and how many hours later the hour they name is. */
 function minutePhrase(minute: number): readonly [string, number] {
   const { after, before, more } = TIME_WORDS;
   if (minute === 0) return ['', 0];
@@ -107,7 +109,7 @@ export function spellTime(time: string | ClockTime | Date): string {
   return timeWords(toClockTime(time));
 }
 
-// Every time of the day by its words, built once.
+/** Every time of the day by its words, built once. */
 let byWords: ReadonlyMap<string, ClockTime> | undefined;
 
 function timesByWords(): ReadonlyMap<string, ClockTime> {
@@ -120,7 +122,7 @@ function timesByWords(): ReadonlyMap<string, ClockTime> {
   return byWords;
 }
 
-// Case, apostrophes and spacing do not change the time, and "amin'ny" may be left out.
+/** Case, apostrophes and spacing do not change the time, and "amin'ny" may be left out. */
 function normalise(text: string): string {
   const words = text.toLowerCase().replace(APOSTROPHES, "'").replace(SPACES, ' ').trim();
   return words.startsWith(`${TIME_WORDS.prefix} `) ? words : `${TIME_WORDS.prefix} ${words}`;

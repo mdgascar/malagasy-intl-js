@@ -1,4 +1,4 @@
-// Reads a number typed in any common way into its 9-digit national significant number.
+/** Reads a number typed in any common way into its 9-digit national significant number. */
 import {
   COUNTRY_CODE,
   INTERNATIONAL_PREFIX,
@@ -8,10 +8,10 @@ import {
 import type { SafeParseResult } from './generated/errors.ts';
 import { failure } from './result.ts';
 
-// Bounded so a parser that reads user input never scans unbounded text.
+/** Bounded so a parser that reads user input never scans unbounded text. */
 const MAX_INPUT_LENGTH = 32;
 const SEPARATORS = /[\s().-]/g;
-// A national significant number never starts with the trunk prefix 0 (ITU-T E.164).
+/** A national significant number never starts with the trunk prefix 0 (ITU-T E.164). */
 const NATIONAL_NUMBER_DIGITS = /^[1-9]\d*$/;
 const NATIONAL_PREFIXES = [
   `+${COUNTRY_CODE}`,

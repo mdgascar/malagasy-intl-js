@@ -1,4 +1,4 @@
-// MdgError is generated into every package, so its behaviour is checked once for all of them.
+/** MdgError is generated into every package, so its behaviour is checked once for all of them. */
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';

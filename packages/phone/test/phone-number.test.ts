@@ -11,7 +11,7 @@ import {
   type PhoneNumberFormat,
 } from '../src/index.ts';
 
-// Fuzzing: input sizes well past the 32-character limit, and enough runs to hit edge cases.
+/** Fuzzing: input sizes well past the 32-character limit, and enough runs to hit edge cases. */
 const FUZZ_MAX_INPUT_LENGTH = 64;
 const FUZZ_RUNS = 2000;
 

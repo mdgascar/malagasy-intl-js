@@ -7,9 +7,9 @@ const MIN_YEAR = 1;
 const MAX_YEAR = 9999;
 const DAYS_IN_SHORTEST_MONTH = 28;
 const MONTHS = 12;
-// A year up to 31 can pass for a day, so two styles may read one text differently.
+/** A year up to 31 can pass for a day, so two styles may read one text differently. */
 const MAX_DAY = 31;
-// 23 November 2026, the date in '23/11/2026'.
+/** 23 November 2026, the date in '23/11/2026'. */
 const SAMPLE_YEAR = 2026;
 const SAMPLE_MONTH = 11;
 const SAMPLE_DAY = 23;

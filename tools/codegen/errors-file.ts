@@ -1,4 +1,4 @@
-// The generated errors.ts shared by every package: error codes, MdgError and SafeParseResult.
+/** The generated errors.ts shared by every package: error codes, MdgError and SafeParseResult. */
 import type { ErrorDefinition } from '../lib/spec.ts';
 import { GENERATED_HEADER, literal } from './emit.ts';
 

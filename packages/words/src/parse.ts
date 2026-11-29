@@ -43,7 +43,7 @@ const RESULT_KINDS: ReadonlySet<unknown> = new Set<ParseResultKind>(['number', '
 const OPTION_KEYS: ReadonlySet<string> = new Set(['as']);
 const APOSTROPHES = /[‘’ʼ`´]/g;
 const SPACES = /\s+/gu;
-// Older spellings of "ambin'ny" (dictionary: "ambin' ny"; Assimil: "amby ny").
+/** Older spellings of "ambin'ny" (dictionary: "ambin' ny"; Assimil: "amby ny"). */
 const SPLIT_AMBINNY = /\bambin' ny\b|\bamby ny\b/g;
 const AMBINNY = "ambin'ny";
 const TRAILING_ZEROS = /0+$/;
@@ -59,7 +59,7 @@ function resultKind(options: unknown): ParseResultKind | undefined {
   return RESULT_KINDS.has(as) ? as : undefined;
 }
 
-// Case, apostrophes, spacing and older spellings do not change the number.
+/** Case, apostrophes, spacing and older spellings do not change the number. */
 function normalise(text: string): string {
   return text
     .toLowerCase()
@@ -69,7 +69,7 @@ function normalise(text: string): string {
     .replace(SPLIT_AMBINNY, AMBINNY);
 }
 
-// Every exact value whose spelling is these words: one, none, or (rarely) more.
+/** Every exact value whose spelling is these words: one, none, or (rarely) more. */
 function spelledReadings(words: string): string[] {
   const { wholes, decimals } = readWords(words);
   const texts = wholes.flatMap((whole) =>
@@ -96,7 +96,7 @@ function readExact(words: string): SafeParseResult<string> {
   return { success: true, data: only };
 }
 
-// A number only when it holds the digits exactly: never a silent rounding.
+/** A number only when it holds the digits exactly: never a silent rounding. */
 function asNumber(text: string): SafeParseResult<number> {
   const value = Number(text);
   if (value <= Number.MAX_SAFE_INTEGER && plainDecimal(value) === text) {

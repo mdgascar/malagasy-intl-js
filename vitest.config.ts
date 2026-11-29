@@ -10,7 +10,7 @@ const packageAliases = Object.fromEntries(
   ]),
 );
 
-// Handbook: 100% coverage on library code; CI fails below it.
+/** Handbook: 100% coverage on library code; CI fails below it. */
 const FULL_COVERAGE = 100;
 
 export default defineConfig({

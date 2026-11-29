@@ -3,10 +3,10 @@ import { describe, expect, test } from 'vitest';
 import { parseWords, safeParseWords, spell, tryParseWords } from '../src/index.ts';
 
 const TWO_THOUSAND = 2000;
-// Past the 4096-character limit.
+/** Past the 4096-character limit. */
 const TOO_LONG_REPEATS = 1100;
 const TOO_LONG = 'roa '.repeat(TOO_LONG_REPEATS);
-// Both 25 000 000 000 000 000 and 20 000 005 000 000 000 are written so (spec rule 15).
+/** Both 25 000 000 000 000 000 and 20 000 005 000 000 000 are written so (spec rule 15). */
 const AMBIGUOUS_WORDS = 'dimy amby roapolo tapitrisa lavitrisa';
 const ABOVE_SAFE_WORDS = 'iray lavitrisa lavitrisa';
 const ABOVE_SAFE_TEXT = '1000000000000000000';
