@@ -1,5 +1,12 @@
 # @mdgascar/ariary
 
+## 0.14.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @mdgascar/number-words@0.14.0
+
 ## 0.13.1
 
 ### Patch Changes
