@@ -84,6 +84,9 @@ export const MAX_READ_LENGTH = 64 as const;
 /** @internal */
 export const MAX_YEAR = 9999 as const;
 
+/** @internal Rule 9: where the date and the time go. */
+export const DATE_TIME_PATTERN = '{1} {0}' as const;
+
 /** @internal Rule 7: the words around the hour. */
 export const TIME_WORDS = {
   prefix: "amin'ny",

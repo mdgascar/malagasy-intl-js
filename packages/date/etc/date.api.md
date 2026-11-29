@@ -12,6 +12,10 @@ export interface CalendarDate {
 }
 
 // @public
+export interface CalendarDateTime extends CalendarDate, ClockTime {
+}
+
+// @public
 export interface ClockTime {
     readonly hour: number;
     readonly minute: number;
@@ -63,6 +67,9 @@ export function safeParseTime(text: unknown): SafeParseResult<ClockTime>;
 
 // @public
 export const SPEC_VERSION = "0.11.0";
+
+// @public
+export function spellDateTime(dateTime: string | CalendarDateTime | Date, style?: DateStyle): string;
 
 // @public
 export function spellTime(time: string | ClockTime | Date): string;

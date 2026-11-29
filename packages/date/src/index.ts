@@ -7,6 +7,7 @@
  */
 export type { CalendarDate } from './calendar.ts';
 export { formatDate } from './format.ts';
+export { spellDateTime, type CalendarDateTime } from './date-time.ts';
 export { parseDate, safeParseDate, tryParseDate } from './parse.ts';
 export { parseTime, safeParseTime, spellTime, tryParseTime, type ClockTime } from './time.ts';
 export { monthName, weekdayName, type NameWidth } from './names.ts';

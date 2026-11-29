@@ -32,6 +32,7 @@ parseDate('23/11/2026'); // { year: 2026, month: 11, day: 23 }
 spellTime('14:30'); // "amin'ny roa sy sasany tolakandro"
 spellTime('07:15'); // "amin'ny fito sy fahefany maraina"
 parseTime("amin'ny roa sy sasany tolakandro"); // { hour: 14, minute: 30 }
+spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy sasany tolakandro"
 
 monthName(6); // 'Jona'
 weekdayName(1); // 'Alatsinainy' (ISO 8601: Monday is 1)
