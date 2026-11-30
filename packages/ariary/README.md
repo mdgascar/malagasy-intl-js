@@ -1,11 +1,11 @@
 # @mdgascar/ariary
 
-Malagasy Ariary amounts: format the Malagasy way (`Ar 1 500,5`: space or dot for thousands,
+Malagasy Ariary amounts: format the Malagasy way (`1 500,5 Ar`: space or dot for thousands,
 comma for decimals; other conventions opt-in), read amounts
 typed by users, write them in words, and convert old francs (FMG). Zero third-party
 dependencies, ESM + CommonJS + types.
 
-Implements spec 0.14.0.
+Implements spec 0.15.0.
 
 ```sh
 npm install @mdgascar/ariary
@@ -23,13 +23,14 @@ import {
   tryParseAriary,
 } from '@mdgascar/ariary';
 
-formatAriary(1500); // 'Ar 1 500' (no-break spaces)
-formatAriary(1500.5); // 'Ar 1 500,5' (decimal comma)
-formatAriary(1500, { grouping: 'dot' }); // 'Ar 1.500'
-formatAriary(1500, { symbolPosition: 'after' }); // '1 500 Ar'
-formatAriary(1500, { currencyDisplay: 'code' }); // 'MGA 1 500'
-formatAriary(1500.5, { grouping: 'comma', decimal: 'dot' }); // 'Ar 1,500.5' (opt-in)
-formatAriary(1500.5, { grouping: 'none' }); // 'Ar 1500,5' (no thousand separator)
+formatAriary(1500); // '1 500 Ar' (no-break spaces)
+formatAriary(1500.5); // '1 500,5 Ar' (decimal comma)
+formatAriary(1500, { grouping: 'dot' }); // '1.500 Ar'
+formatAriary(1500, { symbolPosition: 'before' }); // 'Ar 1 500'
+formatAriary(-1500); // '-1 500 Ar' (minus sign before the digits)
+formatAriary(1500, { currencyDisplay: 'code' }); // '1 500 MGA'
+formatAriary(1500.5, { grouping: 'comma', decimal: 'dot' }); // '1,500.5 Ar' (opt-in)
+formatAriary(1500.5, { grouping: 'none' }); // '1500,5 Ar' (no thousand separator)
 
 parseAriary('1.500 Ar'); // 1500
 parseAriary('1 500,50 Ar'); // 1500.5
@@ -44,7 +45,17 @@ spellAriary(1500.5); // 'dimanjato sy arivo faingo dimy ariary'
 fmgToAriary(7500); // 1500
 fmgToAriary(7501); // 1500.2
 ariaryToFmg(0.07); // 0.35 (exact, never 0.35000000000000003)
-formatFmg(7500); // 'Fmg 7 500'
+formatFmg(7500); // '7 500 Fmg'
+```
+
+Every writing function also has a safe form that never throws: `safeFormatAriary` returns
+`{ success, data | error }` and `tryFormatAriary` returns the value or `undefined` (the same
+for `formatFmg`, `spellAriary`, `fmgToAriary` and `ariaryToFmg`). Use them for values you do
+not control, such as database rows.
+
+```ts
+tryFormatAriary(1500); // '1 500 Ar'
+tryFormatAriary('abc'); // undefined
 ```
 
 Nothing is ever rounded: an amount a number cannot hold exactly throws `PRECISION_LOSS`, and

@@ -3,7 +3,7 @@
 Every malagasy-intl module in one install: Malagasy number words, phone numbers, Ariary amounts
 and dates.
 
-Implements spec 0.14.0.
+Implements spec 0.15.0.
 
 ```sh
 npm install @mdgascar/malagasy-intl
@@ -14,7 +14,7 @@ import { formatAriary, formatDate, formatPhone, spell, spellTime } from '@mdgasc
 
 spell(21); // 'iraika amby roapolo'
 formatPhone('0341234567', 'international'); // '+261 34 12 345 67'
-formatAriary(1500); // 'Ar 1 500'
+formatAriary(1500); // '1 500 Ar'
 formatDate('2026-11-23', 'full'); // 'Alatsinainy 23 Novambra 2026'
 spellTime('14:30'); // "amin'ny roa sy telopolo minitra tolakandro"
 ```

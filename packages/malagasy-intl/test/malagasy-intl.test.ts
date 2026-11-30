@@ -5,6 +5,7 @@ import {
   formatDate,
   formatPhone,
   spell,
+  spellAriary,
   tryParseAriary,
   tryParsePhone,
 } from '../src/index.ts';
@@ -23,7 +24,7 @@ test('re-exports phone formatting', () => {
 });
 
 test('re-exports ariary formatting', () => {
-  expect(formatAriary(SAMPLE_AMOUNT)).toBe('Ar\u00a01\u00a0500');
+  expect(formatAriary(SAMPLE_AMOUNT)).toBe('1\u00a0500\u00a0Ar');
 });
 
 test('re-exports date formatting', () => {
@@ -33,7 +34,7 @@ test('re-exports date formatting', () => {
 test('recognises errors from every module with one MalagasyIntlError', () => {
   expect(() => spell(-1)).toThrow(MalagasyIntlError);
   expect(() => formatPhone('x', 'e164')).toThrow(MalagasyIntlError);
-  expect(() => formatAriary(-1)).toThrow(MalagasyIntlError);
+  expect(() => spellAriary(-1)).toThrow(MalagasyIntlError);
   expect(() => formatDate('2026-02-30')).toThrow(MalagasyIntlError);
 });
 

@@ -82,6 +82,18 @@ export function parseAriary<Kind extends AmountResultKind = 'number'>(text: stri
 }): AmountValue<Kind>;
 
 // @public
+export function safeAriaryToFmg(...args: Parameters<typeof ariaryToFmg>): SafeParseResult<ReturnType<typeof ariaryToFmg>>;
+
+// @public
+export function safeFmgToAriary(...args: Parameters<typeof fmgToAriary>): SafeParseResult<ReturnType<typeof fmgToAriary>>;
+
+// @public
+export function safeFormatAriary(...args: Parameters<typeof formatAriary>): SafeParseResult<ReturnType<typeof formatAriary>>;
+
+// @public
+export function safeFormatFmg(...args: Parameters<typeof formatFmg>): SafeParseResult<ReturnType<typeof formatFmg>>;
+
+// @public
 export function safeParseAriary(text: unknown, options?: AriaryParseOptions): SafeParseResult<number | string>;
 
 // @public
@@ -94,7 +106,10 @@ export type SafeParseResult<T> = {
 };
 
 // @public
-export const SPEC_VERSION = "0.14.0";
+export function safeSpellAriary(...args: Parameters<typeof spellAriary>): SafeParseResult<ReturnType<typeof spellAriary>>;
+
+// @public
+export const SPEC_VERSION = "0.15.0";
 
 // @public
 export function spellAriary(amount: number | string, options?: SpellOptions): string;
@@ -102,7 +117,22 @@ export function spellAriary(amount: number | string, options?: SpellOptions): st
 export { SpellOptions }
 
 // @public
+export function tryAriaryToFmg(...args: Parameters<typeof ariaryToFmg>): ReturnType<typeof ariaryToFmg> | undefined;
+
+// @public
+export function tryFmgToAriary(...args: Parameters<typeof fmgToAriary>): ReturnType<typeof fmgToAriary> | undefined;
+
+// @public
+export function tryFormatAriary(...args: Parameters<typeof formatAriary>): ReturnType<typeof formatAriary> | undefined;
+
+// @public
+export function tryFormatFmg(...args: Parameters<typeof formatFmg>): ReturnType<typeof formatFmg> | undefined;
+
+// @public
 export function tryParseAriary(text: unknown, options?: AriaryParseOptions): number | string | undefined;
+
+// @public
+export function trySpellAriary(...args: Parameters<typeof spellAriary>): ReturnType<typeof spellAriary> | undefined;
 
 // (No @packageDocumentation comment for this package)
 
