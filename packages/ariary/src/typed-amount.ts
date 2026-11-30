@@ -11,6 +11,8 @@ const DECIMALS = /^\d+$/;
 const NON_DIGITS = /\D/g;
 const REGEX_SPECIAL = /[\\^$.*+?()[\]{}|-]/g;
 const DECIMAL_POINT = '.';
+const MINUS = '-';
+const DIGIT = /\d/;
 
 /** @internal What a reader accepts: grouping characters between digit groups, and the decimal one. */
 export interface ReadSeparators {
@@ -109,5 +111,7 @@ export function acceptedGroupings(grouping: string | undefined, decimal: string)
 export function parseTypedDigits(text: string, separators: ReadSeparators): string | undefined {
   const amount = stripCurrency(text.trim());
   if (amount === undefined) return undefined;
-  return amountReaderFor(separators)(amount);
+  const isNegative = amount.startsWith(MINUS) && DIGIT.test(amount.charAt(MINUS.length));
+  const digits = amountReaderFor(separators)(isNegative ? amount.slice(MINUS.length) : amount);
+  return digits === undefined || !isNegative ? digits : `${MINUS}${digits}`;
 }

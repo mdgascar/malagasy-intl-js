@@ -59,6 +59,9 @@ export interface PhoneNumber {
 export type PhoneNumberFormat = 'e164' | 'international' | 'national';
 
 // @public
+export function safeFormatPhone(...args: Parameters<typeof formatPhone>): SafeParseResult<ReturnType<typeof formatPhone>>;
+
+// @public
 export function safeParsePhone(input: unknown): SafeParseResult<PhoneNumber>;
 
 // @public
@@ -71,7 +74,10 @@ export type SafeParseResult<T> = {
 };
 
 // @public
-export const SPEC_VERSION = "0.14.0";
+export const SPEC_VERSION = "0.15.0";
+
+// @public
+export function tryFormatPhone(...args: Parameters<typeof formatPhone>): ReturnType<typeof formatPhone> | undefined;
 
 // @public
 export function tryParsePhone(input: unknown): PhoneNumber | undefined;

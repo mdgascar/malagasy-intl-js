@@ -1,7 +1,7 @@
 // GENERATED: edit spec/ instead. Run `just codegen` to refresh.
 
 /** Version of the shared spec this code was generated from. */
-export const SPEC_VERSION = '0.14.0';
+export const SPEC_VERSION = '0.15.0';
 
 /**
  * Error code shared by every malagasy-intl language port.
@@ -72,4 +72,31 @@ export class MalagasyIntlError extends Error {
   static override [Symbol.hasInstance](value: unknown): boolean {
     return value instanceof Error && value.name === 'MalagasyIntlError' && 'code' in value;
   }
+}
+
+/**
+ * @internal Runs a writing function and returns its value, or the malagasy-intl error it threw.
+ * Other errors are bugs and are thrown again.
+ *
+ * @param run - The call to make.
+ * @returns The value, or the error.
+ */
+export function safeCall<T>(run: () => T): SafeParseResult<T> {
+  try {
+    return { success: true, data: run() };
+  } catch (error) {
+    if (error instanceof MalagasyIntlError) return { success: false, error };
+    throw error;
+  }
+}
+
+/**
+ * @internal Runs a writing function and returns its value, or `undefined` when it failed.
+ *
+ * @param run - The call to make.
+ * @returns The value, or `undefined`.
+ */
+export function tryCall<T>(run: () => T): T | undefined {
+  const result = safeCall(run);
+  return result.success ? result.data : undefined;
 }

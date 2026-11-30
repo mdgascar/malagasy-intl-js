@@ -50,6 +50,8 @@ const DECIMAL_TEXT = /^[0-9]+(?:\.[0-9]+)?$/;
 const LEADING_ZEROS = /^0+(?=\d)/;
 const TRAILING_DECIMAL_ZEROS = /\.?0+$/;
 const POINT = '.';
+const MINUS = '-';
+const ZERO_DIGITS = /^0(?:\.0+)?$/;
 
 /**
  * @internal Canonical decimal text: no leading zeros, no trailing decimal zeros.
@@ -97,6 +99,20 @@ export function parseAmountDigits(value: unknown): string {
   }
   assertInRange(value);
   return toPlainDecimal(value);
+}
+
+/**
+ * @internal A signed amount for formatting (rule 3): a minus sign and the digits without it.
+ *
+ * @param value - A number or decimal text, optionally with a leading minus sign.
+ * @returns Whether the amount is below zero, and its digits.
+ */
+export function parseSignedAmount(value: unknown): { isNegative: boolean; digits: string } {
+  const isText = typeof value === 'string';
+  const isNegative = isText ? value.startsWith(MINUS) : typeof value === 'number' && value < 0;
+  const magnitude = !isNegative ? value : isText ? value.slice(MINUS.length) : -(value as number);
+  const digits = parseAmountDigits(magnitude);
+  return { isNegative: isNegative && !ZERO_DIGITS.test(digits), digits };
 }
 
 /**

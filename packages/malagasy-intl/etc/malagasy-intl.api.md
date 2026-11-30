@@ -44,12 +44,25 @@ import { PhoneArea } from '@mdgascar/phone-number';
 import { PhoneLineType } from '@mdgascar/phone-number';
 import { PhoneNumber } from '@mdgascar/phone-number';
 import { PhoneNumberFormat } from '@mdgascar/phone-number';
+import { safeAriaryToFmg } from '@mdgascar/ariary';
+import { safeFmgToAriary } from '@mdgascar/ariary';
+import { safeFormatAriary } from '@mdgascar/ariary';
+import { safeFormatDate } from '@mdgascar/date-time';
+import { safeFormatFmg } from '@mdgascar/ariary';
+import { safeFormatPhone } from '@mdgascar/phone-number';
+import { safeMonthName } from '@mdgascar/date-time';
 import { safeParseAriary } from '@mdgascar/ariary';
 import { safeParseDate } from '@mdgascar/date-time';
 import { safeParsePhone } from '@mdgascar/phone-number';
 import { SafeParseResult } from '@mdgascar/phone-number';
 import { safeParseTime } from '@mdgascar/date-time';
 import { safeParseWords } from '@mdgascar/number-words';
+import { safeSpell } from '@mdgascar/number-words';
+import { safeSpellAriary } from '@mdgascar/ariary';
+import { safeSpellDateTime } from '@mdgascar/date-time';
+import { safeSpellOrdinal } from '@mdgascar/number-words';
+import { safeSpellTime } from '@mdgascar/date-time';
+import { safeWeekdayName } from '@mdgascar/date-time';
 import { SPEC_VERSION } from '@mdgascar/phone-number';
 import { spell } from '@mdgascar/number-words';
 import { spellAriary } from '@mdgascar/ariary';
@@ -57,11 +70,24 @@ import { spellDateTime } from '@mdgascar/date-time';
 import { SpellOptions } from '@mdgascar/number-words';
 import { spellOrdinal } from '@mdgascar/number-words';
 import { spellTime } from '@mdgascar/date-time';
+import { tryAriaryToFmg } from '@mdgascar/ariary';
+import { tryFmgToAriary } from '@mdgascar/ariary';
+import { tryFormatAriary } from '@mdgascar/ariary';
+import { tryFormatDate } from '@mdgascar/date-time';
+import { tryFormatFmg } from '@mdgascar/ariary';
+import { tryFormatPhone } from '@mdgascar/phone-number';
+import { tryMonthName } from '@mdgascar/date-time';
 import { tryParseAriary } from '@mdgascar/ariary';
 import { tryParseDate } from '@mdgascar/date-time';
 import { tryParsePhone } from '@mdgascar/phone-number';
 import { tryParseTime } from '@mdgascar/date-time';
 import { tryParseWords } from '@mdgascar/number-words';
+import { trySpell } from '@mdgascar/number-words';
+import { trySpellAriary } from '@mdgascar/ariary';
+import { trySpellDateTime } from '@mdgascar/date-time';
+import { trySpellOrdinal } from '@mdgascar/number-words';
+import { trySpellTime } from '@mdgascar/date-time';
+import { tryWeekdayName } from '@mdgascar/date-time';
 import { weekdayName } from '@mdgascar/date-time';
 
 export { AmountResultKind }
@@ -144,6 +170,20 @@ export { PhoneNumber }
 
 export { PhoneNumberFormat }
 
+export { safeAriaryToFmg }
+
+export { safeFmgToAriary }
+
+export { safeFormatAriary }
+
+export { safeFormatDate }
+
+export { safeFormatFmg }
+
+export { safeFormatPhone }
+
+export { safeMonthName }
+
 export { safeParseAriary }
 
 export { safeParseDate }
@@ -155,6 +195,18 @@ export { SafeParseResult }
 export { safeParseTime }
 
 export { safeParseWords }
+
+export { safeSpell }
+
+export { safeSpellAriary }
+
+export { safeSpellDateTime }
+
+export { safeSpellOrdinal }
+
+export { safeSpellTime }
+
+export { safeWeekdayName }
 
 export { SPEC_VERSION }
 
@@ -170,6 +222,20 @@ export { spellOrdinal }
 
 export { spellTime }
 
+export { tryAriaryToFmg }
+
+export { tryFmgToAriary }
+
+export { tryFormatAriary }
+
+export { tryFormatDate }
+
+export { tryFormatFmg }
+
+export { tryFormatPhone }
+
+export { tryMonthName }
+
 export { tryParseAriary }
 
 export { tryParseDate }
@@ -179,6 +245,18 @@ export { tryParsePhone }
 export { tryParseTime }
 
 export { tryParseWords }
+
+export { trySpell }
+
+export { trySpellAriary }
+
+export { trySpellDateTime }
+
+export { trySpellOrdinal }
+
+export { trySpellTime }
+
+export { tryWeekdayName }
 
 export { weekdayName }
 

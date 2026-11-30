@@ -7,7 +7,7 @@ import {
   SYMBOL_SEPARATOR,
 } from './generated/currency-format.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
-import { parseAmountDigits } from './amount-digits.ts';
+import { parseSignedAmount } from './amount-digits.ts';
 import {
   assertOptionsObject,
   resolveDecimalSeparator,
@@ -46,7 +46,7 @@ export type AriaryCurrencyDisplay = 'symbol' | 'code';
  * ```
  */
 export interface AriaryFormatOptions extends AriarySeparatorOptions {
-  /** Symbol `before` (default) or `after` the amount. */
+  /** Symbol `after` (default) or `before` the amount. */
   readonly symbolPosition?: AriarySymbolPosition;
   /** `symbol` (default, `Ar`) or the ISO `code` (`MGA`). */
   readonly currencyDisplay?: AriaryCurrencyDisplay;
@@ -64,6 +64,8 @@ const CURRENCY_DISPLAYS: ReadonlySet<unknown> = new Set<AriaryCurrencyDisplay>([
 
 const SYMBOL_POSITIONS: ReadonlySet<unknown> = new Set<AriarySymbolPosition>(['before', 'after']);
 const DECIMAL_POINT = '.';
+const MINUS = '-';
+const DEFAULT_SYMBOL_POSITION: AriarySymbolPosition = 'after';
 const DIGIT_GROUP_BOUNDARY = new RegExp(`\\B(?=(\\d{${String(GROUP_SIZE)}})+(?!\\d))`, 'g');
 
 interface Layout {
@@ -75,7 +77,8 @@ interface Layout {
 
 function resolveLayout(options: unknown): Layout {
   assertOptionsObject(options);
-  const { symbolPosition = 'before', currencyDisplay = 'symbol' } = options as AriaryFormatOptions;
+  const { symbolPosition = DEFAULT_SYMBOL_POSITION, currencyDisplay = 'symbol' } =
+    options as AriaryFormatOptions;
   if (!SYMBOL_POSITIONS.has(symbolPosition)) {
     throw new MalagasyIntlError('INVALID_TYPE', 'symbolPosition is before or after.');
   }
@@ -89,15 +92,17 @@ function resolveLayout(options: unknown): Layout {
 
 /** Groups the whole part only; decimals follow a comma as they are, never grouped or rounded. */
 function assembleAmountText(
-  digits: string,
+  amount: unknown,
   currency: Currency,
   options: AriaryFormatOptions,
 ): string {
+  const { isNegative, digits } = parseSignedAmount(amount);
   const layout = resolveLayout(options);
   const symbol = currency[layout.display];
   const [whole = '', decimals] = digits.split(DECIMAL_POINT);
   const grouped = whole.replace(DIGIT_GROUP_BOUNDARY, layout.grouping);
-  const text = decimals === undefined ? grouped : `${grouped}${layout.decimal}${decimals}`;
+  const number = decimals === undefined ? grouped : `${grouped}${layout.decimal}${decimals}`;
+  const text = isNegative ? `${MINUS}${number}` : number;
   return layout.symbolAfter
     ? `${text}${SYMBOL_SEPARATOR}${symbol}`
     : `${symbol}${SYMBOL_SEPARATOR}${text}`;
@@ -124,7 +129,7 @@ function assembleAmountText(
  * ```
  */
 export function formatAriary(amount: number | string, options: AriaryFormatOptions = {}): string {
-  return assembleAmountText(parseAmountDigits(amount), ARIARY, options);
+  return assembleAmountText(amount, ARIARY, options);
 }
 
 /**
@@ -141,5 +146,5 @@ export function formatAriary(amount: number | string, options: AriaryFormatOptio
  * ```
  */
 export function formatFmg(francs: number | string, options: AriaryFormatOptions = {}): string {
-  return assembleAmountText(parseAmountDigits(francs), FRANC, options);
+  return assembleAmountText(francs, FRANC, options);
 }

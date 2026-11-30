@@ -51,6 +51,12 @@ export function parseDate(text: string, style?: DateStyle): CalendarDate;
 export function parseTime(text: string): ClockTime;
 
 // @public
+export function safeFormatDate(...args: Parameters<typeof formatDate>): SafeParseResult<ReturnType<typeof formatDate>>;
+
+// @public
+export function safeMonthName(...args: Parameters<typeof monthName>): SafeParseResult<ReturnType<typeof monthName>>;
+
+// @public
 export function safeParseDate(text: unknown, style?: DateStyle): SafeParseResult<CalendarDate>;
 
 // @public
@@ -66,7 +72,16 @@ export type SafeParseResult<T> = {
 export function safeParseTime(text: unknown): SafeParseResult<ClockTime>;
 
 // @public
-export const SPEC_VERSION = "0.14.0";
+export function safeSpellDateTime(...args: Parameters<typeof spellDateTime>): SafeParseResult<ReturnType<typeof spellDateTime>>;
+
+// @public
+export function safeSpellTime(...args: Parameters<typeof spellTime>): SafeParseResult<ReturnType<typeof spellTime>>;
+
+// @public
+export function safeWeekdayName(...args: Parameters<typeof weekdayName>): SafeParseResult<ReturnType<typeof weekdayName>>;
+
+// @public
+export const SPEC_VERSION = "0.15.0";
 
 // @public
 export function spellDateTime(dateTime: string | CalendarDateTime | Date, style?: DateStyle): string;
@@ -75,10 +90,25 @@ export function spellDateTime(dateTime: string | CalendarDateTime | Date, style?
 export function spellTime(time: string | ClockTime | Date): string;
 
 // @public
+export function tryFormatDate(...args: Parameters<typeof formatDate>): ReturnType<typeof formatDate> | undefined;
+
+// @public
+export function tryMonthName(...args: Parameters<typeof monthName>): ReturnType<typeof monthName> | undefined;
+
+// @public
 export function tryParseDate(text: unknown, style?: DateStyle): CalendarDate | undefined;
 
 // @public
 export function tryParseTime(text: unknown): ClockTime | undefined;
+
+// @public
+export function trySpellDateTime(...args: Parameters<typeof spellDateTime>): ReturnType<typeof spellDateTime> | undefined;
+
+// @public
+export function trySpellTime(...args: Parameters<typeof spellTime>): ReturnType<typeof spellTime> | undefined;
+
+// @public
+export function tryWeekdayName(...args: Parameters<typeof weekdayName>): ReturnType<typeof weekdayName> | undefined;
 
 // @public
 export function weekdayName(isoWeekday: number, width?: NameWidth): string;
