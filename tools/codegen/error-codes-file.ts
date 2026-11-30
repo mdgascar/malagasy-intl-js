@@ -1,4 +1,4 @@
-/** The generated errors.ts shared by every package: error codes, MalagasyIntlError and SafeParseResult. */
+/** The generated errors.ts shared by every package: error codes, MalagasyIntlError, SafeParseResult and the safe-call helpers. */
 import type { ErrorDefinition } from '../lib/spec-files.ts';
 import { GENERATED_HEADER, literal } from './emit-literals.ts';
 
@@ -74,6 +74,33 @@ export class MalagasyIntlError extends Error {
   static override [Symbol.hasInstance](value: unknown): boolean {
     return value instanceof Error && value.name === 'MalagasyIntlError' && 'code' in value;
   }
+}
+
+/**
+ * @internal Runs a writing function and returns its value, or the malagasy-intl error it threw.
+ * Other errors are bugs and are thrown again.
+ *
+ * @param run - The call to make.
+ * @returns The value, or the error.
+ */
+export function safeCall<T>(run: () => T): SafeParseResult<T> {
+  try {
+    return { success: true, data: run() };
+  } catch (error) {
+    if (error instanceof MalagasyIntlError) return { success: false, error };
+    throw error;
+  }
+}
+
+/**
+ * @internal Runs a writing function and returns its value, or \`undefined\` when it failed.
+ *
+ * @param run - The call to make.
+ * @returns The value, or \`undefined\`.
+ */
+export function tryCall<T>(run: () => T): T | undefined {
+  const result = safeCall(run);
+  return result.success ? result.data : undefined;
 }
 `;
 }

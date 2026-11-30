@@ -3,7 +3,7 @@
 Malagasy number words: write numbers in words, ordinals, and read words back into numbers.
 Zero dependencies, ESM + CommonJS + types.
 
-Implements spec 0.14.0.
+Implements spec 0.15.0.
 
 ```sh
 npm install @mdgascar/number-words
@@ -21,6 +21,8 @@ spellOrdinal(3); // 'fahatelo'
 
 parseWords('roa arivo'); // 2000
 ```
+
+Every writing function (`spell`, `spellOrdinal`) also has a safe form that never throws: `safeSpell` returns `{ success, data | error }` and `trySpell` returns the value or `undefined`. Use them for values you do not control, such as database rows.
 
 `spell` takes any number from 0 to `Number.MAX_SAFE_INTEGER`, whole or decimal. Bad input
 throws `MalagasyIntlError` with a code such as `INVALID_TYPE` or `OUT_OF_RANGE`.

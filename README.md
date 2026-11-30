@@ -7,7 +7,7 @@ Ariary amounts and dates, built from **one shared spec** so every language behav
 [![npm](https://img.shields.io/npm/v/@mdgascar/malagasy-intl?label=%40mdgascar%2Fmalagasy-intl)](https://www.npmjs.com/package/@mdgascar/malagasy-intl)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mdgascar/malagasy-intl-js/badge)](https://scorecard.dev/viewer/?uri=github.com/mdgascar/malagasy-intl-js)
 
-Implements [spec](https://github.com/mdgascar/malagasy-intl-spec) **0.14.0** · [Docs & playground](https://mdgascar.github.io/malagasy-intl-docs/) · PHP: [malagasy-intl-php](https://github.com/mdgascar/malagasy-intl-php)
+Implements [spec](https://github.com/mdgascar/malagasy-intl-spec) **0.15.0** · [Docs & playground](https://mdgascar.github.io/malagasy-intl-docs/) · PHP: [malagasy-intl-php](https://github.com/mdgascar/malagasy-intl-php)
 
 ## Modules
 
@@ -15,7 +15,7 @@ Implements [spec](https://github.com/mdgascar/malagasy-intl-spec) **0.14.0** · 
 | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------- |
 | [number-words](https://github.com/mdgascar/malagasy-intl-spec/blob/dev/modules/number-words/README.md) | `21` → `iraika amby roapolo`                                           | [`@mdgascar/number-words`](packages/number-words) |
 | [phone-number](https://github.com/mdgascar/malagasy-intl-spec/blob/dev/modules/phone-number/README.md) | Parse, validate and format `+261` mobile and fixed-line numbers        | [`@mdgascar/phone-number`](packages/phone-number) |
-| [ariary](https://github.com/mdgascar/malagasy-intl-spec/blob/dev/modules/ariary/README.md)             | `1500` → `Ar 1 500`, parse, words, FMG                                 | [`@mdgascar/ariary`](packages/ariary)             |
+| [ariary](https://github.com/mdgascar/malagasy-intl-spec/blob/dev/modules/ariary/README.md)             | `1500` → `1 500 Ar`, parse, words, FMG                                 | [`@mdgascar/ariary`](packages/ariary)             |
 | [date-time](https://github.com/mdgascar/malagasy-intl-spec/blob/dev/modules/date-time/README.md)       | `2026-11-23` → `Alatsinainy 23 Novambra 2026`, month and weekday names | [`@mdgascar/date-time`](packages/date-time)       |
 
 `@mdgascar/malagasy-intl` bundles every JavaScript module. Each package keeps its own

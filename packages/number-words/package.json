@@ -1,6 +1,6 @@
 {
   "name": "@mdgascar/number-words",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Malagasy number words: 1234 → efatra amby telopolo sy roanjato sy arivo.",
   "license": "MIT",
   "author": "Mdgascar contributors",

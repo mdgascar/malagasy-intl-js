@@ -47,7 +47,13 @@ export type SafeParseResult<T> = {
 export function safeParseWords(text: unknown, options?: ParseWordsOptions): SafeParseResult<number | string>;
 
 // @public
-export const SPEC_VERSION = "0.14.0";
+export function safeSpell(...args: Parameters<typeof spell>): SafeParseResult<ReturnType<typeof spell>>;
+
+// @public
+export function safeSpellOrdinal(...args: Parameters<typeof spellOrdinal>): SafeParseResult<ReturnType<typeof spellOrdinal>>;
+
+// @public
+export const SPEC_VERSION = "0.15.0";
 
 // @public
 export function spell(value: number | string, options?: SpellOptions): string;
@@ -62,6 +68,12 @@ export function spellOrdinal(value: number | string, options?: SpellOptions): st
 
 // @public
 export function tryParseWords(text: unknown, options?: ParseWordsOptions): number | string | undefined;
+
+// @public
+export function trySpell(...args: Parameters<typeof spell>): ReturnType<typeof spell> | undefined;
+
+// @public
+export function trySpellOrdinal(...args: Parameters<typeof spellOrdinal>): ReturnType<typeof spellOrdinal> | undefined;
 
 // (No @packageDocumentation comment for this package)
 

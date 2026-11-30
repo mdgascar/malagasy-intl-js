@@ -4,7 +4,7 @@ Malagasy dates and times: write `23 Novambra 2026` and read it back, say the tim
 (`amin'ny roa sy telopolo minitra tolakandro`), month and weekday names.
 Zero dependencies, ESM + CommonJS + types.
 
-Implements spec 0.14.0.
+Implements spec 0.15.0.
 
 ```sh
 npm install @mdgascar/date-time
@@ -37,6 +37,8 @@ spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy telopolo 
 monthName(6); // 'Jona'
 weekdayName(1); // 'Alatsinainy' (ISO 8601: Monday is 1)
 ```
+
+Every writing function (`formatDate`, `monthName`, `weekdayName`, `spellTime`, `spellDateTime`) also has a safe form that never throws: `safeFormatDate` returns `{ success, data | error }` and `tryFormatDate` returns the value or `undefined`. Use them for values you do not control, such as database rows.
 
 ## Requirements
 

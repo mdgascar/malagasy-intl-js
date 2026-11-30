@@ -3,7 +3,7 @@
 Parse, validate and format Madagascar (+261) phone numbers, mobile and fixed. Zero dependencies,
 ESM + CommonJS + types.
 
-Implements spec 0.14.0.
+Implements spec 0.15.0.
 
 ```sh
 npm install @mdgascar/phone-number
@@ -32,6 +32,8 @@ if (!result.success) console.log(result.error.code); // 'INVALID_FORMAT' | 'UNKN
 
 OPERATOR_NAMES.yas; // 'Yas Madagascar'
 ```
+
+Every writing function (`formatPhone`) also has a safe form that never throws: `safeFormatPhone` returns `{ success, data | error }` and `tryFormatPhone` returns the value or `undefined`. Use them for values you do not control, such as database rows.
 
 ## Requirements
 
