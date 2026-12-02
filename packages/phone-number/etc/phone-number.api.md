@@ -5,10 +5,18 @@
 ```ts
 
 // @public
+export function describeError(error: ErrorCode | {
+    readonly code: ErrorCode;
+}, locale?: MessageLocale): string;
+
+// @public
 export type ErrorCode = 'INVALID_TYPE' | 'OUT_OF_RANGE' | 'INVALID_FORMAT' | 'UNKNOWN_OPERATOR' | 'PRECISION_LOSS';
 
 // @public
-export function formatPhone(input: string, format: PhoneNumberFormat): string;
+export function formatPhone(input: string | number | PhoneNumber, format: PhoneNumberFormat): string;
+
+// @public
+export function formatPhoneInput(text: string): string;
 
 // @public
 export function isValidPhone(input: unknown): boolean;
@@ -20,6 +28,9 @@ export class MalagasyIntlError extends Error {
     readonly code: ErrorCode;
     readonly name = "MalagasyIntlError";
 }
+
+// @public
+export type MessageLocale = 'en' | 'fr';
 
 // @public
 export const OPERATOR_NAMES: {
@@ -34,7 +45,7 @@ export const OPERATOR_NAMES: {
 export type OperatorId = 'orange' | 'airtel' | 'yas' | 'blueline' | 'gulfsat';
 
 // @public
-export function parsePhone(input: string): PhoneNumber;
+export function parsePhone(input: string | number | PhoneNumber): PhoneNumber;
 
 // @public
 export interface PhoneArea {
@@ -74,7 +85,7 @@ export type SafeParseResult<T> = {
 };
 
 // @public
-export const SPEC_VERSION = "0.15.0";
+export const SPEC_VERSION = "0.16.0";
 
 // @public
 export function tryFormatPhone(...args: Parameters<typeof formatPhone>): ReturnType<typeof formatPhone> | undefined;

@@ -9,7 +9,7 @@ const MIN_NODE_VERSION = '>=22.18.0';
 /** Coding rule 2 limits (docs/CODING.md) */
 const MAX_COMPLEXITY = 10;
 const MAX_PARAMS = 3;
-const MAX_DEPTH = 3;
+const MAX_DEPTH = 2;
 const MAX_FUNCTION_LINES = 20;
 const MIN_IDENTIFIER_LENGTH = 2;
 const LIBRARY_SOURCES = ['packages/*/src/**/*.ts'];

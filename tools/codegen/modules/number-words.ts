@@ -1,4 +1,4 @@
-/** words: spec data → lookup tables → TypeScript constants. */
+/** number-words: spec data → lookup tables → TypeScript constants. */
 import type { Valued, Worded } from './spec-entries.ts';
 import { constant } from '../emit-literals.ts';
 

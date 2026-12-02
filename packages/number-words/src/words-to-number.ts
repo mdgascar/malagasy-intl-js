@@ -25,6 +25,7 @@ export interface Readings {
 }
 
 const BASE = 10;
+const ZERO_DIGIT = '0';
 /** A phrase alternates a word and a joiner: word, joiner, word, …. */
 const TOKENS_PER_STEP = 2;
 const TEN = BigInt(BASE);
@@ -196,7 +197,7 @@ function wholeCandidates(tokens: readonly string[]): bigint[] {
 function decimalCandidates(tokens: readonly string[]): string[] {
   const zeros = tokens.findIndex((token) => token !== ZERO_WORD);
   if (zeros < 0) return [];
-  const prefix = '0'.repeat(zeros);
+  const prefix = ZERO_DIGIT.repeat(zeros);
   return wholeCandidates(tokens.slice(zeros)).map((value) => `${prefix}${value.toString()}`);
 }
 

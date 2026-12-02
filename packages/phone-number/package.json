@@ -1,6 +1,6 @@
 {
   "name": "@mdgascar/phone-number",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "Parse, validate and format Madagascar (+261) mobile phone numbers.",
   "license": "MIT",
   "author": "Mdgascar contributors",

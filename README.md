@@ -7,7 +7,7 @@ Ariary amounts and dates, built from **one shared spec** so every language behav
 [![npm](https://img.shields.io/npm/v/@mdgascar/malagasy-intl?label=%40mdgascar%2Fmalagasy-intl)](https://www.npmjs.com/package/@mdgascar/malagasy-intl)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mdgascar/malagasy-intl-js/badge)](https://scorecard.dev/viewer/?uri=github.com/mdgascar/malagasy-intl-js)
 
-Implements [spec](https://github.com/mdgascar/malagasy-intl-spec) **0.15.0** · [Docs & playground](https://mdgascar.github.io/malagasy-intl-docs/) · PHP: [malagasy-intl-php](https://github.com/mdgascar/malagasy-intl-php)
+Implements [spec](https://github.com/mdgascar/malagasy-intl-spec) **0.16.0** · [Docs & playground](https://mdgascar.github.io/malagasy-intl-docs/) · PHP: [malagasy-intl-php](https://github.com/mdgascar/malagasy-intl-php)
 
 ## Modules
 

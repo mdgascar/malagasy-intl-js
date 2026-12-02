@@ -5,11 +5,36 @@ import { MalagasyIntlError } from './generated/error-codes.ts';
 /** @internal The whole digits, and the decimals or `undefined` for a whole number. */
 export type DecimalParts = readonly [string, string | undefined];
 
+/** @internal The character between whole digits and decimals. */
+export const DECIMAL_POINT = '.';
+const ZERO_DIGIT = '0';
+const LEADING_ZEROS = /^0+/;
 const TRAILING_ZEROS = /0+$/;
 /** Rule 13: ASCII digits, then optionally a point and more digits. Nothing else. */
 const DECIMAL_TEXT = /^([0-9]+)(?:\.([0-9]+))?$/;
 /** String(value) of a small number, e.g. '1e-7' or '1.5e-10'. */
+const DECIMAL_TEXT_MESSAGE = `digits with an optional .decimals, at most ${String(MAX_TEXT_LENGTH)} characters. Text typed by a user, such as '1 500', goes through parseAriary first.`;
 const NEGATIVE_EXPONENT = /^(\d)(?:\.(\d+))?e-(\d+)$/;
+
+/**
+ * @internal Digits without their leading zeros.
+ *
+ * @param digits - Decimal digits.
+ * @returns `'007'` → `'7'`; `''` when only zeros were given.
+ */
+export function stripLeadingZeros(digits: string): string {
+  return digits.replace(LEADING_ZEROS, '');
+}
+
+/**
+ * @internal Decimals without their trailing zeros.
+ *
+ * @param decimals - Digits after the point.
+ * @returns `'500'` → `'5'`; `''` when only zeros were given.
+ */
+export function stripTrailingZeros(decimals: string): string {
+  return decimals.replace(TRAILING_ZEROS, '');
+}
 
 /**
  * @internal The shortest exact decimal form of a number, never in exponent notation.
@@ -22,7 +47,7 @@ export function toPlainDecimal(value: number): string {
   const match = NEGATIVE_EXPONENT.exec(text);
   if (match === null) return text;
   const [, lead = '', rest = '', exponent = ''] = match;
-  return `0.${'0'.repeat(Number(exponent) - 1)}${lead}${rest}`;
+  return `${ZERO_DIGIT}${DECIMAL_POINT}${ZERO_DIGIT.repeat(Number(exponent) - 1)}${lead}${rest}`;
 }
 
 /**
@@ -33,15 +58,13 @@ export function toPlainDecimal(value: number): string {
  * @returns The whole digits and the decimals.
  */
 export function splitDecimalText(text: string, caller: string): DecimalParts {
-  const match = text.length <= MAX_TEXT_LENGTH ? DECIMAL_TEXT.exec(text) : null;
+  const trimmed = text.trim();
+  const match = trimmed.length <= MAX_TEXT_LENGTH ? DECIMAL_TEXT.exec(trimmed) : null;
   if (match === null) {
-    throw new MalagasyIntlError(
-      'INVALID_FORMAT',
-      `${caller} reads digits with an optional .decimals, at most ${String(MAX_TEXT_LENGTH)} characters.`,
-    );
+    throw new MalagasyIntlError('INVALID_FORMAT', `${caller} reads ${DECIMAL_TEXT_MESSAGE}`);
   }
   const [, whole = '', decimals = ''] = match;
-  const significantDecimals = decimals.replace(TRAILING_ZEROS, '');
+  const significantDecimals = stripTrailingZeros(decimals);
   return [whole, significantDecimals === '' ? undefined : significantDecimals];
 }
 
@@ -67,6 +90,20 @@ export function assertSupportedNumber(value: unknown, caller: string): asserts v
 }
 
 /**
+ * @internal The digits of a `bigint` (the integer type JavaScript has for any size), from 0 up.
+ *
+ * @param value - The integer.
+ * @param caller - The function name, for error messages.
+ * @returns The whole digits, with no decimals.
+ */
+function splitBigint(value: bigint, caller: string): DecimalParts {
+  if (value < BigInt(MIN_VALUE)) {
+    throw new MalagasyIntlError('OUT_OF_RANGE', `${caller} supports ${String(MIN_VALUE)} and up.`);
+  }
+  return [value.toString(), undefined];
+}
+
+/**
  * @internal The exact decimal parts of a number or of decimal text.
  *
  * @param value - A number from 0 to `Number.MAX_SAFE_INTEGER`, or plain decimal text.
@@ -75,7 +112,8 @@ export function assertSupportedNumber(value: unknown, caller: string): asserts v
  */
 export function splitDecimalParts(value: unknown, caller: string): DecimalParts {
   if (typeof value === 'string') return splitDecimalText(value, caller);
+  if (typeof value === 'bigint') return splitBigint(value, caller);
   assertSupportedNumber(value, caller);
-  const [whole = '', decimals] = toPlainDecimal(value).split('.');
+  const [whole = '', decimals] = toPlainDecimal(value).split(DECIMAL_POINT);
   return [whole, decimals];
 }

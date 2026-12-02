@@ -1,7 +1,7 @@
 // GENERATED: edit spec/ instead. Run `just codegen` to refresh.
 
 /** Version of the shared spec this code was generated from. */
-export const SPEC_VERSION = '0.15.0';
+export const SPEC_VERSION = '0.16.0';
 
 /**
  * Error code shared by every malagasy-intl language port.
@@ -14,6 +14,52 @@ export const SPEC_VERSION = '0.15.0';
  */
 export type ErrorCode =
   'INVALID_TYPE' | 'OUT_OF_RANGE' | 'INVALID_FORMAT' | 'UNKNOWN_OPERATOR' | 'PRECISION_LOSS';
+
+/** Languages of the messages meant for end users. */
+export type MessageLocale = 'en' | 'fr';
+
+const USER_MESSAGES: Readonly<Record<ErrorCode, Readonly<Record<MessageLocale, string>>>> = {
+  INVALID_TYPE: {
+    en: 'This value has the wrong type.',
+    fr: "Cette valeur n'a pas le bon type.",
+  },
+  OUT_OF_RANGE: {
+    en: 'This value is outside the allowed range.',
+    fr: 'Cette valeur est hors des limites autorisées.',
+  },
+  INVALID_FORMAT: {
+    en: 'This value is not written in a format we can read.',
+    fr: "Cette valeur n'est pas écrite dans un format lisible.",
+  },
+  UNKNOWN_OPERATOR: {
+    en: 'This phone number prefix is not assigned to an operator.',
+    fr: "Ce préfixe de numéro n'est attribué à aucun opérateur.",
+  },
+  PRECISION_LOSS: {
+    en: 'This number is too large to be kept exactly.',
+    fr: 'Ce nombre est trop grand pour être conservé exactement.',
+  },
+};
+
+/**
+ * A message for the end user of a form, in their language, for an error code or an error.
+ *
+ * @param error - A {@link MalagasyIntlError} or its {@link ErrorCode}.
+ * @param locale - `en` (default) or `fr`.
+ * @returns A short sentence that fits next to a field.
+ *
+ * @example
+ * ```ts
+ * describeError('INVALID_FORMAT', 'fr'); // "Cette valeur n'est pas écrite dans un format lisible."
+ * ```
+ */
+export function describeError(
+  error: ErrorCode | { readonly code: ErrorCode },
+  locale: MessageLocale = 'en',
+): string {
+  const code = typeof error === 'string' ? error : error.code;
+  return USER_MESSAGES[code][locale];
+}
 
 /**
  * Outcome of a `safeParse…` function: the value, or the error that would have been thrown.
@@ -72,6 +118,17 @@ export class MalagasyIntlError extends Error {
   static override [Symbol.hasInstance](value: unknown): boolean {
     return value instanceof Error && value.name === 'MalagasyIntlError' && 'code' in value;
   }
+}
+
+/**
+ * @internal A rejected parse carrying its shared error code.
+ *
+ * @param code - The shared error code.
+ * @param message - What was wrong with the input.
+ * @returns `{ success: false, error }`.
+ */
+export function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
+  return { success: false, error: new MalagasyIntlError(code, message) };
 }
 
 /**

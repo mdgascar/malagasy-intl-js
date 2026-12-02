@@ -1,6 +1,6 @@
 // GENERATED: edit spec/ instead. Run `just codegen` to refresh.
 
-// From spec/modules/date-time/data.yaml, spec 0.15.0.
+// From spec/modules/date-time/data.yaml, spec 0.16.0.
 
 /** @internal Index = month number; index 0 is unused. */
 export const MONTH_NAMES = [
@@ -88,7 +88,21 @@ export const MAX_YEAR = 9999 as const;
 export const DATE_TIME_PATTERN = '{1} {0}' as const;
 
 /** @internal Rule 7: the words around the hour. */
-export const TIME_WORDS = { prefix: "amin'ny", after: 'sy', minuteWord: 'minitra' } as const;
+export const TIME_WORDS = {
+  prefix: "amin'ny",
+  hourWord: 'ora',
+  after: 'sy',
+  minuteWord: 'minitra',
+} as const;
+
+/** @internal Rule 10: Madagascar time, minutes ahead of UTC (no daylight saving). */
+export const MADAGASCAR_OFFSET_MINUTES = 180 as const;
+
+/** @internal Rule 11: the largest whole number read as Unix milliseconds. */
+export const EPOCH_MAX_MILLISECONDS = 7258118400000 as const;
+
+/** @internal Rule 11: a whole number from here up is Unix time in milliseconds. */
+export const EPOCH_MIN_MILLISECONDS = 1000000000000 as const;
 
 /** @internal Index = hour 0–23 → part of the day. */
 export const DAY_PARTS = [

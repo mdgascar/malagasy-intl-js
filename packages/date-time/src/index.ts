@@ -5,17 +5,19 @@
  *
  * @packageDocumentation
  */
-export type { CalendarDate } from './calendar-date.ts';
+export type { CalendarDate, ClockTime } from './calendar-types.ts';
 export { formatDate } from './format.ts';
 export { spellDateTime, type CalendarDateTime } from './date-time.ts';
 export { parseDate, safeParseDate, tryParseDate } from './parse.ts';
-export { parseTime, safeParseTime, spellTime, tryParseTime, type ClockTime } from './clock-time.ts';
+export { parseTime, safeParseTime, spellTime, tryParseTime } from './clock-time.ts';
 export { monthName, weekdayName, type NameWidth } from './calendar-names.ts';
 export type { DateStyle } from './generated/date-formats.ts';
 export {
   MalagasyIntlError,
   SPEC_VERSION,
+  describeError,
   type ErrorCode,
+  type MessageLocale,
   type SafeParseResult,
 } from './generated/error-codes.ts';
 export {
@@ -30,3 +32,4 @@ export {
   safeSpellDateTime,
   trySpellDateTime,
 } from './safe-writers.ts';
+export { parseDateTime, safeParseDateTime, tryParseDateTime } from './parse-date-time.ts';

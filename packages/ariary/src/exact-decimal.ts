@@ -36,13 +36,22 @@ function toScaled(digits: string): Scaled {
   return { units: BigInt(`${whole}${decimals}`), places: decimals.length };
 }
 
-/** Canonical decimal text: no leading zeros, no trailing decimal zeros. */
+/**
+ * @internal Canonical decimal text: no leading zeros, no trailing decimal zeros.
+ *
+ * @param text - Digits with an optional point and decimals.
+ * @returns `'0012.50'` → `'12.5'`.
+ */
+export function canonicalDigits(text: string): string {
+  const whole = text.replace(LEADING_ZEROS, '');
+  return whole.includes(DECIMAL_POINT) ? whole.replace(TRAILING_DECIMAL_ZEROS, '') : whole;
+}
+
 function toDigits({ units, places }: Scaled): string {
   const digits = units.toString().padStart(places + 1, ZERO);
   const point = digits.length - places;
-  const whole = digits.slice(0, point).replace(LEADING_ZEROS, '');
-  if (places === 0) return whole;
-  return `${whole}${DECIMAL_POINT}${digits.slice(point)}`.replace(TRAILING_DECIMAL_ZEROS, '');
+  if (places === 0) return canonicalDigits(digits);
+  return canonicalDigits(`${digits.slice(0, point)}${DECIMAL_POINT}${digits.slice(point)}`);
 }
 
 /**

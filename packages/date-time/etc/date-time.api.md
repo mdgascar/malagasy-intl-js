@@ -25,10 +25,15 @@ export interface ClockTime {
 export type DateStyle = 'long' | 'full' | 'medium' | 'short' | 'numeric';
 
 // @public
+export function describeError(error: ErrorCode | {
+    readonly code: ErrorCode;
+}, locale?: MessageLocale): string;
+
+// @public
 export type ErrorCode = 'INVALID_TYPE' | 'OUT_OF_RANGE' | 'INVALID_FORMAT' | 'UNKNOWN_OPERATOR' | 'PRECISION_LOSS';
 
 // @public
-export function formatDate(date: string | CalendarDate | Date, style?: DateStyle): string;
+export function formatDate(date: string | number | CalendarDate | Date, style?: DateStyle): string;
 
 // @public
 export class MalagasyIntlError extends Error {
@@ -39,6 +44,9 @@ export class MalagasyIntlError extends Error {
 }
 
 // @public
+export type MessageLocale = 'en' | 'fr';
+
+// @public
 export function monthName(month: number, width?: NameWidth): string;
 
 // @public
@@ -46,6 +54,9 @@ export type NameWidth = 'wide' | 'abbreviated';
 
 // @public
 export function parseDate(text: string, style?: DateStyle): CalendarDate;
+
+// @public
+export function parseDateTime(text: string, style?: DateStyle): CalendarDateTime;
 
 // @public
 export function parseTime(text: string): ClockTime;
@@ -58,6 +69,9 @@ export function safeMonthName(...args: Parameters<typeof monthName>): SafeParseR
 
 // @public
 export function safeParseDate(text: unknown, style?: DateStyle): SafeParseResult<CalendarDate>;
+
+// @public
+export function safeParseDateTime(text: unknown, style?: DateStyle): SafeParseResult<CalendarDateTime>;
 
 // @public
 export type SafeParseResult<T> = {
@@ -81,13 +95,13 @@ export function safeSpellTime(...args: Parameters<typeof spellTime>): SafeParseR
 export function safeWeekdayName(...args: Parameters<typeof weekdayName>): SafeParseResult<ReturnType<typeof weekdayName>>;
 
 // @public
-export const SPEC_VERSION = "0.15.0";
+export const SPEC_VERSION = "0.16.0";
 
 // @public
-export function spellDateTime(dateTime: string | CalendarDateTime | Date, style?: DateStyle): string;
+export function spellDateTime(dateTime: string | number | CalendarDateTime | Date, style?: DateStyle): string;
 
 // @public
-export function spellTime(time: string | ClockTime | Date): string;
+export function spellTime(time: string | number | ClockTime | Date): string;
 
 // @public
 export function tryFormatDate(...args: Parameters<typeof formatDate>): ReturnType<typeof formatDate> | undefined;
@@ -97,6 +111,9 @@ export function tryMonthName(...args: Parameters<typeof monthName>): ReturnType<
 
 // @public
 export function tryParseDate(text: unknown, style?: DateStyle): CalendarDate | undefined;
+
+// @public
+export function tryParseDateTime(text: unknown, style?: DateStyle): CalendarDateTime | undefined;
 
 // @public
 export function tryParseTime(text: unknown): ClockTime | undefined;

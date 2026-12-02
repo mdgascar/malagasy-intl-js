@@ -2,7 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import { spell } from '../src/index.ts';
 
-const BIGINT_INPUT = 12n;
+const SYMBOL_INPUT = Symbol('not an amount');
 /** First integer a number cannot hold exactly next to its neighbours. */
 const FIRST_UNSAFE_INTEGER = Number.MAX_SAFE_INTEGER + 1;
 const WORDS_ONLY = /^[a-z' ]+$/;
@@ -56,8 +56,8 @@ describe('spell', () => {
     );
   });
 
-  test('throws INVALID_TYPE for a bigint, because only numbers are accepted', () => {
-    expect(() => spell(BIGINT_INPUT as unknown as number)).toThrow(
+  test('throws INVALID_TYPE for a symbol, because only numbers, bigints and text are accepted', () => {
+    expect(() => spell(SYMBOL_INPUT as unknown as number)).toThrow(
       expect.objectContaining({ code: 'INVALID_TYPE' }),
     );
   });

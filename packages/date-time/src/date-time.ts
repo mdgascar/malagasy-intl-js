@@ -1,8 +1,11 @@
-import type { CalendarDate } from './calendar-date.ts';
+import { addDays, toCalendarDate } from './calendar-date.ts';
+import type { CalendarDate, ClockTime } from './calendar-types.ts';
+import { isEpochMilliseconds, madagascarMoment } from './epoch-time.ts';
 import { formatDate } from './format.ts';
 import { DATE_TIME_PATTERN, type DateStyle } from './generated/date-formats.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
-import { spellTime, type ClockTime } from './clock-time.ts';
+import { spellTime } from './clock-time.ts';
+import { readZonedTime, shiftToMadagascar } from './time-text.ts';
 
 /**
  * A date and a time of day: calendar fields plus hour and minute.
@@ -15,28 +18,43 @@ import { spellTime, type ClockTime } from './clock-time.ts';
 export interface CalendarDateTime extends CalendarDate, ClockTime {}
 
 /** Rule 9: an ISO date, then `T` or a space, then the time. */
-const DATE_TIME_TEXT = /^(\d{4}-\d{2}-\d{2})[T ](\d{1,2}:\d{2})$/;
+const DATE_TIME_TEXT = /^(\d{4}-\d{1,2}-\d{1,2})[T ](.+)$/;
 const DATE_PLACE = '{1}';
 const TIME_PLACE = '{0}';
 
+const DATE_TIME_FORMAT_MESSAGE = 'Expected YYYY-MM-DDTHH:MM, with optional seconds.';
 const INVALID_INPUT_MESSAGE = 'Expected YYYY-MM-DDTHH:MM text, date-time fields or a Date.';
+
+/** A date and a time written as text, read in Madagascar time when the time has a zone. */
+function readDateAndTime(dateText: string, timeText: string): readonly [CalendarDate, ClockTime] {
+  const read = readZonedTime(timeText);
+  if (read === undefined) throw new MalagasyIntlError('INVALID_FORMAT', DATE_TIME_FORMAT_MESSAGE);
+  const shifted = shiftToMadagascar(read);
+  return [addDays(toCalendarDate(dateText), shifted.dayShift), shifted.clock];
+}
+
+function splitFields(fields: CalendarDateTime): readonly [CalendarDate, ClockTime] {
+  const { year, month, day, hour, minute } = fields;
+  return [
+    { year, month, day },
+    { hour, minute },
+  ];
+}
 
 function splitDateAndTime(
   input: unknown,
 ): readonly [string | CalendarDate | Date, string | ClockTime | Date] {
   if (typeof input === 'string') {
-    const match = DATE_TIME_TEXT.exec(input);
-    if (match === null) throw new MalagasyIntlError('INVALID_FORMAT', 'Expected YYYY-MM-DDTHH:MM.');
-    return [String(match[1]), String(match[2])];
+    const match = DATE_TIME_TEXT.exec(input.trim());
+    if (match === null) throw new MalagasyIntlError('INVALID_FORMAT', DATE_TIME_FORMAT_MESSAGE);
+    return readDateAndTime(String(match[1]), String(match[2]));
+  }
+  if (isEpochMilliseconds(input)) {
+    const { date, clock } = madagascarMoment(input);
+    return [date, clock];
   }
   if (input instanceof Date) return [input, input];
-  if (typeof input === 'object' && input !== null) {
-    const { year, month, day, hour, minute } = input as CalendarDateTime;
-    return [
-      { year, month, day },
-      { hour, minute },
-    ];
-  }
+  if (typeof input === 'object' && input !== null) return splitFields(input as CalendarDateTime);
   throw new MalagasyIntlError('INVALID_TYPE', INVALID_INPUT_MESSAGE);
 }
 
@@ -53,12 +71,12 @@ function splitDateAndTime(
  *
  * @example
  * ```ts
- * spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
- * spellDateTime('2026-11-23T14:30', 'full'); // "Alatsinainy 23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
+ * spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro"
+ * spellDateTime('2026-11-23T14:30', 'full'); // "Alatsinainy 23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro"
  * ```
  */
 export function spellDateTime(
-  dateTime: string | CalendarDateTime | Date,
+  dateTime: string | number | CalendarDateTime | Date,
   style?: DateStyle,
 ): string {
   const [date, time] = splitDateAndTime(dateTime);

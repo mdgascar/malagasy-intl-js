@@ -19,14 +19,18 @@ import { CalendarDate } from '@mdgascar/date-time';
 import { CalendarDateTime } from '@mdgascar/date-time';
 import { ClockTime } from '@mdgascar/date-time';
 import { DateStyle } from '@mdgascar/date-time';
-import { ErrorCode } from '@mdgascar/phone-number';
+import { describeError } from '@mdgascar/number-words';
+import { ErrorCode } from '@mdgascar/number-words';
 import { fmgToAriary } from '@mdgascar/ariary';
+import { formatAmountInput } from '@mdgascar/ariary';
 import { formatAriary } from '@mdgascar/ariary';
 import { formatDate } from '@mdgascar/date-time';
 import { formatFmg } from '@mdgascar/ariary';
 import { formatPhone } from '@mdgascar/phone-number';
+import { formatPhoneInput } from '@mdgascar/phone-number';
 import { isValidPhone } from '@mdgascar/phone-number';
-import { MalagasyIntlError } from '@mdgascar/phone-number';
+import { MalagasyIntlError } from '@mdgascar/number-words';
+import { MessageLocale } from '@mdgascar/number-words';
 import { monthName } from '@mdgascar/date-time';
 import { NameWidth } from '@mdgascar/date-time';
 import { NumberSystem } from '@mdgascar/number-words';
@@ -34,7 +38,9 @@ import { OPERATOR_NAMES } from '@mdgascar/phone-number';
 import { OperatorId } from '@mdgascar/phone-number';
 import { parseAriary } from '@mdgascar/ariary';
 import { parseDate } from '@mdgascar/date-time';
+import { parseDateTime } from '@mdgascar/date-time';
 import { ParsedValue } from '@mdgascar/number-words';
+import { parseOrdinal } from '@mdgascar/number-words';
 import { parsePhone } from '@mdgascar/phone-number';
 import { ParseResultKind } from '@mdgascar/number-words';
 import { parseTime } from '@mdgascar/date-time';
@@ -53,8 +59,10 @@ import { safeFormatPhone } from '@mdgascar/phone-number';
 import { safeMonthName } from '@mdgascar/date-time';
 import { safeParseAriary } from '@mdgascar/ariary';
 import { safeParseDate } from '@mdgascar/date-time';
+import { safeParseDateTime } from '@mdgascar/date-time';
+import { safeParseOrdinal } from '@mdgascar/number-words';
 import { safeParsePhone } from '@mdgascar/phone-number';
-import { SafeParseResult } from '@mdgascar/phone-number';
+import { SafeParseResult } from '@mdgascar/number-words';
 import { safeParseTime } from '@mdgascar/date-time';
 import { safeParseWords } from '@mdgascar/number-words';
 import { safeSpell } from '@mdgascar/number-words';
@@ -63,7 +71,7 @@ import { safeSpellDateTime } from '@mdgascar/date-time';
 import { safeSpellOrdinal } from '@mdgascar/number-words';
 import { safeSpellTime } from '@mdgascar/date-time';
 import { safeWeekdayName } from '@mdgascar/date-time';
-import { SPEC_VERSION } from '@mdgascar/phone-number';
+import { SPEC_VERSION } from '@mdgascar/number-words';
 import { spell } from '@mdgascar/number-words';
 import { spellAriary } from '@mdgascar/ariary';
 import { spellDateTime } from '@mdgascar/date-time';
@@ -79,6 +87,8 @@ import { tryFormatPhone } from '@mdgascar/phone-number';
 import { tryMonthName } from '@mdgascar/date-time';
 import { tryParseAriary } from '@mdgascar/ariary';
 import { tryParseDate } from '@mdgascar/date-time';
+import { tryParseDateTime } from '@mdgascar/date-time';
+import { tryParseOrdinal } from '@mdgascar/number-words';
 import { tryParsePhone } from '@mdgascar/phone-number';
 import { tryParseTime } from '@mdgascar/date-time';
 import { tryParseWords } from '@mdgascar/number-words';
@@ -118,11 +128,18 @@ export { CalendarDateTime }
 
 export { ClockTime }
 
+// @public
+export function createMalagasy(settings?: MalagasySettings): Malagasy;
+
 export { DateStyle }
+
+export { describeError }
 
 export { ErrorCode }
 
 export { fmgToAriary }
+
+export { formatAmountInput }
 
 export { formatAriary }
 
@@ -132,9 +149,37 @@ export { formatFmg }
 
 export { formatPhone }
 
+export { formatPhoneInput }
+
 export { isValidPhone }
 
+// @public
+export interface Malagasy {
+    readonly amountInput: (text: string) => string;
+    readonly date: (input: string | number | CalendarDate | Date) => string;
+    readonly dateTime: (input: string | number | CalendarDateTime | Date) => string;
+    readonly error: (error: ErrorCode | {
+        readonly code: ErrorCode;
+    }, locale?: MessageLocale) => string;
+    readonly money: (amount: number | string | bigint) => string;
+    readonly ordinal: (value: number | string | bigint) => string;
+    readonly phone: (input: string | number | PhoneNumber) => string;
+    readonly phoneInput: (text: string) => string;
+    readonly time: (input: string | number | ClockTime | Date) => string;
+    readonly words: (value: number | string | bigint) => string;
+}
+
 export { MalagasyIntlError }
+
+// @public
+export interface MalagasySettings {
+    readonly ariary?: AriaryFormatOptions;
+    readonly dateStyle?: DateStyle;
+    readonly phoneFormat?: PhoneNumberFormat;
+    readonly system?: NumberSystem;
+}
+
+export { MessageLocale }
 
 export { monthName }
 
@@ -150,7 +195,11 @@ export { parseAriary }
 
 export { parseDate }
 
+export { parseDateTime }
+
 export { ParsedValue }
+
+export { parseOrdinal }
 
 export { parsePhone }
 
@@ -187,6 +236,10 @@ export { safeMonthName }
 export { safeParseAriary }
 
 export { safeParseDate }
+
+export { safeParseDateTime }
+
+export { safeParseOrdinal }
 
 export { safeParsePhone }
 
@@ -239,6 +292,10 @@ export { tryMonthName }
 export { tryParseAriary }
 
 export { tryParseDate }
+
+export { tryParseDateTime }
+
+export { tryParseOrdinal }
 
 export { tryParsePhone }
 

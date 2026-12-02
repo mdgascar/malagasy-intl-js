@@ -89,7 +89,7 @@ export function emit(data: AriaryData): string[] {
     constant('CURRENCY_WORD', tables.currencyWord),
     constant('SYMBOL_SEPARATOR', tables.symbolSeparator),
     constant('GROUP_SIZE', tables.groupSize),
-    `/** Thousand separator used by {@link formatAriary}: \`space\` (default) or \`dot\`. */\nexport type AriaryGrouping = ${groupingUnion};`,
+    `/** Thousand separator used by {@link formatAriary}: \`space\` (default), \`dot\`, \`comma\` or \`none\`. */\nexport type AriaryGrouping = ${groupingUnion};`,
     `/** @internal Grouping option → separator character; the first entry is the default. */\nexport const GROUP_SEPARATORS: ReadonlyMap<AriaryGrouping, string> = new Map<AriaryGrouping, string>(${literal(tables.groupSeparators)});`,
     constant('DEFAULT_GROUPING', tables.groupSeparators[0]?.[0] ?? ''),
     `/** Decimal separator used by {@link formatAriary} and the parsers: \`comma\` (default) or \`dot\`. */\nexport type AriaryDecimal = ${decimalUnion};`,
