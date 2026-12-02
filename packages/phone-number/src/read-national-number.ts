@@ -2,13 +2,12 @@
 import {
   COUNTRY_CODE,
   INTERNATIONAL_PREFIX,
+  MAX_INPUT_LENGTH,
   NATIONAL_NUMBER_LENGTH,
   TRUNK_PREFIX,
 } from './generated/numbering-plan.ts';
 import { failWith, type SafeParseResult } from './generated/error-codes.ts';
 
-/** Bounded so a parser that reads user input never scans unbounded text. */
-const MAX_INPUT_LENGTH = 32;
 const TOO_LONG_MESSAGE = `Phone numbers are at most ${String(MAX_INPUT_LENGTH)} characters.`;
 const NOT_A_NUMBER_MESSAGE = 'Expected a Malagasy number such as 034 12 345 67.';
 const SEPARATORS = /[\s().-]/g;

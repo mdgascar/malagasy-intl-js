@@ -14,6 +14,9 @@ export const TRUNK_PREFIX = '0' as const;
 /** @internal */
 export const NATIONAL_NUMBER_LENGTH = 9 as const;
 
+/** @internal */
+export const MAX_INPUT_LENGTH = 32 as const;
+
 /** @internal Digit group sizes of the national number. */
 export const GROUPING = [2, 2, 3, 2] as const;
 

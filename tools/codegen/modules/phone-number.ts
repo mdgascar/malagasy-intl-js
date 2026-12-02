@@ -7,6 +7,7 @@ interface PhoneData {
     readonly internationalPrefix: string;
     readonly trunkPrefix: string;
     readonly nationalNumberLength: number;
+    readonly maxInputLength: number;
     readonly grouping: readonly number[];
   };
   readonly operators: readonly {
@@ -38,6 +39,7 @@ interface PhoneTables {
   readonly internationalPrefix: string;
   readonly trunkPrefix: string;
   readonly nationalNumberLength: number;
+  readonly maxInputLength: number;
   readonly grouping: readonly number[];
   readonly operators: readonly { readonly id: string; readonly name: string }[];
   readonly operatorByPrefix: readonly PrefixEntry[];
@@ -63,6 +65,7 @@ function phoneTables(data: PhoneData): PhoneTables {
     internationalPrefix: data.plan.internationalPrefix,
     trunkPrefix: data.plan.trunkPrefix,
     nationalNumberLength: data.plan.nationalNumberLength,
+    maxInputLength: data.plan.maxInputLength,
     grouping: [...data.plan.grouping],
     operators: data.operators.map(({ id, name }) => ({ id, name })),
     operatorByPrefix,
@@ -84,6 +87,7 @@ export function emit(data: PhoneData): string[] {
     constant('INTERNATIONAL_PREFIX', tables.internationalPrefix),
     constant('TRUNK_PREFIX', tables.trunkPrefix),
     constant('NATIONAL_NUMBER_LENGTH', tables.nationalNumberLength),
+    constant('MAX_INPUT_LENGTH', tables.maxInputLength),
     constant('GROUPING', tables.grouping, 'Digit group sizes of the national number.'),
     `/** Identifier of a Malagasy telephone operator. */\nexport type OperatorId = ${idUnion};`,
     publicConstant(
