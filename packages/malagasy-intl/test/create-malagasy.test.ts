@@ -20,6 +20,10 @@ const TIME_IN_WORDS = "amin'ny roa ora sy telopolo minitra tolakandro";
 const DATE_TIME_TEXT = '2026-11-23T14:30';
 const NUMERIC_DATE = '23/11/2026';
 const DATE_TIME_IN_WORDS = `${DATE_IN_WORDS} ${TIME_IN_WORDS}`;
+const TYPED_PHONE = '0341234';
+const TYPED_PHONE_GROUPED = '034 12 34';
+const TYPED_AMOUNT = '1500';
+const TYPED_AMOUNT_GROUPED = '1\u00a0500';
 const TYPO_SETTINGS: Record<string, string> = { sytem: 'standard' };
 const FRENCH_FORMAT_MESSAGE = "Cette valeur n'est pas écrite dans un format lisible.";
 
@@ -40,6 +44,12 @@ describe('createMalagasy with no settings', () => {
     expect(mg.error('INVALID_FORMAT')).toBe('This value is not written in a format we can read.');
     expect(mg.error({ code: 'INVALID_FORMAT' }, 'fr')).toBe(FRENCH_FORMAT_MESSAGE);
   });
+});
+
+test('groups fields while the user types', () => {
+  const mg = createMalagasy();
+  expect(mg.phoneInput(TYPED_PHONE)).toBe(TYPED_PHONE_GROUPED);
+  expect(mg.amountInput(TYPED_AMOUNT)).toBe(TYPED_AMOUNT_GROUPED);
 });
 
 describe('createMalagasy with settings', () => {

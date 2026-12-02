@@ -155,6 +155,7 @@ export { isValidPhone }
 
 // @public
 export interface Malagasy {
+    readonly amountInput: (text: string) => string;
     readonly date: (input: string | number | CalendarDate | Date) => string;
     readonly dateTime: (input: string | number | CalendarDateTime | Date) => string;
     readonly error: (error: ErrorCode | {
@@ -163,6 +164,7 @@ export interface Malagasy {
     readonly money: (amount: number | string | bigint) => string;
     readonly ordinal: (value: number | string | bigint) => string;
     readonly phone: (input: string | number | PhoneNumber) => string;
+    readonly phoneInput: (text: string) => string;
     readonly time: (input: string | number | ClockTime | Date) => string;
     readonly words: (value: number | string | bigint) => string;
 }

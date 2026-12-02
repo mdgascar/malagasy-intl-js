@@ -1,4 +1,4 @@
-import { formatAriary, type AriaryFormatOptions } from '@mdgascar/ariary';
+import { formatAmountInput, formatAriary, type AriaryFormatOptions } from '@mdgascar/ariary';
 import {
   formatDate,
   spellDateTime,
@@ -17,7 +17,12 @@ import {
   type MessageLocale,
   type NumberSystem,
 } from '@mdgascar/number-words';
-import { formatPhone, type PhoneNumber, type PhoneNumberFormat } from '@mdgascar/phone-number';
+import {
+  formatPhone,
+  formatPhoneInput,
+  type PhoneNumber,
+  type PhoneNumberFormat,
+} from '@mdgascar/phone-number';
 
 /**
  * What an app sets once: how numbers are spelled, how money, phone numbers and dates are written.
@@ -63,6 +68,10 @@ export interface Malagasy {
   readonly time: (input: string | number | ClockTime | Date) => string;
   /** A date and a time, in the configured style. */
   readonly dateTime: (input: string | number | CalendarDateTime | Date) => string;
+  /** A phone field as the user types it, grouped like a finished number. */
+  readonly phoneInput: (text: string) => string;
+  /** An amount field as the user types it, grouped with the configured separators. */
+  readonly amountInput: (text: string) => string;
   /** A message for the end user of a form. */
   readonly error: (
     error: ErrorCode | { readonly code: ErrorCode },
@@ -86,11 +95,31 @@ function assertKnownSettings(settings: object): void {
   }
 }
 
+function writersFor({
+  system = DEFAULT_SYSTEM,
+  ariary = {},
+  phoneFormat = DEFAULT_PHONE_FORMAT,
+  dateStyle,
+}: MalagasySettings): Malagasy {
+  return {
+    words: (value) => spell(value, { system }),
+    ordinal: (value) => spellOrdinal(value, { system }),
+    money: (amount) => formatAriary(amount, ariary),
+    phone: (input) => formatPhone(input, phoneFormat),
+    date: (input) => formatDate(input, dateStyle),
+    time: (input) => spellTime(input),
+    dateTime: (input) => spellDateTime(input, dateStyle),
+    phoneInput: (text) => formatPhoneInput(text),
+    amountInput: (text) => formatAmountInput(text, ariary),
+    error: (error, locale) => describeError(error, locale),
+  };
+}
+
 /**
  * Builds the writers with the app's settings.
  *
  * @param settings - Optional `system`, `ariary`, `phoneFormat` and `dateStyle`.
- * @returns The writers: `words`, `ordinal`, `money`, `phone`, `date`, `time`, `dateTime`, `error`.
+ * @returns The writers: `words`, `ordinal`, `money`, `phone`, `date`, `time`, `dateTime`, `phoneInput`, `amountInput`, `error`.
  * @throws MalagasyIntlError with `INVALID_TYPE` for a setting that does not exist.
  *
  * @example
@@ -102,20 +131,5 @@ function assertKnownSettings(settings: object): void {
  */
 export function createMalagasy(settings: MalagasySettings = {}): Malagasy {
   assertKnownSettings(settings);
-  const {
-    system = DEFAULT_SYSTEM,
-    ariary = {},
-    phoneFormat = DEFAULT_PHONE_FORMAT,
-    dateStyle,
-  } = settings;
-  return {
-    words: (value) => spell(value, { system }),
-    ordinal: (value) => spellOrdinal(value, { system }),
-    money: (amount) => formatAriary(amount, ariary),
-    phone: (input) => formatPhone(input, phoneFormat),
-    date: (input) => formatDate(input, dateStyle),
-    time: (input) => spellTime(input),
-    dateTime: (input) => spellDateTime(input, dateStyle),
-    error: (error, locale) => describeError(error, locale),
-  };
+  return writersFor(settings);
 }
