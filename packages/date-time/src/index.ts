@@ -15,7 +15,9 @@ export type { DateStyle } from './generated/date-formats.ts';
 export {
   MalagasyIntlError,
   SPEC_VERSION,
+  describeError,
   type ErrorCode,
+  type MessageLocale,
   type SafeParseResult,
 } from './generated/error-codes.ts';
 export {
@@ -30,3 +32,4 @@ export {
   safeSpellDateTime,
   trySpellDateTime,
 } from './safe-writers.ts';
+export { parseDateTime, safeParseDateTime, tryParseDateTime } from './parse-date-time.ts';

@@ -1,4 +1,5 @@
 import { spell } from '@mdgascar/number-words';
+import { isEpochMilliseconds, madagascarMoment } from './epoch-time.ts';
 import { readZonedTime, shiftToMadagascar } from './time-text.ts';
 import { DAY_PARTS, MAX_TIME_READ_LENGTH, TIME_WORDS } from './generated/date-formats.ts';
 import {
@@ -63,13 +64,14 @@ function clockTimeFromFields(fields: object): ClockTime {
 
 function toClockTime(time: unknown): ClockTime {
   if (typeof time === 'string') {
-    const read = readZonedTime(time);
+    const read = readZonedTime(time.trim());
     if (read !== undefined) return shiftToMadagascar(read).clock;
     throw new MalagasyIntlError(
       'INVALID_FORMAT',
       'Expected a time as HH:MM, HH:MM:SS or 9h30, optionally with a time zone.',
     );
   }
+  if (isEpochMilliseconds(time)) return madagascarMoment(time).clock;
   if (time instanceof Date) {
     if (Number.isNaN(time.getTime()))
       throw new MalagasyIntlError('INVALID_FORMAT', 'Invalid Date.');

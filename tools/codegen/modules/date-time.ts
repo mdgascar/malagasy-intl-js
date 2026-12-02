@@ -21,6 +21,7 @@ interface DateData {
     readonly minuteWord: string;
   };
   readonly timeZone: { readonly offsetMinutes: number };
+  readonly epoch: { readonly minMilliseconds: number; readonly maxMilliseconds: number };
   readonly dayParts: readonly {
     readonly from: number;
     readonly to: number;
@@ -50,6 +51,8 @@ interface DateTables {
   readonly dateTimePattern: string;
   readonly time: DateData['time'];
   readonly timeZoneOffsetMinutes: number;
+  readonly epochMinMilliseconds: number;
+  readonly epochMaxMilliseconds: number;
   readonly dayParts: readonly string[];
 }
 
@@ -81,6 +84,8 @@ function dateTables(data: DateData): DateTables {
     dateTimePattern: data.dateTime.pattern,
     time: data.time,
     timeZoneOffsetMinutes: data.timeZone.offsetMinutes,
+    epochMinMilliseconds: data.epoch.minMilliseconds,
+    epochMaxMilliseconds: data.epoch.maxMilliseconds,
     dayParts: dayPartByHour(data.dayParts),
   };
 }
@@ -125,6 +130,16 @@ export function emit(data: DateData): string[] {
       'MADAGASCAR_OFFSET_MINUTES',
       tables.timeZoneOffsetMinutes,
       'Rule 10: Madagascar time, minutes ahead of UTC (no daylight saving).',
+    ),
+    constant(
+      'EPOCH_MAX_MILLISECONDS',
+      tables.epochMaxMilliseconds,
+      'Rule 11: the largest whole number read as Unix milliseconds.',
+    ),
+    constant(
+      'EPOCH_MIN_MILLISECONDS',
+      tables.epochMinMilliseconds,
+      'Rule 11: a whole number from here up is Unix time in milliseconds.',
     ),
     constant('DAY_PARTS', tables.dayParts, 'Index = hour 0–23 → part of the day.'),
     constant('MAX_TIME_READ_LENGTH', tables.maxTimeReadLength, 'Longest text parseTime reads.'),

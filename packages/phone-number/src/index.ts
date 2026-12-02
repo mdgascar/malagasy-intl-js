@@ -17,7 +17,10 @@ export { OPERATOR_NAMES, type OperatorId } from './generated/numbering-plan.ts';
 export {
   MalagasyIntlError,
   SPEC_VERSION,
+  describeError,
   type ErrorCode,
+  type MessageLocale,
   type SafeParseResult,
 } from './generated/error-codes.ts';
 export { safeFormatPhone, tryFormatPhone } from './safe-writers.ts';
+export { formatPhoneInput } from './phone-input.ts';

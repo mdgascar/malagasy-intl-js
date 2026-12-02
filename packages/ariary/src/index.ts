@@ -20,7 +20,9 @@ export type { NumberSystem, SpellOptions } from '@mdgascar/number-words';
 export {
   MalagasyIntlError,
   SPEC_VERSION,
+  describeError,
   type ErrorCode,
+  type MessageLocale,
   type SafeParseResult,
 } from './generated/error-codes.ts';
 export {
@@ -35,3 +37,4 @@ export {
   safeAriaryToFmg,
   tryAriaryToFmg,
 } from './safe-writers.ts';
+export { formatAmountInput } from './amount-input.ts';

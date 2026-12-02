@@ -36,3 +36,22 @@ describe.each(packageNames)('@mdgascar/%s MalagasyIntlError', async (name) => {
     );
   });
 });
+
+describe.each(packageNames)('@mdgascar/%s describeError', async (name) => {
+  const { describeError } = (await import(`@mdgascar/${name}`)) as {
+    describeError: (error: unknown, locale?: string) => string;
+  };
+  const CODE = 'INVALID_FORMAT';
+
+  test('gives an English message by default', () => {
+    expect(describeError(CODE)).toBe('This value is not written in a format we can read.');
+  });
+
+  test('gives a French message on request', () => {
+    expect(describeError(CODE, 'fr')).toBe("Cette valeur n'est pas écrite dans un format lisible.");
+  });
+
+  test('takes an error as well as a code', () => {
+    expect(describeError({ code: CODE })).toBe(describeError(CODE));
+  });
+});

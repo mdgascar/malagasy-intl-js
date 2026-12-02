@@ -4,10 +4,13 @@
  * @packageDocumentation
  */
 export {
+  parseOrdinal,
   parseWords,
+  safeParseOrdinal,
   safeParseWords,
   spell,
   spellOrdinal,
+  tryParseOrdinal,
   tryParseWords,
   type NumberSystem,
   type ParseResultKind,
@@ -18,6 +21,7 @@ export {
 export {
   OPERATOR_NAMES,
   formatPhone,
+  formatPhoneInput,
   isValidPhone,
   parsePhone,
   safeParsePhone,
@@ -30,6 +34,7 @@ export {
 } from '@mdgascar/phone-number';
 export {
   ariaryToFmg,
+  formatAmountInput,
   spellAriary,
   fmgToAriary,
   formatAriary,
@@ -52,12 +57,15 @@ export {
   formatDate,
   monthName,
   parseDate,
+  parseDateTime,
   parseTime,
   safeParseDate,
+  safeParseDateTime,
   safeParseTime,
   spellDateTime,
   spellTime,
   tryParseDate,
+  tryParseDateTime,
   tryParseTime,
   type ClockTime,
   weekdayName,
@@ -69,7 +77,9 @@ export {
 export {
   MalagasyIntlError,
   SPEC_VERSION,
+  describeError,
   type ErrorCode,
+  type MessageLocale,
   type SafeParseResult,
 } from '@mdgascar/phone-number';
 export { safeSpell, safeSpellOrdinal, trySpell, trySpellOrdinal } from '@mdgascar/number-words';

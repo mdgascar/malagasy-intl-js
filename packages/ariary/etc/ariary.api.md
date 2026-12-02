@@ -53,12 +53,20 @@ export function ariaryToFmg<Kind extends AmountResultKind = 'number'>(amount: nu
 }): AmountValue<Kind>;
 
 // @public
+export function describeError(error: ErrorCode | {
+    readonly code: ErrorCode;
+}, locale?: MessageLocale): string;
+
+// @public
 export type ErrorCode = 'INVALID_TYPE' | 'OUT_OF_RANGE' | 'INVALID_FORMAT' | 'UNKNOWN_OPERATOR' | 'PRECISION_LOSS';
 
 // @public
 export function fmgToAriary<Kind extends AmountResultKind = 'number'>(francs: number | string | bigint, options?: {
     readonly as?: Kind;
 }): AmountValue<Kind>;
+
+// @public
+export function formatAmountInput(text: string, options?: AriarySeparatorOptions): string;
 
 // @public
 export function formatAriary(amount: number | string | bigint, options?: AriaryFormatOptions): string;
@@ -73,6 +81,9 @@ export class MalagasyIntlError extends Error {
     readonly code: ErrorCode;
     readonly name = "MalagasyIntlError";
 }
+
+// @public
+export type MessageLocale = 'en' | 'fr';
 
 export { NumberSystem }
 

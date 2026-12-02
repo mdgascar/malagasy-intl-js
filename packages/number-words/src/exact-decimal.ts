@@ -33,7 +33,8 @@ export function toPlainDecimal(value: number): string {
  * @returns The whole digits and the decimals.
  */
 export function splitDecimalText(text: string, caller: string): DecimalParts {
-  const match = text.length <= MAX_TEXT_LENGTH ? DECIMAL_TEXT.exec(text) : null;
+  const trimmed = text.trim();
+  const match = trimmed.length <= MAX_TEXT_LENGTH ? DECIMAL_TEXT.exec(trimmed) : null;
   if (match === null) {
     throw new MalagasyIntlError(
       'INVALID_FORMAT',

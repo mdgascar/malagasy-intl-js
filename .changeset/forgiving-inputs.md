@@ -31,3 +31,14 @@ Spec 0.16.0: no cleanup code needed before calling the library. Inputs that were
 Seconds are dropped, never rounded. A text with a time zone (`Z`, `+03:00`, `-05:00`) is an
 instant, read in Madagascar time: UTC+3 all year, with no daylight saving, so the day can
 change (`2026-11-23T22:30:00Z` is 24 November, 01:30).
+
+Also new in spec 0.16.0:
+
+| Call                                                                      | Before                 | Now                                                         |
+| ------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------------- |
+| `spell(2026, { systm: 'standard' })`, `formatAriary(1500, { typo })`      | the option was ignored | `INVALID_TYPE` naming the unknown option                    |
+| `formatPhone(parsePhone(text), 'national')`                               | `INVALID_TYPE`         | the number                                                  |
+| `formatDate(Date.now())`, `spellTime(Date.now())`                         | `INVALID_TYPE`         | read as Unix milliseconds in Madagascar time (2001 to 2200) |
+| `spell(' 2026 ')`, `formatAriary(' 1500 ')`, `formatDate(' 2026-11-23 ')` | `INVALID_FORMAT`       | spaces around the text are ignored                          |
+
+New functions: `parseOrdinal`, `parseDateTime` (each with `safe` and `try` forms), `formatPhoneInput` and `formatAmountInput` for fields being typed, and `describeError(error, 'en' | 'fr')` for a message to show the end user.

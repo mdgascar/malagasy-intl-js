@@ -69,9 +69,19 @@ function findArea(nationalNumber: string): PhoneArea | null {
   return area === undefined ? null : { name: area.name, province: area.province };
 }
 
+/** Whether a value is a number that `parsePhone` already returned. */
+function isParsedPhone(input: unknown): input is PhoneNumber {
+  return (
+    typeof input === 'object' &&
+    input !== null &&
+    typeof (input as { e164?: unknown }).e164 === 'string'
+  );
+}
+
 /** The text of a phone input: a string as it is, a whole number as its digits, else nothing. */
 function phoneTextOf(input: unknown): string | undefined {
   if (typeof input === 'string') return input;
+  if (isParsedPhone(input)) return input.e164;
   return typeof input === 'number' && Number.isSafeInteger(input) && input >= 0
     ? String(input)
     : undefined;
@@ -137,7 +147,7 @@ export function safeParsePhone(input: unknown): SafeParseResult<PhoneNumber> {
  * parsePhone('020 53 123 45').area; // { name: 'Toamasina', province: 'Toamasina' }
  * ```
  */
-export function parsePhone(input: string): PhoneNumber {
+export function parsePhone(input: string | number | PhoneNumber): PhoneNumber {
   const result = safeParsePhone(input);
   if (!result.success) throw result.error;
   return result.data;

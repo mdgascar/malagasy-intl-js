@@ -56,15 +56,26 @@ function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
   return { success: false, error: new MalagasyIntlError(code, message) };
 }
 
-function readResultKind(options: unknown): ParseResultKind | undefined {
+/**
+ * @internal The `as` option of a reader.
+ *
+ * @param options - The options the caller passed.
+ * @returns `number` or `text`, or `undefined` for bad options.
+ */
+export function readResultKind(options: unknown): ParseResultKind | undefined {
   if (typeof options !== 'object' || options === null) return undefined;
   if (Object.keys(options).some((key) => !OPTION_KEYS.has(key))) return undefined;
   const { as = 'number' } = options as ParseWordsOptions;
   return RESULT_KINDS.has(as) ? as : undefined;
 }
 
-/** Case, apostrophes, spacing and older spellings do not change the number. */
-function normaliseWords(text: string): string {
+/**
+ * @internal Case, apostrophes, spacing and older spellings do not change the number.
+ *
+ * @param text - Words as typed.
+ * @returns The words in one canonical spelling.
+ */
+export function normaliseWords(text: string): string {
   return text
     .toLowerCase()
     .replace(APOSTROPHES, "'")
@@ -108,8 +119,13 @@ function requireSingleReading(words: string): SafeParseResult<string> {
   return { success: true, data: only };
 }
 
-/** A number only when it holds the digits exactly: never a silent rounding. */
-function toExactNumber(text: string): SafeParseResult<number> {
+/**
+ * @internal A number only when it holds the digits exactly: never a silent rounding.
+ *
+ * @param text - Plain digits.
+ * @returns The number, or `PRECISION_LOSS`.
+ */
+export function toExactNumber(text: string): SafeParseResult<number> {
   const value = Number(text);
   if (value <= Number.MAX_SAFE_INTEGER && toPlainDecimal(value) === text) {
     return { success: true, data: value };

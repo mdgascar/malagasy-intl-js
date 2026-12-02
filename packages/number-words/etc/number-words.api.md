@@ -5,6 +5,11 @@
 ```ts
 
 // @public
+export function describeError(error: ErrorCode | {
+    readonly code: ErrorCode;
+}, locale?: MessageLocale): string;
+
+// @public
 export type ErrorCode = 'INVALID_TYPE' | 'OUT_OF_RANGE' | 'INVALID_FORMAT' | 'UNKNOWN_OPERATOR' | 'PRECISION_LOSS';
 
 // @public
@@ -16,10 +21,18 @@ export class MalagasyIntlError extends Error {
 }
 
 // @public
+export type MessageLocale = 'en' | 'fr';
+
+// @public
 export type NumberSystem = 'standard' | 'traditional';
 
 // @public
 export type ParsedValue<Kind extends ParseResultKind> = Kind extends 'text' ? string : number;
+
+// @public
+export function parseOrdinal<Kind extends ParseResultKind = 'number'>(text: string, options?: {
+    readonly as?: Kind;
+}): ParsedValue<Kind>;
 
 // @public
 export type ParseResultKind = 'number' | 'text';
@@ -33,6 +46,9 @@ export function parseWords<Kind extends ParseResultKind = 'number'>(text: string
 export interface ParseWordsOptions {
     readonly as?: ParseResultKind;
 }
+
+// @public
+export function safeParseOrdinal(text: unknown, options?: ParseWordsOptions): SafeParseResult<number | string>;
 
 // @public
 export type SafeParseResult<T> = {
@@ -65,6 +81,9 @@ export interface SpellOptions {
 
 // @public
 export function spellOrdinal(value: number | string | bigint, options?: SpellOptions): string;
+
+// @public
+export function tryParseOrdinal(text: unknown, options?: ParseWordsOptions): number | string | undefined;
 
 // @public
 export function tryParseWords(text: unknown, options?: ParseWordsOptions): number | string | undefined;

@@ -1,4 +1,5 @@
 import { addDays, toCalendarDate, type CalendarDate } from './calendar-date.ts';
+import { isEpochMilliseconds, madagascarMoment } from './epoch-time.ts';
 import { formatDate } from './format.ts';
 import { DATE_TIME_PATTERN, type DateStyle } from './generated/date-formats.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
@@ -31,22 +32,28 @@ function readDateAndTime(dateText: string, timeText: string): readonly [Calendar
   return [addDays(toCalendarDate(dateText), shifted.dayShift), shifted.clock];
 }
 
+function splitFields(fields: CalendarDateTime): readonly [CalendarDate, ClockTime] {
+  const { year, month, day, hour, minute } = fields;
+  return [
+    { year, month, day },
+    { hour, minute },
+  ];
+}
+
 function splitDateAndTime(
   input: unknown,
 ): readonly [string | CalendarDate | Date, string | ClockTime | Date] {
   if (typeof input === 'string') {
-    const match = DATE_TIME_TEXT.exec(input);
+    const match = DATE_TIME_TEXT.exec(input.trim());
     if (match === null) throw new MalagasyIntlError('INVALID_FORMAT', DATE_TIME_FORMAT_MESSAGE);
     return readDateAndTime(String(match[1]), String(match[2]));
   }
-  if (input instanceof Date) return [input, input];
-  if (typeof input === 'object' && input !== null) {
-    const { year, month, day, hour, minute } = input as CalendarDateTime;
-    return [
-      { year, month, day },
-      { hour, minute },
-    ];
+  if (isEpochMilliseconds(input)) {
+    const { date, clock } = madagascarMoment(input);
+    return [date, clock];
   }
+  if (input instanceof Date) return [input, input];
+  if (typeof input === 'object' && input !== null) return splitFields(input as CalendarDateTime);
   throw new MalagasyIntlError('INVALID_TYPE', INVALID_INPUT_MESSAGE);
 }
 

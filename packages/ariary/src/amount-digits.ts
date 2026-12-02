@@ -87,13 +87,14 @@ export function assertInRange(value: number): void {
 export function parseAmountDigits(value: unknown): string {
   if (typeof value === 'bigint') return parseAmountDigits(bigintToAmountText(value));
   if (typeof value === 'string') {
-    if (value.length > MAX_TEXT_LENGTH || !DECIMAL_TEXT.test(value)) {
+    const text = value.trim();
+    if (text.length > MAX_TEXT_LENGTH || !DECIMAL_TEXT.test(text)) {
       throw new MalagasyIntlError(
         'INVALID_FORMAT',
         `Amount text is digits with an optional .decimals, at most ${String(MAX_TEXT_LENGTH)} characters. Text typed by a user, such as '1 500' or '1,5', goes through parseAriary first.`,
       );
     }
-    return canonicalDigits(value);
+    return canonicalDigits(text);
   }
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new MalagasyIntlError('INVALID_TYPE', 'Amounts are finite numbers or decimal text.');
@@ -119,6 +120,11 @@ function bigintToAmountText(value: bigint): string {
   return value.toString();
 }
 
+/** A text without the spaces around it; any other value as it is. */
+function trimmedText(value: unknown): unknown {
+  return typeof value === 'string' ? value.trim() : value;
+}
+
 /**
  * @internal A signed amount for formatting (rule 3): a minus sign and the digits without it.
  *
@@ -126,7 +132,7 @@ function bigintToAmountText(value: bigint): string {
  * @returns Whether the amount is below zero, and its digits.
  */
 export function parseSignedAmount(value: unknown): { isNegative: boolean; digits: string } {
-  const input = typeof value === 'bigint' ? value.toString() : value;
+  const input = typeof value === 'bigint' ? value.toString() : trimmedText(value);
   const isText = typeof input === 'string';
   const isNegative = isText ? input.startsWith(MINUS) : typeof input === 'number' && input < 0;
   const magnitude = !isNegative ? input : isText ? input.slice(MINUS.length) : -(input as number);

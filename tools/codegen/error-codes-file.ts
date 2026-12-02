@@ -2,8 +2,15 @@
 import type { ErrorDefinition } from '../lib/spec-files.ts';
 import { GENERATED_HEADER, literal } from './emit-literals.ts';
 
+const JSON_INDENT = 2;
+
 export function errorsFile(errors: readonly ErrorDefinition[], specVersion: string): string {
   const codeUnion = errors.map((error) => literal(error.code)).join(' | ');
+  const messages = JSON.stringify(
+    Object.fromEntries(errors.map((error) => [error.code, error.messages])),
+    null,
+    JSON_INDENT,
+  );
   const docs = errors.map((error) => ` * - \`${error.code}\`: ${error.description}`).join('\n');
   return `${GENERATED_HEADER}
 
@@ -16,6 +23,31 @@ export const SPEC_VERSION = ${literal(specVersion)};
 ${docs}
  */
 export type ErrorCode = ${codeUnion};
+
+/** Languages of the messages meant for end users. */
+export type MessageLocale = 'en' | 'fr';
+
+const USER_MESSAGES: Readonly<Record<ErrorCode, Readonly<Record<MessageLocale, string>>>> = ${messages};
+
+/**
+ * A message for the end user of a form, in their language, for an error code or an error.
+ *
+ * @param error - A {@link MalagasyIntlError} or its {@link ErrorCode}.
+ * @param locale - \`en\` (default) or \`fr\`.
+ * @returns A short sentence that fits next to a field.
+ *
+ * @example
+ * \`\`\`ts
+ * describeError('INVALID_FORMAT', 'fr'); // "Cette valeur n'est pas écrite dans un format lisible."
+ * \`\`\`
+ */
+export function describeError(
+  error: ErrorCode | { readonly code: ErrorCode },
+  locale: MessageLocale = 'en',
+): string {
+  const code = typeof error === 'string' ? error : error.code;
+  return USER_MESSAGES[code][locale];
+}
 
 /**
  * Outcome of a \`safeParse…\` function: the value, or the error that would have been thrown.

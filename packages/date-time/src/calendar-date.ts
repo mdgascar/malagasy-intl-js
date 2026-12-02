@@ -1,4 +1,5 @@
 import { MAX_YEAR, MIN_YEAR, WEEKDAY_NAMES } from './generated/date-formats.ts';
+import { isEpochMilliseconds, madagascarMoment } from './epoch-time.ts';
 import { readZonedTime, shiftToMadagascar } from './time-text.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
 
@@ -131,7 +132,8 @@ function calendarDateFromDate(date: Date): CalendarDate {
  * @returns The validated calendar date.
  */
 export function toCalendarDate(input: unknown): CalendarDate {
-  if (typeof input === 'string') return calendarDateFromText(input);
+  if (typeof input === 'string') return calendarDateFromText(input.trim());
+  if (isEpochMilliseconds(input)) return madagascarMoment(input).date;
   if (input instanceof Date) return calendarDateFromDate(input);
   if (typeof input === 'object' && input !== null) return calendarDateFromFields(input);
   throw new MalagasyIntlError(

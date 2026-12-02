@@ -7,6 +7,7 @@ import {
   SYMBOL_SEPARATOR,
 } from './generated/currency-format.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
+import { assertKnownOptions } from './known-options.ts';
 import { parseSignedAmount } from './amount-digits.ts';
 import {
   assertOptionsObject,
@@ -67,6 +68,18 @@ const DECIMAL_POINT = '.';
 const MINUS = '-';
 const DEFAULT_SYMBOL_POSITION: AriarySymbolPosition = 'after';
 const DIGIT_GROUP_BOUNDARY = new RegExp(`\\B(?=(\\d{${String(GROUP_SIZE)}})+(?!\\d))`, 'g');
+const FORMAT_OPTION_NAMES = ['grouping', 'decimal', 'symbolPosition', 'currencyDisplay'] as const;
+
+/**
+ * @internal The digits of a whole number in groups of three.
+ *
+ * @param whole - Digits with no sign or decimals.
+ * @param separator - The thousand separator.
+ * @returns The grouped digits.
+ */
+export function groupThousands(whole: string, separator: string): string {
+  return whole.replace(DIGIT_GROUP_BOUNDARY, separator);
+}
 
 interface Layout {
   readonly grouping: string;
@@ -77,6 +90,7 @@ interface Layout {
 
 function resolveLayout(options: unknown): Layout {
   assertOptionsObject(options);
+  assertKnownOptions(options, FORMAT_OPTION_NAMES);
   const { symbolPosition = DEFAULT_SYMBOL_POSITION, currencyDisplay = 'symbol' } =
     options as AriaryFormatOptions;
   if (!SYMBOL_POSITIONS.has(symbolPosition)) {
@@ -100,7 +114,7 @@ function assembleAmountText(
   const layout = resolveLayout(options);
   const symbol = currency[layout.display];
   const [whole = '', decimals] = digits.split(DECIMAL_POINT);
-  const grouped = whole.replace(DIGIT_GROUP_BOUNDARY, layout.grouping);
+  const grouped = groupThousands(whole, layout.grouping);
   const number = decimals === undefined ? grouped : `${grouped}${layout.decimal}${decimals}`;
   const text = isNegative ? `${MINUS}${number}` : number;
   return layout.symbolAfter

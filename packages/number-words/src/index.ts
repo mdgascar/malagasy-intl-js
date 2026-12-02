@@ -14,10 +14,13 @@ export {
   type ParsedValue,
   type ParseWordsOptions,
 } from './parse.ts';
+export { parseOrdinal, safeParseOrdinal, tryParseOrdinal } from './parse-ordinal.ts';
 export {
   MalagasyIntlError,
   SPEC_VERSION,
+  describeError,
   type ErrorCode,
+  type MessageLocale,
   type SafeParseResult,
 } from './generated/error-codes.ts';
 export { safeSpell, trySpell, safeSpellOrdinal, trySpellOrdinal } from './safe-writers.ts';

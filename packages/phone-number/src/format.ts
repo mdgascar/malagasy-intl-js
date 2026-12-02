@@ -1,6 +1,6 @@
 import { COUNTRY_CODE, GROUPING, TRUNK_PREFIX } from './generated/numbering-plan.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
-import { parsePhone } from './phone-number.ts';
+import { parsePhone, type PhoneNumber } from './phone-number.ts';
 
 /**
  * How {@link formatPhone} writes a number.
@@ -23,8 +23,16 @@ const GROUP_BOUNDS = GROUPING.reduce<readonly (readonly [number, number])[]>((bo
   return [...bounds, [start, start + size]];
 }, []);
 
-function groupDigits(nationalNumber: string): string {
-  return GROUP_BOUNDS.map(([start, end]) => nationalNumber.slice(start, end)).join(' ');
+/**
+ * @internal The national digits in the groups of the numbering plan.
+ *
+ * @param nationalNumber - Digits without the 0 or the country code.
+ * @returns The digits separated by spaces.
+ */
+export function groupDigits(nationalNumber: string): string {
+  return GROUP_BOUNDS.map(([start, end]) => nationalNumber.slice(start, end))
+    .filter((group) => group !== '')
+    .join(' ');
 }
 
 const FORMATTERS: Readonly<Record<PhoneNumberFormat, (nationalNumber: string) => string>> = {
@@ -52,7 +60,10 @@ function isPhoneNumberFormat(value: unknown): value is PhoneNumberFormat {
  * formatPhone('034 12 345 67', 'international'); // '+261 34 12 345 67'
  * ```
  */
-export function formatPhone(input: string, format: PhoneNumberFormat): string {
+export function formatPhone(
+  input: string | number | PhoneNumber,
+  format: PhoneNumberFormat,
+): string {
   if (!isPhoneNumberFormat(format)) {
     throw new MalagasyIntlError(
       'INVALID_TYPE',

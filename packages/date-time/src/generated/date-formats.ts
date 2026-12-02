@@ -98,6 +98,12 @@ export const TIME_WORDS = {
 /** @internal Rule 10: Madagascar time, minutes ahead of UTC (no daylight saving). */
 export const MADAGASCAR_OFFSET_MINUTES = 180 as const;
 
+/** @internal Rule 11: the largest whole number read as Unix milliseconds. */
+export const EPOCH_MAX_MILLISECONDS = 7258118400000 as const;
+
+/** @internal Rule 11: a whole number from here up is Unix time in milliseconds. */
+export const EPOCH_MIN_MILLISECONDS = 1000000000000 as const;
+
 /** @internal Index = hour 0–23 → part of the day. */
 export const DAY_PARTS = [
   'alina',

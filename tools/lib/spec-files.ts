@@ -34,6 +34,7 @@ export function readSpecVersion(): string {
 export interface ErrorDefinition {
   readonly code: string;
   readonly description: string;
+  readonly messages: Readonly<Record<string, string>>;
 }
 
 export function readErrors(): readonly ErrorDefinition[] {
