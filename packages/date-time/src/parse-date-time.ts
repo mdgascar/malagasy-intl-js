@@ -4,13 +4,26 @@
 import { safeParseTime } from './clock-time.ts';
 import type { CalendarDateTime } from './date-time.ts';
 import { TIME_WORDS, type DateStyle } from './generated/date-formats.ts';
-import { MalagasyIntlError, type SafeParseResult } from './generated/error-codes.ts';
+import {
+  MalagasyIntlError,
+  type ErrorCode,
+  type SafeParseResult,
+} from './generated/error-codes.ts';
 import { safeParseDate } from './parse.ts';
 
-const APOSTROPHE = "['‘’ʼ`´]";
-const TIME_MARKER = new RegExp(`\\s${TIME_WORDS.prefix.replace(/'/g, APOSTROPHE)}(?:\\s|$)`, 'iu');
+const APOSTROPHES = "['‘’ʼ`´]";
+const PLAIN_APOSTROPHE = /'/g;
+const TIME_MARKER = new RegExp(
+  `\\s${TIME_WORDS.prefix.replace(PLAIN_APOSTROPHE, APOSTROPHES)}(?:\\s|$)`,
+  'iu',
+);
+const NOT_TEXT = 'Expected the date and time as text.';
 const NOT_A_DATE_AND_TIME =
   "Expected a date and a time such as 23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro.";
+
+function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
+  return { success: false, error: new MalagasyIntlError(code, message) };
+}
 
 /**
  * Reads a date and a time, as {@link spellDateTime} writes them, without throwing.
@@ -29,16 +42,9 @@ export function safeParseDateTime(
   text: unknown,
   style?: DateStyle,
 ): SafeParseResult<CalendarDateTime> {
-  if (typeof text !== 'string') {
-    return {
-      success: false,
-      error: new MalagasyIntlError('INVALID_TYPE', 'Expected the date and time as text.'),
-    };
-  }
+  if (typeof text !== 'string') return failWith('INVALID_TYPE', NOT_TEXT);
   const at = text.search(TIME_MARKER);
-  if (at < 0) {
-    return { success: false, error: new MalagasyIntlError('INVALID_FORMAT', NOT_A_DATE_AND_TIME) };
-  }
+  if (at < 0) return failWith('INVALID_FORMAT', NOT_A_DATE_AND_TIME);
   const date = safeParseDate(text.slice(0, at), style);
   if (!date.success) return date;
   const time = safeParseTime(text.slice(at));

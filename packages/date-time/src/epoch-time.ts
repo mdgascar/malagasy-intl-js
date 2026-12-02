@@ -11,6 +11,7 @@ import {
 } from './generated/date-formats.ts';
 
 const MILLISECONDS_PER_MINUTE = 60_000;
+const MONTH_NUMBER_OFFSET = 1;
 
 /** A date and a time of day, as they are in Madagascar at one instant. */
 export interface MadagascarMoment {
@@ -43,7 +44,11 @@ export function isEpochMilliseconds(value: unknown): value is number {
 export function madagascarMoment(milliseconds: number): MadagascarMoment {
   const moved = new Date(milliseconds + MADAGASCAR_OFFSET_MINUTES * MILLISECONDS_PER_MINUTE);
   return {
-    date: { year: moved.getUTCFullYear(), month: moved.getUTCMonth() + 1, day: moved.getUTCDate() },
+    date: {
+      year: moved.getUTCFullYear(),
+      month: moved.getUTCMonth() + MONTH_NUMBER_OFFSET,
+      day: moved.getUTCDate(),
+    },
     clock: { hour: moved.getUTCHours(), minute: moved.getUTCMinutes() },
   };
 }

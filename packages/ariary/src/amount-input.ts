@@ -13,8 +13,17 @@ import {
 
 const INPUT_OPTION_NAMES = ['grouping', 'decimal'] as const;
 const LEADING_ZEROS = /^0+/;
-const DIGIT = /\d/;
+const NOT_A_DIGIT = /\D/g;
 const ZERO = '0';
+
+function onlyDigits(text: string): string {
+  return text.replace(NOT_A_DIGIT, '');
+}
+
+/** The digits without leading zeros, `0` when only zeros were typed. */
+function significantDigits(digits: string): string {
+  return digits.replace(LEADING_ZEROS, '') || ZERO;
+}
 
 /**
  * Formats the text of an amount field as the user types it: digits grouped by thousands, the
@@ -38,13 +47,11 @@ export function formatAmountInput(text: string, options: AriarySeparatorOptions 
   assertKnownOptions(options, INPUT_OPTION_NAMES);
   const decimal = resolveDecimalSeparator(options);
   const grouping = resolveGrouping(formatGroupingId(options), decimal);
-  const kept = Array.from(text)
-    .filter((character) => DIGIT.test(character) || character === decimal)
-    .join('');
-  const at = kept.indexOf(decimal);
-  const whole = at < 0 ? kept : kept.slice(0, at);
-  const withoutZeros = whole.replace(LEADING_ZEROS, '');
-  const digits = withoutZeros === '' && (whole !== '' || at >= 0) ? ZERO : withoutZeros;
-  if (at < 0) return groupThousands(digits, grouping);
-  return `${groupThousands(digits, grouping)}${decimal}${kept.slice(at + decimal.length).replaceAll(decimal, '')}`;
+  const at = text.indexOf(decimal);
+  if (at < 0) {
+    const digits = onlyDigits(text);
+    return digits === '' ? '' : groupThousands(significantDigits(digits), grouping);
+  }
+  const whole = groupThousands(significantDigits(onlyDigits(text.slice(0, at))), grouping);
+  return `${whole}${decimal}${onlyDigits(text.slice(at + decimal.length))}`;
 }

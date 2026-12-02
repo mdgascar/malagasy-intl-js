@@ -6,7 +6,15 @@ import { groupDigits } from './format.ts';
 
 const NOT_A_DIGIT = /\D/g;
 const INTERNATIONAL_MARK = '+';
+const GROUP_SEPARATOR = ' ';
 const NATIONAL_NUMBER_LENGTH = GROUPING.reduce((total, size) => total + size, 0);
+
+/** The country code and the grouped national digits, with a space only when there are digits. */
+function withCountryCode(nationalDigits: string): string {
+  const national = nationalGroups(nationalDigits);
+  const separator = national === '' ? '' : GROUP_SEPARATOR;
+  return `${INTERNATIONAL_MARK}${COUNTRY_CODE}${separator}${national}`;
+}
 
 /** The grouped national digits, at most nine of them. */
 function nationalGroups(digits: string): string {
@@ -29,11 +37,11 @@ function nationalGroups(digits: string): string {
  */
 export function formatPhoneInput(text: string): string {
   const digits = text.replace(NOT_A_DIGIT, '');
-  if (text.trimStart().startsWith(INTERNATIONAL_MARK)) {
-    if (!digits.startsWith(COUNTRY_CODE)) return `${INTERNATIONAL_MARK}${digits}`;
-    const national = nationalGroups(digits.slice(COUNTRY_CODE.length));
-    return `${INTERNATIONAL_MARK}${COUNTRY_CODE}${national === '' ? '' : ` ${national}`}`;
+  const isInternational = text.trimStart().startsWith(INTERNATIONAL_MARK);
+  if (isInternational && digits.startsWith(COUNTRY_CODE)) {
+    return withCountryCode(digits.slice(COUNTRY_CODE.length));
   }
+  if (isInternational) return `${INTERNATIONAL_MARK}${digits}`;
   if (digits.startsWith(TRUNK_PREFIX)) {
     return `${TRUNK_PREFIX}${nationalGroups(digits.slice(TRUNK_PREFIX.length))}`;
   }

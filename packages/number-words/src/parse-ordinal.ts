@@ -6,7 +6,11 @@ import {
   ORDINAL_PREFIX,
   ORDINAL_PREFIX_BEFORE_VOWEL,
 } from './generated/word-tables.ts';
-import { MalagasyIntlError, type SafeParseResult } from './generated/error-codes.ts';
+import {
+  MalagasyIntlError,
+  type ErrorCode,
+  type SafeParseResult,
+} from './generated/error-codes.ts';
 import { SYSTEMS } from './number-system.ts';
 import { spellOrdinal } from './ordinal.ts';
 import {
@@ -23,12 +27,11 @@ const ONE_DIGIT = '1';
 const DECIMAL_POINT = '.';
 const ZERO_DIGITS = /^0+$/;
 const ORDINAL_PREFIXES = [ORDINAL_PREFIX, ORDINAL_PREFIX_BEFORE_VOWEL] as const;
+const NOT_TEXT = 'Expected the ordinal as text.';
+const BAD_AS_OPTION = "as is 'number' or 'text'.";
 const NOT_AN_ORDINAL = 'Expected an ordinal such as fahatelo, as spellOrdinal writes it.';
 
-function failWith(
-  message: string,
-  code: 'INVALID_TYPE' | 'INVALID_FORMAT',
-): SafeParseResult<never> {
+function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
   return { success: false, error: new MalagasyIntlError(code, message) };
 }
 
@@ -37,18 +40,21 @@ function isWrittenAs(digits: string, text: string): boolean {
   return SYSTEMS.some((system) => spellOrdinal(digits, { system }) === text);
 }
 
+/** The whole digits a cardinal spells after an ordinal prefix, or `undefined` when there are none. */
+function wholeDigitsAfter(prefix: string, text: string): string | undefined {
+  if (!text.startsWith(prefix)) return undefined;
+  const read = safeParseWords(text.slice(prefix.length), { as: 'text' });
+  if (!read.success) return undefined;
+  const digits = String(read.data);
+  return digits.includes(DECIMAL_POINT) || ZERO_DIGITS.test(digits) ? undefined : digits;
+}
+
 /** The digits of the ordinal a text spells, or `undefined` when it spells none. */
 function ordinalDigitsOf(text: string): string | undefined {
   if (text === ORDINAL_FIRST) return ONE_DIGIT;
-  for (const prefix of ORDINAL_PREFIXES) {
-    if (!text.startsWith(prefix)) continue;
-    const read = safeParseWords(text.slice(prefix.length), { as: 'text' });
-    const isWhole = read.success && !String(read.data).includes(DECIMAL_POINT);
-    if (isWhole && !ZERO_DIGITS.test(String(read.data)) && isWrittenAs(String(read.data), text)) {
-      return String(read.data);
-    }
-  }
-  return undefined;
+  return ORDINAL_PREFIXES.map((prefix) => wholeDigitsAfter(prefix, text)).find(
+    (digits) => digits !== undefined && isWrittenAs(digits, text),
+  );
 }
 
 /**
@@ -69,11 +75,11 @@ export function safeParseOrdinal(
   text: unknown,
   options: ParseWordsOptions = {},
 ): SafeParseResult<number | string> {
-  if (typeof text !== 'string') return failWith('Expected the ordinal as text.', 'INVALID_TYPE');
+  if (typeof text !== 'string') return failWith('INVALID_TYPE', NOT_TEXT);
   const kind = readResultKind(options);
-  if (kind === undefined) return failWith("as is 'number' or 'text'.", 'INVALID_TYPE');
+  if (kind === undefined) return failWith('INVALID_TYPE', BAD_AS_OPTION);
   const digits = ordinalDigitsOf(normaliseWords(text));
-  if (digits === undefined) return failWith(NOT_AN_ORDINAL, 'INVALID_FORMAT');
+  if (digits === undefined) return failWith('INVALID_FORMAT', NOT_AN_ORDINAL);
   return kind === 'text' ? { success: true, data: digits } : toExactNumber(digits);
 }
 
