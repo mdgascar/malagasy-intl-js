@@ -5,11 +5,13 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const CODE_FILE = /\.(ts|tsx|js|mjs|cjs)$/;
+const CODE_FILE = /\.(ts|tsx|js|mjs|cjs|php)$/;
 const TEXT_FILE = /\.(ts|tsx|js|mjs|cjs|md|mdx|json|ya?ml|astro|php)$/;
 const SKIPPED =
   /(^|\/)(generated|dist|node_modules|etc|spec)\/|\.d\.ts$|CHANGELOG\.md$|pnpm-lock\.yaml$/;
-const LINE_COMMENT = /^\s*\/\/(?!\s*(eslint-|@ts-|prettier-ignore|GENERATED:))/;
+const LINE_COMMENT =
+  /^\s*(\/\/|\/\*(?!\*)|#(?!\[))(?!\s*(eslint-|@ts-|@phpstan-|prettier-ignore|GENERATED:))/;
+const TRAILING_COMMENT = /^\s*[^\s*"'`].*[;,{}()]\s+\/\/\s(?!@phpstan-)/;
 const EM_DASH_CODE_POINT = 0x2014;
 const EM_DASH = String.fromCodePoint(EM_DASH_CODE_POINT);
 
@@ -23,7 +25,9 @@ function problemsInLine(file: string, line: string, index: number): string[] {
   const where = `${file}:${String(index + 1)}`;
   const found: string[] = [];
   if (line.includes(EM_DASH)) found.push(`${where}: em dash`);
-  if (CODE_FILE.test(file) && LINE_COMMENT.test(line)) found.push(`${where}: inline comment`);
+  if (CODE_FILE.test(file) && (LINE_COMMENT.test(line) || TRAILING_COMMENT.test(line))) {
+    found.push(`${where}: inline comment`);
+  }
   return found;
 }
 
