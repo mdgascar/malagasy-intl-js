@@ -53,10 +53,10 @@ export function safeSpell(...args: Parameters<typeof spell>): SafeParseResult<Re
 export function safeSpellOrdinal(...args: Parameters<typeof spellOrdinal>): SafeParseResult<ReturnType<typeof spellOrdinal>>;
 
 // @public
-export const SPEC_VERSION = "0.15.0";
+export const SPEC_VERSION = "0.16.0";
 
 // @public
-export function spell(value: number | string, options?: SpellOptions): string;
+export function spell(value: number | string | bigint, options?: SpellOptions): string;
 
 // @public
 export interface SpellOptions {
@@ -64,7 +64,7 @@ export interface SpellOptions {
 }
 
 // @public
-export function spellOrdinal(value: number | string, options?: SpellOptions): string;
+export function spellOrdinal(value: number | string | bigint, options?: SpellOptions): string;
 
 // @public
 export function tryParseWords(text: unknown, options?: ParseWordsOptions): number | string | undefined;

@@ -37,8 +37,8 @@ function ordinalDigits(value: unknown): string {
  * Writes the Malagasy ordinal of a whole number: `faha` before the cardinal words, `fah`
  * before a vowel, and `voalohany` for 1.
  *
- * @param value - A whole number from 1 to `Number.MAX_SAFE_INTEGER`, or digit text such as
- *   `'1000000000000000000'`, read exactly.
+ * @param value - A whole number from 1 to `Number.MAX_SAFE_INTEGER`, a `bigint`, or digit text
+ *   such as `'1000000000000000000'`, read exactly.
  * @param options - Optional `system`: `standard` (default) or `traditional`.
  * @returns The ordinal: `3` → `'fahatelo'`.
  * @throws {@link MalagasyIntlError} `INVALID_TYPE` for a number with decimals, a value that is not a
@@ -54,7 +54,7 @@ function ordinalDigits(value: unknown): string {
  * spellOrdinal(1000); // 'faharivo'
  * ```
  */
-export function spellOrdinal(value: number | string, options: SpellOptions = {}): string {
+export function spellOrdinal(value: number | string | bigint, options: SpellOptions = {}): string {
   const digits = ordinalDigits(value);
   const cardinal = spellWholeNumber(digits, requireNumberSystem(options));
   if (digits === ONE) return ORDINAL_FIRST;

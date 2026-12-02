@@ -48,7 +48,7 @@ export interface AriarySeparatorOptions {
 export type AriarySymbolPosition = 'before' | 'after';
 
 // @public
-export function ariaryToFmg<Kind extends AmountResultKind = 'number'>(amount: number | string, options?: {
+export function ariaryToFmg<Kind extends AmountResultKind = 'number'>(amount: number | string | bigint, options?: {
     readonly as?: Kind;
 }): AmountValue<Kind>;
 
@@ -56,15 +56,15 @@ export function ariaryToFmg<Kind extends AmountResultKind = 'number'>(amount: nu
 export type ErrorCode = 'INVALID_TYPE' | 'OUT_OF_RANGE' | 'INVALID_FORMAT' | 'UNKNOWN_OPERATOR' | 'PRECISION_LOSS';
 
 // @public
-export function fmgToAriary<Kind extends AmountResultKind = 'number'>(francs: number | string, options?: {
+export function fmgToAriary<Kind extends AmountResultKind = 'number'>(francs: number | string | bigint, options?: {
     readonly as?: Kind;
 }): AmountValue<Kind>;
 
 // @public
-export function formatAriary(amount: number | string, options?: AriaryFormatOptions): string;
+export function formatAriary(amount: number | string | bigint, options?: AriaryFormatOptions): string;
 
 // @public
-export function formatFmg(francs: number | string, options?: AriaryFormatOptions): string;
+export function formatFmg(francs: number | string | bigint, options?: AriaryFormatOptions): string;
 
 // @public
 export class MalagasyIntlError extends Error {
@@ -109,10 +109,10 @@ export type SafeParseResult<T> = {
 export function safeSpellAriary(...args: Parameters<typeof spellAriary>): SafeParseResult<ReturnType<typeof spellAriary>>;
 
 // @public
-export const SPEC_VERSION = "0.15.0";
+export const SPEC_VERSION = "0.16.0";
 
 // @public
-export function spellAriary(amount: number | string, options?: SpellOptions): string;
+export function spellAriary(amount: number | string | bigint, options?: SpellOptions): string;
 
 export { SpellOptions }
 

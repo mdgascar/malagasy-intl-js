@@ -85,11 +85,12 @@ export function assertInRange(value: number): void {
  * @returns Canonical decimal text: `1500.50` → `'1500.5'`.
  */
 export function parseAmountDigits(value: unknown): string {
+  if (typeof value === 'bigint') return parseAmountDigits(bigintToAmountText(value));
   if (typeof value === 'string') {
     if (value.length > MAX_TEXT_LENGTH || !DECIMAL_TEXT.test(value)) {
       throw new MalagasyIntlError(
         'INVALID_FORMAT',
-        `Amount text is digits with an optional .decimals, at most ${String(MAX_TEXT_LENGTH)} characters.`,
+        `Amount text is digits with an optional .decimals, at most ${String(MAX_TEXT_LENGTH)} characters. Text typed by a user, such as '1 500' or '1,5', goes through parseAriary first.`,
       );
     }
     return canonicalDigits(value);
@@ -102,15 +103,33 @@ export function parseAmountDigits(value: unknown): string {
 }
 
 /**
+ * @internal A whole amount of the integer type JavaScript has for any size, as exact decimal text.
+ * Amounts stay from 0 where only words and francs are concerned (rules 5 and 6).
+ *
+ * @param value - A `bigint` amount.
+ * @returns Its decimal digits.
+ */
+function bigintToAmountText(value: bigint): string {
+  if (value < BigInt(MIN_AMOUNT)) {
+    throw new MalagasyIntlError(
+      'OUT_OF_RANGE',
+      `Amounts go from ${String(MIN_AMOUNT)} to ${String(MAX_AMOUNT)}.`,
+    );
+  }
+  return value.toString();
+}
+
+/**
  * @internal A signed amount for formatting (rule 3): a minus sign and the digits without it.
  *
  * @param value - A number or decimal text, optionally with a leading minus sign.
  * @returns Whether the amount is below zero, and its digits.
  */
 export function parseSignedAmount(value: unknown): { isNegative: boolean; digits: string } {
-  const isText = typeof value === 'string';
-  const isNegative = isText ? value.startsWith(MINUS) : typeof value === 'number' && value < 0;
-  const magnitude = !isNegative ? value : isText ? value.slice(MINUS.length) : -(value as number);
+  const input = typeof value === 'bigint' ? value.toString() : value;
+  const isText = typeof input === 'string';
+  const isNegative = isText ? input.startsWith(MINUS) : typeof input === 'number' && input < 0;
+  const magnitude = !isNegative ? input : isText ? input.slice(MINUS.length) : -(input as number);
   const digits = parseAmountDigits(magnitude);
   return { isNegative: isNegative && !ZERO_DIGITS.test(digits), digits };
 }

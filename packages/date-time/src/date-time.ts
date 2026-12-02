@@ -15,10 +15,11 @@ import { spellTime, type ClockTime } from './clock-time.ts';
 export interface CalendarDateTime extends CalendarDate, ClockTime {}
 
 /** Rule 9: an ISO date, then `T` or a space, then the time. */
-const DATE_TIME_TEXT = /^(\d{4}-\d{2}-\d{2})[T ](\d{1,2}:\d{2})$/;
+const DATE_TIME_TEXT = /^(\d{4}-\d{1,2}-\d{1,2})[T ](.+)$/;
 const DATE_PLACE = '{1}';
 const TIME_PLACE = '{0}';
 
+const DATE_TIME_FORMAT_MESSAGE = 'Expected YYYY-MM-DDTHH:MM, with optional seconds.';
 const INVALID_INPUT_MESSAGE = 'Expected YYYY-MM-DDTHH:MM text, date-time fields or a Date.';
 
 function splitDateAndTime(
@@ -26,7 +27,7 @@ function splitDateAndTime(
 ): readonly [string | CalendarDate | Date, string | ClockTime | Date] {
   if (typeof input === 'string') {
     const match = DATE_TIME_TEXT.exec(input);
-    if (match === null) throw new MalagasyIntlError('INVALID_FORMAT', 'Expected YYYY-MM-DDTHH:MM.');
+    if (match === null) throw new MalagasyIntlError('INVALID_FORMAT', DATE_TIME_FORMAT_MESSAGE);
     return [String(match[1]), String(match[2])];
   }
   if (input instanceof Date) return [input, input];

@@ -1,4 +1,5 @@
 import { MAX_YEAR, MIN_YEAR, WEEKDAY_NAMES } from './generated/date-formats.ts';
+import { TIME_ZONE_MESSAGE, hasTimeZone, readClockText } from './time-text.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
 
 /**
@@ -23,7 +24,7 @@ export type MonthNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 /** @internal ISO weekday: Monday 1 … Sunday 7. */
 export type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
-const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const ISO_DATE = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](.+))?$/;
 const DAYS_PER_WEEK = WEEKDAY_NAMES.length - 1;
 /** JavaScript numbers Sunday 0; ISO 8601 numbers it 7. */
 const JAVASCRIPT_SUNDAY = 0;
@@ -74,7 +75,15 @@ function calendarDateFromText(text: string): CalendarDate {
   const match = ISO_DATE.exec(text);
   if (match === null)
     throw new MalagasyIntlError('INVALID_FORMAT', 'Expected a date as YYYY-MM-DD.');
-  const [, year, month, day] = match;
+  const [, year, month, day, time] = match;
+  if (time !== undefined && readClockText(time) === undefined) {
+    throw new MalagasyIntlError(
+      'INVALID_FORMAT',
+      hasTimeZone(time)
+        ? TIME_ZONE_MESSAGE
+        : 'Expected a date as YYYY-MM-DD, then an optional time.',
+    );
+  }
   return assertRealTextDate({ year: Number(year), month: Number(month), day: Number(day) });
 }
 

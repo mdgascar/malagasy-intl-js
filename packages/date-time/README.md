@@ -4,7 +4,7 @@ Malagasy dates and times: write `23 Novambra 2026` and read it back, say the tim
 (`amin'ny roa sy telopolo minitra tolakandro`), month and weekday names.
 Zero dependencies, ESM + CommonJS + types.
 
-Implements spec 0.15.0.
+Implements spec 0.16.0.
 
 ```sh
 npm install @mdgascar/date-time
@@ -23,6 +23,8 @@ import {
 formatDate('2026-11-23'); // '23 Novambra 2026'
 formatDate('2026-11-23', 'full'); // 'Alatsinainy 23 Novambra 2026'
 formatDate('2026-11-23', 'short'); // '2026-11-23' (CLDR)
+formatDate('2026-11-23 14:30:45'); // '23 Novambra 2026' (a time after the date is ignored)
+spellTime('9h30'); // "amin'ny sivy sy telopolo minitra maraina" (also '14:30:45': seconds are dropped)
 formatDate('2026-11-23', 'numeric'); // '23/11/2026'
 formatDate({ year: 1960, month: 6, day: 26 }, 'full'); // 'Alahady 26 Jona 1960'
 

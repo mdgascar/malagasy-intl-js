@@ -1,4 +1,5 @@
 import { spell } from '@mdgascar/number-words';
+import { TIME_ZONE_MESSAGE, hasTimeZone, readClockText } from './time-text.ts';
 import { DAY_PARTS, MAX_TIME_READ_LENGTH, TIME_WORDS } from './generated/date-formats.ts';
 import {
   MalagasyIntlError,
@@ -24,7 +25,6 @@ export interface ClockTime {
 const HOURS_PER_DAY = 24;
 const HOURS_ON_THE_CLOCK = 12;
 const MINUTES_PER_HOUR = 60;
-const TIME_TEXT = /^([01]?[0-9]|2[0-3]):([0-5][0-9])$/;
 const APOSTROPHES = /[‘’ʼ`´]/g;
 const SPACES = /\s+/gu;
 
@@ -57,9 +57,12 @@ function clockTimeFromFields(fields: object): ClockTime {
 
 function toClockTime(time: unknown): ClockTime {
   if (typeof time === 'string') {
-    const match = TIME_TEXT.exec(time);
-    if (match === null) throw new MalagasyIntlError('INVALID_FORMAT', 'Expected a time as HH:MM.');
-    return { hour: Number(match[1]), minute: Number(match[2]) };
+    const clock = readClockText(time);
+    if (clock !== undefined) return clock;
+    throw new MalagasyIntlError(
+      'INVALID_FORMAT',
+      hasTimeZone(time) ? TIME_ZONE_MESSAGE : 'Expected a time as HH:MM, HH:MM:SS or 9h30.',
+    );
   }
   if (time instanceof Date) {
     if (Number.isNaN(time.getTime()))

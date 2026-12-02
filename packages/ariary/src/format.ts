@@ -111,8 +111,8 @@ function assembleAmountText(
 /**
  * Writes an Ariary amount the Malagasy way: symbol `Ar`, digits grouped by no-break spaces.
  *
- * @param amount - Ariary from 0 to `Number.MAX_SAFE_INTEGER`, whole or decimal, or decimal
- *   text such as `'1500.25'`, written exactly.
+ * @param amount - Ariary from 0 to `Number.MAX_SAFE_INTEGER` (negative amounts too), whole or
+ *   decimal, a `bigint`, or decimal text such as `'1500.25'`, written exactly.
  * @param options - Optional `grouping` (`space`, `dot` or `comma`), `decimal` (`comma` or `dot`),
  *   `symbolPosition` (`before` or `after`) and `currencyDisplay` (`symbol` or `code`). The defaults are the Malagasy way.
  * @returns The formatted amount, e.g. `Ar 1 500` or `Ar 1 500,5` (the spaces are U+00A0).
@@ -128,14 +128,18 @@ function assembleAmountText(
  * formatAriary(1500, { currencyDisplay: 'code' }); // 'MGA 1 500'
  * ```
  */
-export function formatAriary(amount: number | string, options: AriaryFormatOptions = {}): string {
+export function formatAriary(
+  amount: number | string | bigint,
+  options: AriaryFormatOptions = {},
+): string {
   return assembleAmountText(amount, ARIARY, options);
 }
 
 /**
  * Writes an amount in old Malagasy francs, with the same layout as {@link formatAriary}.
  *
- * @param francs - Francs from 0 to `Number.MAX_SAFE_INTEGER`, whole or decimal, or decimal text.
+ * @param francs - Francs from 0 to `Number.MAX_SAFE_INTEGER` (negative too), whole or decimal,
+ *   a `bigint`, or decimal text.
  * @param options - Same options as {@link formatAriary}.
  * @returns The formatted amount, e.g. `Fmg 7 500`.
  * @throws {@link MalagasyIntlError} as {@link formatAriary}.
@@ -145,6 +149,9 @@ export function formatAriary(amount: number | string, options: AriaryFormatOptio
  * formatFmg(7500); // 'Fmg 7 500'
  * ```
  */
-export function formatFmg(francs: number | string, options: AriaryFormatOptions = {}): string {
+export function formatFmg(
+  francs: number | string | bigint,
+  options: AriaryFormatOptions = {},
+): string {
   return assembleAmountText(francs, FRANC, options);
 }

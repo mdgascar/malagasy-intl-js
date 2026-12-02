@@ -32,6 +32,8 @@ type FieldName = keyof ReadFields;
 const PATTERN_TOKEN = /EEEE|MMMM|MMM|MM|dd|d|y|\s+|[^\sEMdy]+/g;
 const REGEX_SPECIAL = /[\\^$.*+?()[\]{}|-]/g;
 const ANY_SPACE = '\\s+';
+const SLASH = '/';
+const NUMERIC_SEPARATOR = '[/.-]';
 const DAY_OR_MONTH = '(\\d{1,2})';
 const YEAR = '(\\d{1,4})';
 const WHITESPACE = /^\s+$/;
@@ -59,6 +61,7 @@ function buildStyleReader(stylePattern: string): StyleReader {
   const fields: [FieldName, PatternToken][] = [];
   const source = Array.from(stylePattern.matchAll(PATTERN_TOKEN), ([part]) => {
     if (WHITESPACE.test(part)) return ANY_SPACE;
+    if (part === SLASH) return NUMERIC_SEPARATOR;
     const token = TOKEN_PATTERNS[part as PatternToken] as
       (typeof TOKEN_PATTERNS)[PatternToken] | undefined;
     if (token === undefined) return part.replace(REGEX_SPECIAL, '\\$&');

@@ -11,6 +11,9 @@ import { failWith } from './failed-result.ts';
 /** Bounded so a parser that reads user input never scans unbounded text. */
 const MAX_INPUT_LENGTH = 32;
 const SEPARATORS = /[\s().-]/g;
+const TRUNK_AFTER_COUNTRY_CODE = new RegExp(
+  `^(\\+${COUNTRY_CODE}|${INTERNATIONAL_PREFIX}${COUNTRY_CODE}|${COUNTRY_CODE})\\s*\\(${TRUNK_PREFIX}\\)`,
+);
 /** A national significant number never starts with the trunk prefix 0 (ITU-T E.164). */
 const NATIONAL_NUMBER_DIGITS = /^[1-9]\d*$/;
 const NATIONAL_PREFIXES = [
@@ -47,7 +50,8 @@ export function readNationalNumber(input: string): SafeParseResult<string> {
       `Phone numbers are at most ${String(MAX_INPUT_LENGTH)} characters.`,
     );
   }
-  const nationalNumber = stripNationalPrefix(input.replace(SEPARATORS, ''));
+  const withoutTrunk = input.replace(TRUNK_AFTER_COUNTRY_CODE, '$1');
+  const nationalNumber = stripNationalPrefix(withoutTrunk.replace(SEPARATORS, ''));
   if (nationalNumber === undefined || !NATIONAL_NUMBER_DIGITS.test(nationalNumber)) {
     return failWith('INVALID_FORMAT', 'Expected a Malagasy number such as 034 12 345 67.');
   }

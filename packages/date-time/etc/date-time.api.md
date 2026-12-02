@@ -81,7 +81,7 @@ export function safeSpellTime(...args: Parameters<typeof spellTime>): SafeParseR
 export function safeWeekdayName(...args: Parameters<typeof weekdayName>): SafeParseResult<ReturnType<typeof weekdayName>>;
 
 // @public
-export const SPEC_VERSION = "0.15.0";
+export const SPEC_VERSION = "0.16.0";
 
 // @public
 export function spellDateTime(dateTime: string | CalendarDateTime | Date, style?: DateStyle): string;

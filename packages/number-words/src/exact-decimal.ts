@@ -37,7 +37,7 @@ export function splitDecimalText(text: string, caller: string): DecimalParts {
   if (match === null) {
     throw new MalagasyIntlError(
       'INVALID_FORMAT',
-      `${caller} reads digits with an optional .decimals, at most ${String(MAX_TEXT_LENGTH)} characters.`,
+      `${caller} reads digits with an optional .decimals, at most ${String(MAX_TEXT_LENGTH)} characters. Text typed by a user, such as '1 500', goes through parseAriary first.`,
     );
   }
   const [, whole = '', decimals = ''] = match;
@@ -67,6 +67,20 @@ export function assertSupportedNumber(value: unknown, caller: string): asserts v
 }
 
 /**
+ * @internal The digits of a `bigint` (the integer type JavaScript has for any size), from 0 up.
+ *
+ * @param value - The integer.
+ * @param caller - The function name, for error messages.
+ * @returns The whole digits, with no decimals.
+ */
+function splitBigint(value: bigint, caller: string): DecimalParts {
+  if (value < BigInt(MIN_VALUE)) {
+    throw new MalagasyIntlError('OUT_OF_RANGE', `${caller} supports ${String(MIN_VALUE)} and up.`);
+  }
+  return [value.toString(), undefined];
+}
+
+/**
  * @internal The exact decimal parts of a number or of decimal text.
  *
  * @param value - A number from 0 to `Number.MAX_SAFE_INTEGER`, or plain decimal text.
@@ -75,6 +89,7 @@ export function assertSupportedNumber(value: unknown, caller: string): asserts v
  */
 export function splitDecimalParts(value: unknown, caller: string): DecimalParts {
   if (typeof value === 'string') return splitDecimalText(value, caller);
+  if (typeof value === 'bigint') return splitBigint(value, caller);
   assertSupportedNumber(value, caller);
   const [whole = '', decimals] = toPlainDecimal(value).split('.');
   return [whole, decimals];
