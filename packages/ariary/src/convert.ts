@@ -4,21 +4,22 @@ import {
   FRANC_DIVISION_FACTOR,
   FRANCS_PER_ARIARY,
 } from './generated/currency-format.ts';
-import { MalagasyIntlError } from './generated/error-codes.ts';
 import {
   parseAmountDigits,
+  resolveResultKind,
   toRequestedKind,
-  readResultKind,
   type AmountResultKind,
   type AmountValue,
 } from './amount-digits.ts';
 import { divideExact, multiplyExact } from './exact-decimal.ts';
+import { assertOptionsObject } from './separator-options.ts';
 
 /**
  * Writes an Ariary amount in Malagasy words.
  *
  * @param amount - Ariary from 0 to `Number.MAX_SAFE_INTEGER`, whole or decimal, a `bigint`, or
- *   plain decimal text such as `'1500.25'`, read exactly.
+ *   plain decimal text such as `'1500.25'`, read exactly. Text is checked by `spell` (words
+ *   rule 13); a number by the Ariary range.
  * @param options - The words `system`: `standard` (default) or `traditional`.
  * @returns The amount in words followed by `ariary`; decimals follow `faingo`.
  * @throws {@link MalagasyIntlError} `INVALID_TYPE`, `INVALID_FORMAT` (text) or `OUT_OF_RANGE`.
@@ -30,15 +31,13 @@ import { divideExact, multiplyExact } from './exact-decimal.ts';
  * ```
  */
 export function spellAriary(amount: number | string | bigint, options: SpellOptions = {}): string {
-  /** Text is checked by spell (words rule 13); a number by the Ariary range. */
   if (typeof amount !== 'string') parseAmountDigits(amount);
   return `${spell(amount, options)} ${CURRENCY_WORD}`;
 }
 
 function requireResultKind(options: unknown): AmountResultKind {
-  const kind = readResultKind(options);
-  if (kind === undefined) throw new MalagasyIntlError('INVALID_TYPE', "as is 'number' or 'text'.");
-  return kind;
+  assertOptionsObject(options);
+  return resolveResultKind(options['as']);
 }
 
 /**

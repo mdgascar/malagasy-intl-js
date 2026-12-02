@@ -1,32 +1,26 @@
 import { spell } from '@mdgascar/number-words';
-import { isEpochMilliseconds, madagascarMoment } from './epoch-time.ts';
+import type { ClockTime } from './calendar-types.ts';
+import { assertValidDate, isEpochMilliseconds, madagascarMoment } from './epoch-time.ts';
 import { readZonedTime, shiftToMadagascar } from './time-text.ts';
 import { DAY_PARTS, MAX_TIME_READ_LENGTH, TIME_WORDS } from './generated/date-formats.ts';
-import {
-  MalagasyIntlError,
-  type ErrorCode,
-  type SafeParseResult,
-} from './generated/error-codes.ts';
-
-/**
- * A time of day: hour 0–23 and minute 0–59.
- *
- * @example
- * ```ts
- * const time: ClockTime = { hour: 14, minute: 30 };
- * ```
- */
-export interface ClockTime {
-  /** Hour, 0 to 23. */
-  readonly hour: number;
-  /** Minute, 0 to 59. */
-  readonly minute: number;
-}
+import { MalagasyIntlError, failWith, type SafeParseResult } from './generated/error-codes.ts';
 
 const HOURS_PER_DAY = 24;
 const HOURS_ON_THE_CLOCK = 12;
 const MINUTES_PER_HOUR = 60;
-const APOSTROPHES = /[‘’ʼ`´]/g;
+/** @internal Every character people type for the apostrophe of "amin'ny". */
+export const APOSTROPHE_CHARACTERS = '‘’ʼ`´';
+const APOSTROPHES = new RegExp(`[${APOSTROPHE_CHARACTERS}]`, 'g');
+const PLAIN_APOSTROPHE = "'";
+const BAD_FIELDS_MESSAGE = 'Expected whole numbers for hour and minute.';
+const OUT_OF_RANGE_MESSAGE = 'Hours go from 0 to 23 and minutes from 0 to 59.';
+const NOT_A_TIME_MESSAGE =
+  'Expected a time as HH:MM, HH:MM:SS or 9h30, optionally with a time zone.';
+const INVALID_INPUT_MESSAGE = 'Expected HH:MM text, { hour, minute } or a Date.';
+const NOT_TEXT_MESSAGE = 'Expected the time as text.';
+const TOO_LONG_MESSAGE = `Times are at most ${String(MAX_TIME_READ_LENGTH)} characters.`;
+const NOT_A_SPELLED_TIME_MESSAGE =
+  "Expected a time such as amin'ny roa ora sy telopolo minitra tolakandro.";
 const SPACES = /\s+/gu;
 
 /** Rule 7: the minutes after the hour, counted: "sy dimy minitra"; nothing on the hour. */
@@ -47,38 +41,38 @@ function spellClockTime({ hour, minute }: ClockTime): string {
     .join(' ');
 }
 
-function isWhole(value: unknown, last: number): value is number {
-  return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= last;
+function isWithin(value: unknown, last: number): value is number {
+  return typeof value === 'number' && value >= 0 && value <= last;
 }
 
 function clockTimeFromFields(fields: object): ClockTime {
   const { hour, minute } = fields as Partial<Record<keyof ClockTime, unknown>>;
   if (!Number.isInteger(hour) || !Number.isInteger(minute)) {
-    throw new MalagasyIntlError('INVALID_TYPE', 'Expected whole numbers for hour and minute.');
+    throw new MalagasyIntlError('INVALID_TYPE', BAD_FIELDS_MESSAGE);
   }
-  if (!isWhole(hour, HOURS_PER_DAY - 1) || !isWhole(minute, MINUTES_PER_HOUR - 1)) {
-    throw new MalagasyIntlError('OUT_OF_RANGE', 'Hours go from 0 to 23 and minutes from 0 to 59.');
+  if (!isWithin(hour, HOURS_PER_DAY - 1) || !isWithin(minute, MINUTES_PER_HOUR - 1)) {
+    throw new MalagasyIntlError('OUT_OF_RANGE', OUT_OF_RANGE_MESSAGE);
   }
   return { hour, minute };
 }
 
+function clockTimeFromText(text: string): ClockTime {
+  const read = readZonedTime(text.trim());
+  if (read === undefined) throw new MalagasyIntlError('INVALID_FORMAT', NOT_A_TIME_MESSAGE);
+  return shiftToMadagascar(read).clock;
+}
+
+function clockTimeFromDate(date: Date): ClockTime {
+  assertValidDate(date);
+  return { hour: date.getHours(), minute: date.getMinutes() };
+}
+
 function toClockTime(time: unknown): ClockTime {
-  if (typeof time === 'string') {
-    const read = readZonedTime(time.trim());
-    if (read !== undefined) return shiftToMadagascar(read).clock;
-    throw new MalagasyIntlError(
-      'INVALID_FORMAT',
-      'Expected a time as HH:MM, HH:MM:SS or 9h30, optionally with a time zone.',
-    );
-  }
+  if (typeof time === 'string') return clockTimeFromText(time);
   if (isEpochMilliseconds(time)) return madagascarMoment(time).clock;
-  if (time instanceof Date) {
-    if (Number.isNaN(time.getTime()))
-      throw new MalagasyIntlError('INVALID_FORMAT', 'Invalid Date.');
-    return { hour: time.getHours(), minute: time.getMinutes() };
-  }
+  if (time instanceof Date) return clockTimeFromDate(time);
   if (typeof time === 'object' && time !== null) return clockTimeFromFields(time);
-  throw new MalagasyIntlError('INVALID_TYPE', 'Expected HH:MM text, { hour, minute } or a Date.');
+  throw new MalagasyIntlError('INVALID_TYPE', INVALID_INPUT_MESSAGE);
 }
 
 /**
@@ -116,12 +110,12 @@ function indexSpelledTimes(): ReadonlyMap<string, ClockTime> {
 
 /** Case, apostrophes and spacing do not change the time, and "amin'ny" may be left out. */
 function normaliseTimeText(text: string): string {
-  const words = text.toLowerCase().replace(APOSTROPHES, "'").replace(SPACES, ' ').trim();
+  const words = text
+    .toLowerCase()
+    .replace(APOSTROPHES, PLAIN_APOSTROPHE)
+    .replace(SPACES, ' ')
+    .trim();
   return words.startsWith(`${TIME_WORDS.prefix} `) ? words : `${TIME_WORDS.prefix} ${words}`;
-}
-
-function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
-  return { success: false, error: new MalagasyIntlError(code, message) };
 }
 
 /**
@@ -137,19 +131,13 @@ function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
  * ```
  */
 export function safeParseTime(text: unknown): SafeParseResult<ClockTime> {
-  if (typeof text !== 'string') return failWith('INVALID_TYPE', 'Expected the time as text.');
+  if (typeof text !== 'string') return failWith('INVALID_TYPE', NOT_TEXT_MESSAGE);
   if (text.length > MAX_TIME_READ_LENGTH) {
-    return failWith(
-      'INVALID_FORMAT',
-      `Times are at most ${String(MAX_TIME_READ_LENGTH)} characters.`,
-    );
+    return failWith('INVALID_FORMAT', TOO_LONG_MESSAGE);
   }
   const time = indexSpelledTimes().get(normaliseTimeText(text));
   if (time === undefined) {
-    return failWith(
-      'INVALID_FORMAT',
-      "Expected a time such as amin'ny roa ora sy telopolo minitra tolakandro.",
-    );
+    return failWith('INVALID_FORMAT', NOT_A_SPELLED_TIME_MESSAGE);
   }
   return { success: true, data: time };
 }

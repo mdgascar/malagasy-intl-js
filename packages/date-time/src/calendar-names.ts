@@ -5,7 +5,7 @@ import {
   WEEKDAY_NAMES,
 } from './generated/date-formats.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
-import type { IsoWeekday, MonthNumber } from './calendar-date.ts';
+import type { IsoWeekday, MonthNumber } from './calendar-types.ts';
 
 /**
  * Name width: `wide` (`Novambra`, default) or `abbreviated` (`Nov`).
@@ -19,7 +19,7 @@ export type NameWidth = 'wide' | 'abbreviated';
 
 const NAME_WIDTHS: ReadonlySet<unknown> = new Set<NameWidth>(['wide', 'abbreviated']);
 
-function assertNameNumber(value: unknown, last: number, what: string): number {
+function requireNameNumber(value: unknown, last: number, what: string): number {
   if (typeof value !== 'number' || !Number.isInteger(value)) {
     throw new MalagasyIntlError('INVALID_TYPE', `Expected a whole ${what} number.`);
   }
@@ -73,7 +73,7 @@ export function weekdayNameOf(weekday: IsoWeekday, width: NameWidth): string {
  * ```
  */
 export function monthName(month: number, width: NameWidth = 'wide'): string {
-  const checkedMonth = assertNameNumber(month, MONTH_NAMES.length - 1, 'Month');
+  const checkedMonth = requireNameNumber(month, MONTH_NAMES.length - 1, 'Month');
   return monthNameOf(checkedMonth as MonthNumber, requireNameWidth(width));
 }
 
@@ -93,6 +93,6 @@ export function monthName(month: number, width: NameWidth = 'wide'): string {
  * ```
  */
 export function weekdayName(isoWeekday: number, width: NameWidth = 'wide'): string {
-  const checkedWeekday = assertNameNumber(isoWeekday, WEEKDAY_NAMES.length - 1, 'Weekday');
+  const checkedWeekday = requireNameNumber(isoWeekday, WEEKDAY_NAMES.length - 1, 'Weekday');
   return weekdayNameOf(checkedWeekday as IsoWeekday, requireNameWidth(width));
 }

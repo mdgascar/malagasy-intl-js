@@ -7,9 +7,8 @@ import {
   OPERATOR_PREFIX_LENGTH,
   type OperatorId,
 } from './generated/numbering-plan.ts';
-import type { SafeParseResult } from './generated/error-codes.ts';
+import { failWith, type SafeParseResult } from './generated/error-codes.ts';
 import { readNationalNumber } from './read-national-number.ts';
-import { failWith } from './failed-result.ts';
 
 declare const phoneNumberBrand: unique symbol;
 
@@ -38,6 +37,8 @@ export interface PhoneArea {
   readonly province: string;
 }
 
+const NOT_TEXT_MESSAGE = 'Expected the number as a string, or a whole number of digits.';
+const UNASSIGNED_PREFIX_MESSAGE = 'The prefix is not assigned to a Malagasy operator.';
 const FIXED_ZONES: ReadonlySet<string> = new Set(FIXED_ZONE_DIGITS);
 
 /**
@@ -93,7 +94,7 @@ function describeNationalNumber(nationalNumber: string): SafeParseResult<PhoneNu
   const holder = OPERATOR_BY_PREFIX.get(prefix);
   const zone = nationalNumber.charAt(OPERATOR_PREFIX_LENGTH);
   if (holder === undefined || (prefix === FIXED_ZONE_PREFIX && !FIXED_ZONES.has(zone))) {
-    return failWith('UNKNOWN_OPERATOR', 'The prefix is not assigned to a Malagasy operator.');
+    return failWith('UNKNOWN_OPERATOR', UNASSIGNED_PREFIX_MESSAGE);
   }
   const phone = {
     e164: `+${COUNTRY_CODE}${nationalNumber}`,
@@ -120,10 +121,7 @@ function describeNationalNumber(nationalNumber: string): SafeParseResult<PhoneNu
 export function safeParsePhone(input: unknown): SafeParseResult<PhoneNumber> {
   const text = phoneTextOf(input);
   if (text === undefined) {
-    return failWith(
-      'INVALID_TYPE',
-      'Expected the number as a string, or a whole number of digits.',
-    );
+    return failWith('INVALID_TYPE', NOT_TEXT_MESSAGE);
   }
   const national = readNationalNumber(text);
   return national.success ? describeNationalNumber(national.data) : national;

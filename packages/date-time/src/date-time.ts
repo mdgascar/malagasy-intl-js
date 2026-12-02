@@ -1,9 +1,10 @@
-import { addDays, toCalendarDate, type CalendarDate } from './calendar-date.ts';
+import { addDays, toCalendarDate } from './calendar-date.ts';
+import type { CalendarDate, ClockTime } from './calendar-types.ts';
 import { isEpochMilliseconds, madagascarMoment } from './epoch-time.ts';
 import { formatDate } from './format.ts';
 import { DATE_TIME_PATTERN, type DateStyle } from './generated/date-formats.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
-import { spellTime, type ClockTime } from './clock-time.ts';
+import { spellTime } from './clock-time.ts';
 import { readZonedTime, shiftToMadagascar } from './time-text.ts';
 
 /**

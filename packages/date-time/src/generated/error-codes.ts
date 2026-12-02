@@ -121,6 +121,17 @@ export class MalagasyIntlError extends Error {
 }
 
 /**
+ * @internal A rejected parse carrying its shared error code.
+ *
+ * @param code - The shared error code.
+ * @param message - What was wrong with the input.
+ * @returns `{ success: false, error }`.
+ */
+export function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
+  return { success: false, error: new MalagasyIntlError(code, message) };
+}
+
+/**
  * @internal Runs a writing function and returns its value, or the malagasy-intl error it threw.
  * Other errors are bugs and are thrown again.
  *

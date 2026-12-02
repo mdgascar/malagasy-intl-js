@@ -25,6 +25,10 @@ function significantDigits(digits: string): string {
   return digits.replace(LEADING_ZEROS, '') || ZERO;
 }
 
+function groupWholeDigits(digits: string, grouping: string): string {
+  return digits === '' ? '' : groupThousands(significantDigits(digits), grouping);
+}
+
 /**
  * Formats the text of an amount field as the user types it: digits grouped by thousands, the
  * decimal separator kept, everything else dropped. It never throws a format error, so it can run
@@ -47,11 +51,11 @@ export function formatAmountInput(text: string, options: AriarySeparatorOptions 
   assertKnownOptions(options, INPUT_OPTION_NAMES);
   const decimal = resolveDecimalSeparator(options);
   const grouping = resolveGrouping(formatGroupingId(options), decimal);
-  const at = text.indexOf(decimal);
-  if (at < 0) {
-    const digits = onlyDigits(text);
-    return digits === '' ? '' : groupThousands(significantDigits(digits), grouping);
-  }
-  const whole = groupThousands(significantDigits(onlyDigits(text.slice(0, at))), grouping);
-  return `${whole}${decimal}${onlyDigits(text.slice(at + decimal.length))}`;
+  const decimalIndex = text.indexOf(decimal);
+  if (decimalIndex < 0) return groupWholeDigits(onlyDigits(text), grouping);
+  const whole = groupThousands(
+    significantDigits(onlyDigits(text.slice(0, decimalIndex))),
+    grouping,
+  );
+  return `${whole}${decimal}${onlyDigits(text.slice(decimalIndex + decimal.length))}`;
 }

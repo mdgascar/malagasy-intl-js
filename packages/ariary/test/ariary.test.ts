@@ -22,6 +22,7 @@ const FUZZ_MAX_INPUT_LENGTH = 40;
 const MAX_INPUT_LENGTH = 32;
 const FUZZ_RUNS = 2000;
 const SAMPLE_AMOUNT = 1500;
+const NOT_AN_AMOUNT = null;
 
 const layouts = fc
   .record({
@@ -60,6 +61,12 @@ describe('formatAriary and parseAriary', () => {
         expect(result.success || result.error instanceof MalagasyIntlError).toBe(true);
       }),
       { numRuns: FUZZ_RUNS },
+    );
+  });
+
+  test('throws INVALID_TYPE when the amount is not a number or text', () => {
+    expect(() => formatAriary(NOT_AN_AMOUNT as unknown as number)).toThrow(
+      expect.objectContaining({ code: 'INVALID_TYPE' }),
     );
   });
 

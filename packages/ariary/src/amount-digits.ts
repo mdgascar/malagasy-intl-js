@@ -3,8 +3,8 @@
  * amount's exact decimal digits, so nothing below ever rounds.
  */
 import { MAX_TEXT_LENGTH, MIN_AMOUNT } from './generated/currency-format.ts';
-import { MalagasyIntlError, type SafeParseResult } from './generated/error-codes.ts';
-import { toPlainDecimal } from './exact-decimal.ts';
+import { MalagasyIntlError, failWith, type SafeParseResult } from './generated/error-codes.ts';
+import { canonicalDigits, toPlainDecimal } from './exact-decimal.ts';
 
 /** @internal The spec sets no maximum: number amounts stop where a number stops being exact. */
 export const MAX_AMOUNT = Number.MAX_SAFE_INTEGER;
@@ -47,22 +47,13 @@ export type AmountValue<Kind extends AmountResultKind> = Kind extends 'text' ? s
 const RESULT_KINDS: ReadonlySet<unknown> = new Set<AmountResultKind>(['number', 'text']);
 /** Words rule 13: ASCII digits, then optionally a point and more digits. Nothing else. */
 const DECIMAL_TEXT = /^[0-9]+(?:\.[0-9]+)?$/;
-const LEADING_ZEROS = /^0+(?=\d)/;
-const TRAILING_DECIMAL_ZEROS = /\.?0+$/;
-const POINT = '.';
 const MINUS = '-';
+const DEFAULT_KIND: AmountResultKind = 'number';
+const BAD_AS_OPTION = "as is 'number' or 'text'.";
+const OUT_OF_RANGE_MESSAGE = `Amounts go from ${String(MIN_AMOUNT)} to ${String(MAX_AMOUNT)}.`;
+const INVALID_TEXT_MESSAGE = `Amount text is digits with an optional .decimals, at most ${String(MAX_TEXT_LENGTH)} characters. Text typed by a user, such as '1 500' or '1,5', goes through parseAriary first.`;
+const INVALID_VALUE_MESSAGE = 'Amounts are finite numbers or decimal text.';
 const ZERO_DIGITS = /^0(?:\.0+)?$/;
-
-/**
- * @internal Canonical decimal text: no leading zeros, no trailing decimal zeros.
- *
- * @param text - Digits with an optional point and decimals.
- * @returns `'0012.50'` → `'12.5'`.
- */
-export function canonicalDigits(text: string): string {
-  const whole = text.replace(LEADING_ZEROS, '');
-  return whole.includes(POINT) ? whole.replace(TRAILING_DECIMAL_ZEROS, '') : whole;
-}
 
 /**
  * @internal Throws OUT_OF_RANGE for a number below 0 or above {@link MAX_AMOUNT}.
@@ -71,10 +62,7 @@ export function canonicalDigits(text: string): string {
  */
 export function assertInRange(value: number): void {
   if (value < MIN_AMOUNT || value > MAX_AMOUNT) {
-    throw new MalagasyIntlError(
-      'OUT_OF_RANGE',
-      `Amounts go from ${String(MIN_AMOUNT)} to ${String(MAX_AMOUNT)}.`,
-    );
+    throw new MalagasyIntlError('OUT_OF_RANGE', OUT_OF_RANGE_MESSAGE);
   }
 }
 
@@ -89,22 +77,19 @@ export function parseAmountDigits(value: unknown): string {
   if (typeof value === 'string') {
     const text = value.trim();
     if (text.length > MAX_TEXT_LENGTH || !DECIMAL_TEXT.test(text)) {
-      throw new MalagasyIntlError(
-        'INVALID_FORMAT',
-        `Amount text is digits with an optional .decimals, at most ${String(MAX_TEXT_LENGTH)} characters. Text typed by a user, such as '1 500' or '1,5', goes through parseAriary first.`,
-      );
+      throw new MalagasyIntlError('INVALID_FORMAT', INVALID_TEXT_MESSAGE);
     }
     return canonicalDigits(text);
   }
   if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw new MalagasyIntlError('INVALID_TYPE', 'Amounts are finite numbers or decimal text.');
+    throw new MalagasyIntlError('INVALID_TYPE', INVALID_VALUE_MESSAGE);
   }
   assertInRange(value);
   return toPlainDecimal(value);
 }
 
 /**
- * @internal A whole amount of the integer type JavaScript has for any size, as exact decimal text.
+ * A whole amount of the integer type JavaScript has for any size, as exact decimal text.
  * Amounts stay from 0 where only words and francs are concerned (rules 5 and 6).
  *
  * @param value - A `bigint` amount.
@@ -112,17 +97,23 @@ export function parseAmountDigits(value: unknown): string {
  */
 function bigintToAmountText(value: bigint): string {
   if (value < BigInt(MIN_AMOUNT)) {
-    throw new MalagasyIntlError(
-      'OUT_OF_RANGE',
-      `Amounts go from ${String(MIN_AMOUNT)} to ${String(MAX_AMOUNT)}.`,
-    );
+    throw new MalagasyIntlError('OUT_OF_RANGE', OUT_OF_RANGE_MESSAGE);
   }
   return value.toString();
 }
 
-/** A text without the spaces around it; any other value as it is. */
-function trimmedText(value: unknown): unknown {
-  return typeof value === 'string' ? value.trim() : value;
+interface SignedInput {
+  readonly isNegative: boolean;
+  readonly magnitude: unknown;
+}
+
+function splitSign(input: unknown): SignedInput {
+  if (typeof input === 'bigint') return splitSign(input.toString());
+  if (typeof input === 'number') return { isNegative: input < 0, magnitude: Math.abs(input) };
+  if (typeof input !== 'string') return { isNegative: false, magnitude: input };
+  const text = input.trim();
+  const isNegative = text.startsWith(MINUS);
+  return { isNegative, magnitude: isNegative ? text.slice(MINUS.length) : text };
 }
 
 /**
@@ -132,24 +123,21 @@ function trimmedText(value: unknown): unknown {
  * @returns Whether the amount is below zero, and its digits.
  */
 export function parseSignedAmount(value: unknown): { isNegative: boolean; digits: string } {
-  const input = typeof value === 'bigint' ? value.toString() : trimmedText(value);
-  const isText = typeof input === 'string';
-  const isNegative = isText ? input.startsWith(MINUS) : typeof input === 'number' && input < 0;
-  const magnitude = !isNegative ? input : isText ? input.slice(MINUS.length) : -(input as number);
+  const { isNegative, magnitude } = splitSign(value);
   const digits = parseAmountDigits(magnitude);
   return { isNegative: isNegative && !ZERO_DIGITS.test(digits), digits };
 }
 
 /**
- * @internal The result kind the options ask for.
+ * @internal Checks the `as` option of a function that gives back an amount.
  *
- * @param options - The options the caller passed.
- * @returns `number` or `text`, or `undefined` for bad options.
+ * @param kind - The `as` option the caller passed, `number` when absent.
+ * @returns `number` or `text`.
+ * @throws {@link MalagasyIntlError} INVALID_TYPE for any other value.
  */
-export function readResultKind(options: unknown): AmountResultKind | undefined {
-  if (typeof options !== 'object' || options === null) return undefined;
-  const { as = 'number' } = options as AmountResultOptions;
-  return RESULT_KINDS.has(as) ? as : undefined;
+export function resolveResultKind(kind: unknown = DEFAULT_KIND): AmountResultKind {
+  if (!RESULT_KINDS.has(kind)) throw new MalagasyIntlError('INVALID_TYPE', BAD_AS_OPTION);
+  return kind as AmountResultKind;
 }
 
 /**
@@ -160,15 +148,13 @@ export function readResultKind(options: unknown): AmountResultKind | undefined {
  */
 export function toExactNumber(digits: string): SafeParseResult<number> {
   const value = Number(digits);
-  if (value <= MAX_AMOUNT && toPlainDecimal(value) === digits)
+  if (value <= MAX_AMOUNT && toPlainDecimal(value) === digits) {
     return { success: true, data: value };
-  return {
-    success: false,
-    error: new MalagasyIntlError(
-      'PRECISION_LOSS',
-      `${digits} does not fit a number exactly; pass { as: 'text' } for the exact digits.`,
-    ),
-  };
+  }
+  return failWith(
+    'PRECISION_LOSS',
+    `${digits} does not fit a number exactly; pass { as: 'text' } for the exact digits.`,
+  );
 }
 
 /**

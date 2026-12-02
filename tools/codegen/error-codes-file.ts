@@ -1,8 +1,6 @@
 /** The generated errors.ts shared by every package: error codes, MalagasyIntlError, SafeParseResult and the safe-call helpers. */
-import type { ErrorDefinition } from '../lib/spec-files.ts';
+import { JSON_INDENT, type ErrorDefinition } from '../lib/spec-files.ts';
 import { GENERATED_HEADER, literal } from './emit-literals.ts';
-
-const JSON_INDENT = 2;
 
 export function errorsFile(errors: readonly ErrorDefinition[], specVersion: string): string {
   const codeUnion = errors.map((error) => literal(error.code)).join(' | ');
@@ -106,6 +104,17 @@ export class MalagasyIntlError extends Error {
   static override [Symbol.hasInstance](value: unknown): boolean {
     return value instanceof Error && value.name === 'MalagasyIntlError' && 'code' in value;
   }
+}
+
+/**
+ * @internal A rejected parse carrying its shared error code.
+ *
+ * @param code - The shared error code.
+ * @param message - What was wrong with the input.
+ * @returns \`{ success: false, error }\`.
+ */
+export function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
+  return { success: false, error: new MalagasyIntlError(code, message) };
 }
 
 /**

@@ -6,16 +6,15 @@ import {
   WEEKDAY_NAMES,
   type DateStyle,
 } from './generated/date-formats.ts';
-import {
-  MalagasyIntlError,
-  type ErrorCode,
-  type SafeParseResult,
-} from './generated/error-codes.ts';
-import { assertRealTextDate, isoWeekdayOf, type CalendarDate } from './calendar-date.ts';
+import { failWith, safeCall, type SafeParseResult } from './generated/error-codes.ts';
+import { assertRealTextDate, isoWeekdayOf } from './calendar-date.ts';
+import type { CalendarDate } from './calendar-types.ts';
+import type { PatternToken } from './pattern-token.ts';
 
-type PatternToken = 'EEEE' | 'MMMM' | 'MMM' | 'MM' | 'dd' | 'd' | 'y';
-
-/** Fields read from one style, before the calendar checks them. */
+/**
+ * Fields read from one style, before the calendar checks them. Every style writes a year, a
+ * month and a day; the weekday only in `full`.
+ */
 interface ReadFields {
   readonly year: number;
   readonly month: number;
@@ -37,6 +36,10 @@ const NUMERIC_SEPARATOR = '[/.-]';
 const DAY_OR_MONTH = '(\\d{1,2})';
 const YEAR = '(\\d{1,4})';
 const WHITESPACE = /^\s+$/;
+const NOT_TEXT_MESSAGE = 'Expected the date as text.';
+const WEEKDAY_MISMATCH_MESSAGE = 'The weekday does not match the date.';
+const TOO_LONG_MESSAGE = `Dates are at most ${String(MAX_READ_LENGTH)} characters.`;
+const NOT_A_DATE_MESSAGE = 'Expected a date such as 23 Novambra 2026 or 23/11/2026.';
 
 function namesPattern(names: readonly string[]): string {
   return `(${names.filter((name) => name !== '').join('|')})`;
@@ -94,17 +97,12 @@ function matchStyle(text: string, reader: StyleReader): ReadFields | undefined {
   reader.fields.forEach(([name, token], index) => {
     fields[name] = captureToNumber(token, String(match[index + 1]));
   });
-  /** Every style writes a year, a month and a day; the weekday only in `full`. */
   return {
     year: Number(fields.year),
     month: Number(fields.month),
     day: Number(fields.day),
     weekday: fields.weekday,
   };
-}
-
-function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
-  return { success: false, error: new MalagasyIntlError(code, message) };
 }
 
 function styleReadersFor(style: unknown): readonly StyleReader[] | undefined {
@@ -115,15 +113,14 @@ function styleReadersFor(style: unknown): readonly StyleReader[] | undefined {
 
 /** The calendar checks the fields; a weekday, when written, must be the date's own. */
 function assertDateFields(fields: ReadFields): SafeParseResult<CalendarDate> {
-  try {
-    const date = assertRealTextDate({ year: fields.year, month: fields.month, day: fields.day });
-    if (fields.weekday !== undefined && fields.weekday !== isoWeekdayOf(date)) {
-      return failWith('INVALID_FORMAT', 'The weekday does not match the date.');
-    }
-    return { success: true, data: date };
-  } catch (error) {
-    return { success: false, error: error as MalagasyIntlError };
+  const checked = safeCall(() =>
+    assertRealTextDate({ year: fields.year, month: fields.month, day: fields.day }),
+  );
+  if (!checked.success) return checked;
+  if (fields.weekday !== undefined && fields.weekday !== isoWeekdayOf(checked.data)) {
+    return failWith('INVALID_FORMAT', WEEKDAY_MISMATCH_MESSAGE);
   }
+  return checked;
 }
 
 /**
@@ -140,21 +137,21 @@ function assertDateFields(fields: ReadFields): SafeParseResult<CalendarDate> {
  * ```
  */
 export function safeParseDate(text: unknown, style?: DateStyle): SafeParseResult<CalendarDate> {
-  if (typeof text !== 'string') return failWith('INVALID_TYPE', 'Expected the date as text.');
+  if (typeof text !== 'string') return failWith('INVALID_TYPE', NOT_TEXT_MESSAGE);
   const styleReaders = styleReadersFor(style);
   if (styleReaders === undefined) {
     return failWith('INVALID_TYPE', `Style is one of: ${[...READERS.keys()].join(', ')}.`);
   }
   const trimmed = text.trim();
   if (text.length > MAX_READ_LENGTH) {
-    return failWith('INVALID_FORMAT', `Dates are at most ${String(MAX_READ_LENGTH)} characters.`);
+    return failWith('INVALID_FORMAT', TOO_LONG_MESSAGE);
   }
   const results = styleReaders
     .flatMap((reader) => matchStyle(trimmed, reader) ?? [])
     .map(assertDateFields);
   const [first] = results;
   if (first === undefined) {
-    return failWith('INVALID_FORMAT', 'Expected a date such as 23 Novambra 2026 or 23/11/2026.');
+    return failWith('INVALID_FORMAT', NOT_A_DATE_MESSAGE);
   }
   return results.find((result) => result.success) ?? first;
 }

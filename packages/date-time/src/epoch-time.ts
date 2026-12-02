@@ -1,9 +1,9 @@
 /**
- * Timestamps (rule 11): a whole number from `EPOCH_MIN_MILLISECONDS` up is Unix time in
+ * Timestamps and `Date` values. Timestamps (rule 11): a whole number from `EPOCH_MIN_MILLISECONDS` up is Unix time in
  * milliseconds, read in Madagascar time (rule 10).
  */
-import type { CalendarDate } from './calendar-date.ts';
-import type { ClockTime } from './clock-time.ts';
+import type { CalendarDate, ClockTime } from './calendar-types.ts';
+import { MalagasyIntlError } from './generated/error-codes.ts';
 import {
   EPOCH_MAX_MILLISECONDS,
   EPOCH_MIN_MILLISECONDS,
@@ -12,6 +12,7 @@ import {
 
 const MILLISECONDS_PER_MINUTE = 60_000;
 const MONTH_NUMBER_OFFSET = 1;
+const INVALID_DATE_MESSAGE = 'Invalid Date.';
 
 /** A date and a time of day, as they are in Madagascar at one instant. */
 export interface MadagascarMoment {
@@ -51,4 +52,16 @@ export function madagascarMoment(milliseconds: number): MadagascarMoment {
     },
     clock: { hour: moved.getUTCHours(), minute: moved.getUTCMinutes() },
   };
+}
+
+/**
+ * @internal Refuses a `Date` that holds no time, such as `new Date(NaN)`.
+ *
+ * @param date - A `Date` the caller passed.
+ * @throws {@link MalagasyIntlError} INVALID_FORMAT for an Invalid Date.
+ */
+export function assertValidDate(date: Date): void {
+  if (Number.isNaN(date.getTime())) {
+    throw new MalagasyIntlError('INVALID_FORMAT', INVALID_DATE_MESSAGE);
+  }
 }

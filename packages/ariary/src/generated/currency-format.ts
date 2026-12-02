@@ -20,7 +20,7 @@ export const SYMBOL_SEPARATOR = '\u00a0' as const;
 /** @internal */
 export const GROUP_SIZE = 3 as const;
 
-/** Thousand separator used by {@link formatAriary}: `space` (default) or `dot`. */
+/** Thousand separator used by {@link formatAriary}: `space` (default), `dot`, `comma` or `none`. */
 export type AriaryGrouping = 'space' | 'dot' | 'comma' | 'none';
 
 /** @internal Grouping option → separator character; the first entry is the default. */

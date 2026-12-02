@@ -13,21 +13,27 @@ const LINE_COMMENT = /^\s*\/\/(?!\s*(eslint-|@ts-|prettier-ignore|GENERATED:))/;
 const EM_DASH_CODE_POINT = 0x2014;
 const EM_DASH = String.fromCodePoint(EM_DASH_CODE_POINT);
 
-const files = execFileSync('git', ['ls-files'], { encoding: 'utf8' })
-  .split('\n')
-  .filter((file) => TEXT_FILE.test(file) && !SKIPPED.test(file));
-
-const problems = files.flatMap((file) =>
-  readFileSync(file, 'utf8')
+function trackedTextFiles(): string[] {
+  return execFileSync('git', ['ls-files'], { encoding: 'utf8' })
     .split('\n')
-    .flatMap((line, index) => {
-      const where = `${file}:${String(index + 1)}`;
-      const found: string[] = [];
-      if (line.includes(EM_DASH)) found.push(`${where}: em dash`);
-      if (CODE_FILE.test(file) && LINE_COMMENT.test(line)) found.push(`${where}: inline comment`);
-      return found;
-    }),
-);
+    .filter((file) => TEXT_FILE.test(file) && !SKIPPED.test(file));
+}
+
+function problemsInLine(file: string, line: string, index: number): string[] {
+  const where = `${file}:${String(index + 1)}`;
+  const found: string[] = [];
+  if (line.includes(EM_DASH)) found.push(`${where}: em dash`);
+  if (CODE_FILE.test(file) && LINE_COMMENT.test(line)) found.push(`${where}: inline comment`);
+  return found;
+}
+
+function problemsInFile(file: string): string[] {
+  return readFileSync(file, 'utf8')
+    .split('\n')
+    .flatMap((line, index) => problemsInLine(file, line, index));
+}
+
+const problems = trackedTextFiles().flatMap(problemsInFile);
 
 if (problems.length > 0) {
   console.error(`Style check failed:\n- ${problems.join('\n- ')}`);

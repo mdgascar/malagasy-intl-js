@@ -1,5 +1,5 @@
 import { spellWholeNumber } from './cardinal-speller.ts';
-import { splitDecimalParts } from './exact-decimal.ts';
+import { DECIMAL_POINT, splitDecimalParts, stripLeadingZeros } from './exact-decimal.ts';
 import {
   ORDINAL_FIRST,
   ORDINAL_PREFIX,
@@ -10,13 +10,11 @@ import { MalagasyIntlError } from './generated/error-codes.ts';
 import { requireNumberSystem, type SpellOptions } from './number-system.ts';
 
 const STARTS_WITH_VOWEL: ReadonlySet<string> = new Set(VOWELS);
-const LEADING_ZEROS = /^0+/;
 const ONE = '1';
-const POINT = '.';
 
 /** Rule 14: whole digits from 1 up; a point in text or decimals in a number are not ordinals. */
 function ordinalDigits(value: unknown): string {
-  if (typeof value === 'string' && value.includes(POINT)) {
+  if (typeof value === 'string' && value.includes(DECIMAL_POINT)) {
     throw new MalagasyIntlError(
       'INVALID_FORMAT',
       'spellOrdinal reads whole digits, with no point.',
@@ -26,7 +24,7 @@ function ordinalDigits(value: unknown): string {
   if (decimals !== undefined) {
     throw new MalagasyIntlError('INVALID_TYPE', 'spellOrdinal expects a whole number.');
   }
-  const significant = whole.replace(LEADING_ZEROS, '');
+  const significant = stripLeadingZeros(whole);
   if (significant === '') {
     throw new MalagasyIntlError('OUT_OF_RANGE', 'Ordinals start at 1 (voalohany).');
   }
@@ -56,8 +54,9 @@ function ordinalDigits(value: unknown): string {
  */
 export function spellOrdinal(value: number | string | bigint, options: SpellOptions = {}): string {
   const digits = ordinalDigits(value);
-  const cardinal = spellWholeNumber(digits, requireNumberSystem(options));
+  const system = requireNumberSystem(options);
   if (digits === ONE) return ORDINAL_FIRST;
+  const cardinal = spellWholeNumber(digits, system);
   const prefix = STARTS_WITH_VOWEL.has(cardinal.charAt(0))
     ? ORDINAL_PREFIX_BEFORE_VOWEL
     : ORDINAL_PREFIX;

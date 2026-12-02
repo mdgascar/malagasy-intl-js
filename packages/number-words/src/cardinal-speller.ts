@@ -11,6 +11,7 @@ import {
   UNIT_WORDS,
   ZERO_WORD,
 } from './generated/word-tables.ts';
+import { stripLeadingZeros } from './exact-decimal.ts';
 import type { NumberSystem } from './number-system.ts';
 
 type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
@@ -27,7 +28,6 @@ const HUNDRED = BASE * BASE;
 const BELOW_THOUSAND_DIGITS = 3;
 /** Rule 7: a count of one is bare only for arivo. */
 const BARE_ONE_EXPONENT = SCALES[0].exponent;
-const LEADING_ZEROS = /^0+/;
 const ONE = '1';
 const JOINERS: Readonly<Record<Role, string>> = {
   number: JOINER_BETWEEN_GROUPS,
@@ -89,7 +89,7 @@ function scaleCount(digits: string, scale: Scale): string {
   const end = digits.length - scale.exponent;
   if (end <= 0) return '';
   const start = scale.countDigits === null ? 0 : Math.max(0, end - scale.countDigits);
-  return digits.slice(start, end).replace(LEADING_ZEROS, '');
+  return stripLeadingZeros(digits.slice(start, end));
 }
 
 function spellScaleGroup(digits: string, scale: Scale, scales: ScaleTable): string {
@@ -120,7 +120,7 @@ function spellNumberGroups(significant: string, scales: ScaleTable, role: Role):
  * @returns The words: `'2586'` → `'enina amby valopolo sy dimanjato sy roa arivo'`.
  */
 export function spellWholeNumber(digits: string, system: NumberSystem): string {
-  const significant = digits.replace(LEADING_ZEROS, '');
+  const significant = stripLeadingZeros(digits);
   if (significant === '') return ZERO_WORD;
   return spellNumberGroups(significant, scalesOfSystem(significant, system), 'number');
 }

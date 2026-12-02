@@ -6,34 +6,25 @@ import {
   ORDINAL_PREFIX,
   ORDINAL_PREFIX_BEFORE_VOWEL,
 } from './generated/word-tables.ts';
-import {
-  MalagasyIntlError,
-  type ErrorCode,
-  type SafeParseResult,
-} from './generated/error-codes.ts';
+import { failWith, type SafeParseResult } from './generated/error-codes.ts';
+import { DECIMAL_POINT } from './exact-decimal.ts';
 import { SYSTEMS } from './number-system.ts';
 import { spellOrdinal } from './ordinal.ts';
+import { normaliseWords } from './normalise-words.ts';
+import { safeParseWords } from './parse.ts';
 import {
-  normaliseWords,
   readResultKind,
-  safeParseWords,
-  toExactNumber,
+  toRequestedKind,
   type ParseResultKind,
   type ParseWordsOptions,
   type ParsedValue,
-} from './parse.ts';
+} from './parse-result.ts';
 
 const ONE_DIGIT = '1';
-const DECIMAL_POINT = '.';
 const ZERO_DIGITS = /^0+$/;
 const ORDINAL_PREFIXES = [ORDINAL_PREFIX, ORDINAL_PREFIX_BEFORE_VOWEL] as const;
 const NOT_TEXT = 'Expected the ordinal as text.';
-const BAD_AS_OPTION = "as is 'number' or 'text'.";
 const NOT_AN_ORDINAL = 'Expected an ordinal such as fahatelo, as spellOrdinal writes it.';
-
-function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
-  return { success: false, error: new MalagasyIntlError(code, message) };
-}
 
 /** Whether `spellOrdinal` writes these digits as exactly this text, in some system. */
 function isWrittenAs(digits: string, text: string): boolean {
@@ -77,10 +68,10 @@ export function safeParseOrdinal(
 ): SafeParseResult<number | string> {
   if (typeof text !== 'string') return failWith('INVALID_TYPE', NOT_TEXT);
   const kind = readResultKind(options);
-  if (kind === undefined) return failWith('INVALID_TYPE', BAD_AS_OPTION);
+  if (!kind.success) return kind;
   const digits = ordinalDigitsOf(normaliseWords(text));
   if (digits === undefined) return failWith('INVALID_FORMAT', NOT_AN_ORDINAL);
-  return kind === 'text' ? { success: true, data: digits } : toExactNumber(digits);
+  return toRequestedKind(digits, kind.data);
 }
 
 /**

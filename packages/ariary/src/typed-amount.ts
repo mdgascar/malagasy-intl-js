@@ -96,7 +96,7 @@ export function acceptedGroupings(grouping: string | undefined, decimal: string)
 }
 
 /**
- * Extracts the digits of an amount such as `Ar 1 500`, `1.500 Ar`, `MGA 1500` or `1 500,50`.
+ * @internal Extracts the digits of an amount such as `Ar 1 500`, `1.500 Ar`, `MGA 1500` or `1 500,50`.
  *
  * @param text - An amount as typed by a user.
  * @param separators - The grouping and decimal characters to accept.

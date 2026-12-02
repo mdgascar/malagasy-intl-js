@@ -1,4 +1,4 @@
-/** phone: spec data → lookup tables → TypeScript constants. */
+/** phone-number: spec data → lookup tables → TypeScript constants. */
 import { constant, literal, publicConstant } from '../emit-literals.ts';
 
 interface PhoneData {
@@ -29,6 +29,8 @@ interface PhoneData {
 }
 
 type LineType = 'mobile' | 'fixed';
+
+const OPERATOR_ENTRY_TYPE = `{ readonly operator: OperatorId; readonly type: ${literal('mobile')} | ${literal('fixed')} }`;
 type PrefixEntry = readonly [string, { readonly operator: string; readonly type: LineType }];
 
 interface PhoneTables {
@@ -98,7 +100,7 @@ export function emit(data: PhoneData): string[] {
         ' */',
       ].join('\n'),
     ),
-    `/** @internal Two-digit operator code → operator and line type. */\nexport const OPERATOR_BY_PREFIX: ReadonlyMap<string, { readonly operator: OperatorId; readonly type: 'mobile' | 'fixed' }> = new Map<string, { readonly operator: OperatorId; readonly type: 'mobile' | 'fixed' }>(${literal(tables.operatorByPrefix)});`,
+    `/** @internal Two-digit operator code → operator and line type. */\nexport const OPERATOR_BY_PREFIX: ReadonlyMap<string, ${OPERATOR_ENTRY_TYPE}> = new Map<string, ${OPERATOR_ENTRY_TYPE}>(${literal(tables.operatorByPrefix)});`,
     constant('OPERATOR_PREFIX_LENGTH', tables.operatorPrefixLength),
     constant(
       'FIXED_ZONE_PREFIX',

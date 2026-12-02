@@ -1,14 +1,9 @@
 import { DEFAULT_STYLE, STYLE_PATTERNS, type DateStyle } from './generated/date-formats.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
-import {
-  isoWeekdayOf,
-  toCalendarDate,
-  type CalendarDate,
-  type MonthNumber,
-} from './calendar-date.ts';
+import { isoWeekdayOf, toCalendarDate } from './calendar-date.ts';
+import type { CalendarDate, MonthNumber } from './calendar-types.ts';
+import type { PatternToken } from './pattern-token.ts';
 import { monthNameOf, weekdayNameOf } from './calendar-names.ts';
-
-type PatternToken = 'EEEE' | 'MMMM' | 'MMM' | 'MM' | 'dd' | 'd' | 'y';
 
 /** CLDR pattern letters used by the spec styles; longest first so `MMMM` wins over `MM`. */
 const PATTERN_TOKEN = /EEEE|MMMM|MMM|MM|dd|d|y/g;

@@ -4,7 +4,7 @@
  * followed by a time zone (`Z`, `+03:00`), which makes it an instant read in Madagascar time.
  */
 import { MADAGASCAR_OFFSET_MINUTES } from './generated/date-formats.ts';
-import type { ClockTime } from './clock-time.ts';
+import type { ClockTime } from './calendar-types.ts';
 
 const CLOCK_TEXT = /^([01]?\d|2[0-3])(?::([0-5]\d)(?::[0-5]\d)?|h([0-5]\d)?)$/i;
 const TIME_ZONE_SUFFIX = /(z|([+-])([01]\d|2[0-3])(?::?([0-5]\d))?)$/i;

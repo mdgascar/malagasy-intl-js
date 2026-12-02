@@ -1,13 +1,11 @@
 /**
  * Typing in a phone field (rule 6): the text typed so far, grouped as `formatPhone` groups it.
  */
-import { COUNTRY_CODE, GROUPING, TRUNK_PREFIX } from './generated/numbering-plan.ts';
-import { groupDigits } from './format.ts';
+import { COUNTRY_CODE, NATIONAL_NUMBER_LENGTH, TRUNK_PREFIX } from './generated/numbering-plan.ts';
+import { GROUP_SEPARATOR, groupDigits } from './format.ts';
 
 const NOT_A_DIGIT = /\D/g;
 const INTERNATIONAL_MARK = '+';
-const GROUP_SEPARATOR = ' ';
-const NATIONAL_NUMBER_LENGTH = GROUPING.reduce((total, size) => total + size, 0);
 
 /** The country code and the grouped national digits, with a space only when there are digits. */
 function withCountryCode(nationalDigits: string): string {
@@ -16,7 +14,7 @@ function withCountryCode(nationalDigits: string): string {
   return `${INTERNATIONAL_MARK}${COUNTRY_CODE}${separator}${national}`;
 }
 
-/** The grouped national digits, at most nine of them. */
+/** The grouped national digits, at most as many as a national number has. */
 function nationalGroups(digits: string): string {
   return groupDigits(digits.slice(0, NATIONAL_NUMBER_LENGTH));
 }

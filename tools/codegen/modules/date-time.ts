@@ -1,4 +1,4 @@
-/** date: spec data → lookup tables → TypeScript constants. */
+/** date-time: spec data → lookup tables → TypeScript constants. */
 import { constant, literal } from '../emit-literals.ts';
 
 interface DateData {
