@@ -27,10 +27,10 @@ const WEEKDAY_NAME_RESULT = 'Alatsinainy';
 const WEEKDAY_NAME_BAD_INPUT = 8;
 const WEEKDAY_NAME_BAD_ARGS = [WEEKDAY_NAME_BAD_INPUT] as const;
 const SPELL_TIME_ARGS = ['14:30'] as const;
-const SPELL_TIME_RESULT = "amin'ny roa sy telopolo minitra tolakandro";
+const SPELL_TIME_RESULT = "amin'ny roa ora sy telopolo minitra tolakandro";
 const SPELL_TIME_BAD_ARGS = ['25:00'] as const;
 const SPELL_DATE_TIME_ARGS = ['2026-11-23T14:30'] as const;
-const SPELL_DATE_TIME_RESULT = "23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro";
+const SPELL_DATE_TIME_RESULT = "23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro";
 const SPELL_DATE_TIME_BAD_ARGS = ['2026-11-23'] as const;
 
 describe('safe and try forms of the writing functions', () => {

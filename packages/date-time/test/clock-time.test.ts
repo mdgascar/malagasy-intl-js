@@ -6,7 +6,7 @@ const LAST_HOUR = 23;
 const LAST_MINUTE = 59;
 const AFTERNOON_HOUR = 14;
 const THIRTY_MINUTES = 30;
-const TWO_THIRTY_PM = "amin'ny roa sy telopolo minitra tolakandro";
+const TWO_THIRTY_PM = "amin'ny roa ora sy telopolo minitra tolakandro";
 
 const clockTimes = fc.record({
   hour: fc.integer({ min: 0, max: LAST_HOUR }),

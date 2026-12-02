@@ -88,7 +88,15 @@ export const MAX_YEAR = 9999 as const;
 export const DATE_TIME_PATTERN = '{1} {0}' as const;
 
 /** @internal Rule 7: the words around the hour. */
-export const TIME_WORDS = { prefix: "amin'ny", after: 'sy', minuteWord: 'minitra' } as const;
+export const TIME_WORDS = {
+  prefix: "amin'ny",
+  hourWord: 'ora',
+  after: 'sy',
+  minuteWord: 'minitra',
+} as const;
+
+/** @internal Rule 10: Madagascar time, minutes ahead of UTC (no daylight saving). */
+export const MADAGASCAR_OFFSET_MINUTES = 180 as const;
 
 /** @internal Index = hour 0–23 → part of the day. */
 export const DAY_PARTS = [

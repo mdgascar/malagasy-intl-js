@@ -16,9 +16,11 @@ interface DateData {
   readonly dateTime: { readonly pattern: string };
   readonly time: {
     readonly prefix: string;
+    readonly hourWord: string;
     readonly after: string;
     readonly minuteWord: string;
   };
+  readonly timeZone: { readonly offsetMinutes: number };
   readonly dayParts: readonly {
     readonly from: number;
     readonly to: number;
@@ -47,6 +49,7 @@ interface DateTables {
   readonly maxTimeReadLength: number;
   readonly dateTimePattern: string;
   readonly time: DateData['time'];
+  readonly timeZoneOffsetMinutes: number;
   readonly dayParts: readonly string[];
 }
 
@@ -77,6 +80,7 @@ function dateTables(data: DateData): DateTables {
     maxTimeReadLength: data.limits.maxTimeReadLength,
     dateTimePattern: data.dateTime.pattern,
     time: data.time,
+    timeZoneOffsetMinutes: data.timeZone.offsetMinutes,
     dayParts: dayPartByHour(data.dayParts),
   };
 }
@@ -117,6 +121,11 @@ export function emit(data: DateData): string[] {
       'Rule 9: where the date and the time go.',
     ),
     constant('TIME_WORDS', tables.time, 'Rule 7: the words around the hour.'),
+    constant(
+      'MADAGASCAR_OFFSET_MINUTES',
+      tables.timeZoneOffsetMinutes,
+      'Rule 10: Madagascar time, minutes ahead of UTC (no daylight saving).',
+    ),
     constant('DAY_PARTS', tables.dayParts, 'Index = hour 0–23 → part of the day.'),
     constant('MAX_TIME_READ_LENGTH', tables.maxTimeReadLength, 'Longest text parseTime reads.'),
   ];

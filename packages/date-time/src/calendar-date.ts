@@ -1,5 +1,5 @@
 import { MAX_YEAR, MIN_YEAR, WEEKDAY_NAMES } from './generated/date-formats.ts';
-import { TIME_ZONE_MESSAGE, hasTimeZone, readClockText } from './time-text.ts';
+import { readZonedTime, shiftToMadagascar } from './time-text.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
 
 /**
@@ -71,20 +71,43 @@ export function assertRealTextDate(date: CalendarDate): CalendarDate {
   return assertRealDate(date, 'INVALID_FORMAT');
 }
 
+/**
+ * @internal A date some days later (or earlier), from the calendar of UTC so no local time zone
+ * can move it. Years outside 1 to 9999 are `OUT_OF_RANGE`.
+ *
+ * @param date - The date to move.
+ * @param days - How many days to add: -1, 0 or 1 for a time zone shift.
+ * @returns The moved date.
+ */
+export function addDays(date: CalendarDate, days: number): CalendarDate {
+  if (days === 0) return date;
+  const moved = utcDate(date);
+  moved.setUTCDate(moved.getUTCDate() + days);
+  return assertRealDate(
+    { year: moved.getUTCFullYear(), month: moved.getUTCMonth() + 1, day: moved.getUTCDate() },
+    'OUT_OF_RANGE',
+  );
+}
+
 function calendarDateFromText(text: string): CalendarDate {
   const match = ISO_DATE.exec(text);
   if (match === null)
     throw new MalagasyIntlError('INVALID_FORMAT', 'Expected a date as YYYY-MM-DD.');
   const [, year, month, day, time] = match;
-  if (time !== undefined && readClockText(time) === undefined) {
+  const written = assertRealTextDate({
+    year: Number(year),
+    month: Number(month),
+    day: Number(day),
+  });
+  if (time === undefined) return written;
+  const read = readZonedTime(time);
+  if (read === undefined) {
     throw new MalagasyIntlError(
       'INVALID_FORMAT',
-      hasTimeZone(time)
-        ? TIME_ZONE_MESSAGE
-        : 'Expected a date as YYYY-MM-DD, then an optional time.',
+      'Expected a date as YYYY-MM-DD, then an optional time with an optional time zone.',
     );
   }
-  return assertRealTextDate({ year: Number(year), month: Number(month), day: Number(day) });
+  return addDays(written, shiftToMadagascar(read).dayShift);
 }
 
 function calendarDateFromFields(fields: object): CalendarDate {

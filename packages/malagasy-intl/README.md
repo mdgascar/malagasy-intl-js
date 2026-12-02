@@ -16,7 +16,7 @@ spell(21); // 'iraika amby roapolo'
 formatPhone('0341234567', 'international'); // '+261 34 12 345 67'
 formatAriary(1500); // '1 500 Ar'
 formatDate('2026-11-23', 'full'); // 'Alatsinainy 23 Novambra 2026'
-spellTime('14:30'); // "amin'ny roa sy telopolo minitra tolakandro"
+spellTime('14:30'); // "amin'ny roa ora sy telopolo minitra tolakandro"
 ```
 
 Prefer the single-module packages (`@mdgascar/number-words`, `phone`, `ariary`, `date`) when

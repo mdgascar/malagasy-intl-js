@@ -1,5 +1,5 @@
 import { spell } from '@mdgascar/number-words';
-import { TIME_ZONE_MESSAGE, hasTimeZone, readClockText } from './time-text.ts';
+import { readZonedTime, shiftToMadagascar } from './time-text.ts';
 import { DAY_PARTS, MAX_TIME_READ_LENGTH, TIME_WORDS } from './generated/date-formats.ts';
 import {
   MalagasyIntlError,
@@ -35,7 +35,13 @@ function spellMinutes(minute: number): string {
 
 function spellClockTime({ hour, minute }: ClockTime): string {
   const onTheClock = hour % HOURS_ON_THE_CLOCK || HOURS_ON_THE_CLOCK;
-  return [TIME_WORDS.prefix, spell(onTheClock), spellMinutes(minute), String(DAY_PARTS[hour])]
+  return [
+    TIME_WORDS.prefix,
+    spell(onTheClock),
+    TIME_WORDS.hourWord,
+    spellMinutes(minute),
+    String(DAY_PARTS[hour]),
+  ]
     .filter((word) => word !== '')
     .join(' ');
 }
@@ -57,11 +63,11 @@ function clockTimeFromFields(fields: object): ClockTime {
 
 function toClockTime(time: unknown): ClockTime {
   if (typeof time === 'string') {
-    const clock = readClockText(time);
-    if (clock !== undefined) return clock;
+    const read = readZonedTime(time);
+    if (read !== undefined) return shiftToMadagascar(read).clock;
     throw new MalagasyIntlError(
       'INVALID_FORMAT',
-      hasTimeZone(time) ? TIME_ZONE_MESSAGE : 'Expected a time as HH:MM, HH:MM:SS or 9h30.',
+      'Expected a time as HH:MM, HH:MM:SS or 9h30, optionally with a time zone.',
     );
   }
   if (time instanceof Date) {
@@ -74,7 +80,7 @@ function toClockTime(time: unknown): ClockTime {
 }
 
 /**
- * Says a time of day in Malagasy: `amin'ny`, the hour on a 12-hour clock, the minutes, then
+ * Says a time of day in Malagasy: `amin'ny`, the hour on a 12-hour clock and `ora` (hour), the minutes, then
  * the part of the day.
  *
  * @param time - `HH:MM` text, `{ hour, minute }`, or a `Date` (read in its local time).
@@ -84,9 +90,9 @@ function toClockTime(time: unknown): ClockTime {
  *
  * @example
  * ```ts
- * spellTime('14:30'); // "amin'ny roa sy telopolo minitra tolakandro"
- * spellTime('07:15'); // "amin'ny fito sy dimy ambin'ny folo minitra maraina"
- * spellTime('17:45'); // "amin'ny dimy sy dimy amby efapolo minitra tolakandro"
+ * spellTime('14:30'); // "amin'ny roa ora sy telopolo minitra tolakandro"
+ * spellTime('07:15'); // "amin'ny fito ora sy dimy ambin'ny folo minitra maraina"
+ * spellTime('17:45'); // "amin'ny dimy ora sy dimy amby efapolo minitra tolakandro"
  * ```
  */
 export function spellTime(time: string | ClockTime | Date): string {
@@ -124,7 +130,7 @@ function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
  *
  * @example
  * ```ts
- * const result = safeParseTime("amin'ny roa sy telopolo minitra tolakandro");
+ * const result = safeParseTime("amin'ny roa ora sy telopolo minitra tolakandro");
  * if (result.success) result.data; // { hour: 14, minute: 30 }
  * ```
  */
@@ -140,7 +146,7 @@ export function safeParseTime(text: unknown): SafeParseResult<ClockTime> {
   if (time === undefined) {
     return failWith(
       'INVALID_FORMAT',
-      "Expected a time such as amin'ny roa sy telopolo minitra tolakandro.",
+      "Expected a time such as amin'ny roa ora sy telopolo minitra tolakandro.",
     );
   }
   return { success: true, data: time };
@@ -156,7 +162,7 @@ export function safeParseTime(text: unknown): SafeParseResult<ClockTime> {
  *
  * @example
  * ```ts
- * parseTime("amin'ny roa sy telopolo minitra tolakandro"); // { hour: 14, minute: 30 }
+ * parseTime("amin'ny roa ora sy telopolo minitra tolakandro"); // { hour: 14, minute: 30 }
  * ```
  */
 export function parseTime(text: string): ClockTime {
@@ -173,7 +179,7 @@ export function parseTime(text: string): ClockTime {
  *
  * @example
  * ```ts
- * tryParseTime("amin'ny fito maraina"); // { hour: 7, minute: 0 }
+ * tryParseTime("amin'ny fito ora maraina"); // { hour: 7, minute: 0 }
  * tryParseTime('seven'); // undefined
  * ```
  */

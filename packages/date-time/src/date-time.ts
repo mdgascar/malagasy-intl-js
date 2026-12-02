@@ -1,8 +1,9 @@
-import type { CalendarDate } from './calendar-date.ts';
+import { addDays, toCalendarDate, type CalendarDate } from './calendar-date.ts';
 import { formatDate } from './format.ts';
 import { DATE_TIME_PATTERN, type DateStyle } from './generated/date-formats.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
 import { spellTime, type ClockTime } from './clock-time.ts';
+import { readZonedTime, shiftToMadagascar } from './time-text.ts';
 
 /**
  * A date and a time of day: calendar fields plus hour and minute.
@@ -22,13 +23,21 @@ const TIME_PLACE = '{0}';
 const DATE_TIME_FORMAT_MESSAGE = 'Expected YYYY-MM-DDTHH:MM, with optional seconds.';
 const INVALID_INPUT_MESSAGE = 'Expected YYYY-MM-DDTHH:MM text, date-time fields or a Date.';
 
+/** A date and a time written as text, read in Madagascar time when the time has a zone. */
+function readDateAndTime(dateText: string, timeText: string): readonly [CalendarDate, ClockTime] {
+  const read = readZonedTime(timeText);
+  if (read === undefined) throw new MalagasyIntlError('INVALID_FORMAT', DATE_TIME_FORMAT_MESSAGE);
+  const shifted = shiftToMadagascar(read);
+  return [addDays(toCalendarDate(dateText), shifted.dayShift), shifted.clock];
+}
+
 function splitDateAndTime(
   input: unknown,
 ): readonly [string | CalendarDate | Date, string | ClockTime | Date] {
   if (typeof input === 'string') {
     const match = DATE_TIME_TEXT.exec(input);
     if (match === null) throw new MalagasyIntlError('INVALID_FORMAT', DATE_TIME_FORMAT_MESSAGE);
-    return [String(match[1]), String(match[2])];
+    return readDateAndTime(String(match[1]), String(match[2]));
   }
   if (input instanceof Date) return [input, input];
   if (typeof input === 'object' && input !== null) {
@@ -54,8 +63,8 @@ function splitDateAndTime(
  *
  * @example
  * ```ts
- * spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
- * spellDateTime('2026-11-23T14:30', 'full'); // "Alatsinainy 23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
+ * spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro"
+ * spellDateTime('2026-11-23T14:30', 'full'); // "Alatsinainy 23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro"
  * ```
  */
 export function spellDateTime(
