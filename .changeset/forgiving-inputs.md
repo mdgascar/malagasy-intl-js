@@ -42,3 +42,5 @@ Also new in spec 0.16.0:
 | `spell(' 2026 ')`, `formatAriary(' 1500 ')`, `formatDate(' 2026-11-23 ')` | `INVALID_FORMAT`       | spaces around the text are ignored                          |
 
 New functions: `parseOrdinal`, `parseDateTime` (each with `safe` and `try` forms), `formatPhoneInput` and `formatAmountInput` for fields being typed, and `describeError(error, 'en' | 'fr')` for a message to show the end user.
+
+`createMalagasy(settings)` in `@mdgascar/malagasy-intl` gives every writer with your settings built in: `words`, `ordinal`, `money`, `phone`, `date`, `time`, `dateTime` and `error`. Settings are `system`, `ariary`, `phoneFormat` and `dateStyle`; an unknown setting is `INVALID_TYPE`. `formatDate`, `spellTime` and `spellDateTime` now list `number` (Unix milliseconds) in their types.

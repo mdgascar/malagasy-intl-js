@@ -76,7 +76,7 @@ function splitDateAndTime(
  * ```
  */
 export function spellDateTime(
-  dateTime: string | CalendarDateTime | Date,
+  dateTime: string | number | CalendarDateTime | Date,
   style?: DateStyle,
 ): string {
   const [date, time] = splitDateAndTime(dateTime);

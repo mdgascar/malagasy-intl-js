@@ -46,7 +46,7 @@ function fillDatePattern(pattern: string, date: CalendarDate): string {
  * ```
  */
 export function formatDate(
-  date: string | CalendarDate | Date,
+  date: string | number | CalendarDate | Date,
   style: DateStyle = DEFAULT_STYLE,
 ): string {
   const pattern = STYLE_PATTERNS.get(style);

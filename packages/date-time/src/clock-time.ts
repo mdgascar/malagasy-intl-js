@@ -91,7 +91,7 @@ function toClockTime(time: unknown): ClockTime {
  * spellTime('17:45'); // "amin'ny dimy ora sy dimy amby efapolo minitra tolakandro"
  * ```
  */
-export function spellTime(time: string | ClockTime | Date): string {
+export function spellTime(time: string | number | ClockTime | Date): string {
   return spellClockTime(toClockTime(time));
 }
 

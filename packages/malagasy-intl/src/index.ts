@@ -108,3 +108,4 @@ export {
   type MessageLocale,
   type SafeParseResult,
 } from '@mdgascar/number-words';
+export { createMalagasy, type Malagasy, type MalagasySettings } from './create-malagasy.ts';

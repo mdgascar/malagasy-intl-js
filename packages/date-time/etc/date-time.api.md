@@ -33,7 +33,7 @@ export function describeError(error: ErrorCode | {
 export type ErrorCode = 'INVALID_TYPE' | 'OUT_OF_RANGE' | 'INVALID_FORMAT' | 'UNKNOWN_OPERATOR' | 'PRECISION_LOSS';
 
 // @public
-export function formatDate(date: string | CalendarDate | Date, style?: DateStyle): string;
+export function formatDate(date: string | number | CalendarDate | Date, style?: DateStyle): string;
 
 // @public
 export class MalagasyIntlError extends Error {
@@ -98,10 +98,10 @@ export function safeWeekdayName(...args: Parameters<typeof weekdayName>): SafePa
 export const SPEC_VERSION = "0.16.0";
 
 // @public
-export function spellDateTime(dateTime: string | CalendarDateTime | Date, style?: DateStyle): string;
+export function spellDateTime(dateTime: string | number | CalendarDateTime | Date, style?: DateStyle): string;
 
 // @public
-export function spellTime(time: string | ClockTime | Date): string;
+export function spellTime(time: string | number | ClockTime | Date): string;
 
 // @public
 export function tryFormatDate(...args: Parameters<typeof formatDate>): ReturnType<typeof formatDate> | undefined;

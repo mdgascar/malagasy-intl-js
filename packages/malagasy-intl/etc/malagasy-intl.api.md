@@ -128,6 +128,9 @@ export { CalendarDateTime }
 
 export { ClockTime }
 
+// @public
+export function createMalagasy(settings?: MalagasySettings): Malagasy;
+
 export { DateStyle }
 
 export { describeError }
@@ -150,7 +153,29 @@ export { formatPhoneInput }
 
 export { isValidPhone }
 
+// @public
+export interface Malagasy {
+    readonly date: (input: string | number | CalendarDate | Date) => string;
+    readonly dateTime: (input: string | number | CalendarDateTime | Date) => string;
+    readonly error: (error: ErrorCode | {
+        readonly code: ErrorCode;
+    }, locale?: MessageLocale) => string;
+    readonly money: (amount: number | string | bigint) => string;
+    readonly ordinal: (value: number | string | bigint) => string;
+    readonly phone: (input: string | number | PhoneNumber) => string;
+    readonly time: (input: string | number | ClockTime | Date) => string;
+    readonly words: (value: number | string | bigint) => string;
+}
+
 export { MalagasyIntlError }
+
+// @public
+export interface MalagasySettings {
+    readonly ariary?: AriaryFormatOptions;
+    readonly dateStyle?: DateStyle;
+    readonly phoneFormat?: PhoneNumberFormat;
+    readonly system?: NumberSystem;
+}
 
 export { MessageLocale }
 
