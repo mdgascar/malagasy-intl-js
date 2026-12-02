@@ -1,4 +1,4 @@
-/** phone: spec data → lookup tables → TypeScript constants. */
+/** phone-number: spec data → lookup tables → TypeScript constants. */
 import { constant, literal, publicConstant } from '../emit-literals.ts';
 
 interface PhoneData {
@@ -7,6 +7,7 @@ interface PhoneData {
     readonly internationalPrefix: string;
     readonly trunkPrefix: string;
     readonly nationalNumberLength: number;
+    readonly maxInputLength: number;
     readonly grouping: readonly number[];
   };
   readonly operators: readonly {
@@ -29,6 +30,8 @@ interface PhoneData {
 }
 
 type LineType = 'mobile' | 'fixed';
+
+const OPERATOR_ENTRY_TYPE = `{ readonly operator: OperatorId; readonly type: ${literal('mobile')} | ${literal('fixed')} }`;
 type PrefixEntry = readonly [string, { readonly operator: string; readonly type: LineType }];
 
 interface PhoneTables {
@@ -36,6 +39,7 @@ interface PhoneTables {
   readonly internationalPrefix: string;
   readonly trunkPrefix: string;
   readonly nationalNumberLength: number;
+  readonly maxInputLength: number;
   readonly grouping: readonly number[];
   readonly operators: readonly { readonly id: string; readonly name: string }[];
   readonly operatorByPrefix: readonly PrefixEntry[];
@@ -61,6 +65,7 @@ function phoneTables(data: PhoneData): PhoneTables {
     internationalPrefix: data.plan.internationalPrefix,
     trunkPrefix: data.plan.trunkPrefix,
     nationalNumberLength: data.plan.nationalNumberLength,
+    maxInputLength: data.plan.maxInputLength,
     grouping: [...data.plan.grouping],
     operators: data.operators.map(({ id, name }) => ({ id, name })),
     operatorByPrefix,
@@ -82,6 +87,7 @@ export function emit(data: PhoneData): string[] {
     constant('INTERNATIONAL_PREFIX', tables.internationalPrefix),
     constant('TRUNK_PREFIX', tables.trunkPrefix),
     constant('NATIONAL_NUMBER_LENGTH', tables.nationalNumberLength),
+    constant('MAX_INPUT_LENGTH', tables.maxInputLength),
     constant('GROUPING', tables.grouping, 'Digit group sizes of the national number.'),
     `/** Identifier of a Malagasy telephone operator. */\nexport type OperatorId = ${idUnion};`,
     publicConstant(
@@ -98,7 +104,7 @@ export function emit(data: PhoneData): string[] {
         ' */',
       ].join('\n'),
     ),
-    `/** @internal Two-digit operator code → operator and line type. */\nexport const OPERATOR_BY_PREFIX: ReadonlyMap<string, { readonly operator: OperatorId; readonly type: 'mobile' | 'fixed' }> = new Map<string, { readonly operator: OperatorId; readonly type: 'mobile' | 'fixed' }>(${literal(tables.operatorByPrefix)});`,
+    `/** @internal Two-digit operator code → operator and line type. */\nexport const OPERATOR_BY_PREFIX: ReadonlyMap<string, ${OPERATOR_ENTRY_TYPE}> = new Map<string, ${OPERATOR_ENTRY_TYPE}>(${literal(tables.operatorByPrefix)});`,
     constant('OPERATOR_PREFIX_LENGTH', tables.operatorPrefixLength),
     constant(
       'FIXED_ZONE_PREFIX',

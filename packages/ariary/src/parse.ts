@@ -1,13 +1,11 @@
-import {
-  canonicalDigits,
-  toExactNumber,
-  type AmountResultKind,
-  type AmountValue,
-} from './amount-digits.ts';
+import { resolveResultKind, toExactNumber } from './amount-digits.ts';
+import type { AmountResultKind, AmountValue } from './amount-digits.ts';
+import { canonicalDigits } from './exact-decimal.ts';
 import { MAX_READ_LENGTH } from './generated/currency-format.ts';
 import {
   MalagasyIntlError,
-  type ErrorCode,
+  failWith,
+  safeCall,
   type SafeParseResult,
 } from './generated/error-codes.ts';
 import { acceptedGroupings, parseTypedDigits, type ReadSeparators } from './typed-amount.ts';
@@ -38,21 +36,10 @@ interface ReadOptions extends ReadSeparators {
   readonly kind: AmountResultKind;
 }
 
+const NOT_TEXT_MESSAGE = 'Expected the amount as text.';
+const TOO_LONG_MESSAGE = `Amounts are at most ${String(MAX_READ_LENGTH)} characters.`;
+const NOT_AN_AMOUNT_MESSAGE = 'Expected an amount such as Ar 1 500 or Ar 1 500,50.';
 const PARSE_OPTION_KEYS: ReadonlySet<string> = new Set(['grouping', 'decimal', 'as']);
-const RESULT_KINDS: ReadonlySet<unknown> = new Set<AmountResultKind>(['number', 'text']);
-
-function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
-  return { success: false, error: new MalagasyIntlError(code, message) };
-}
-
-/** The parsers never throw for bad options either: the error comes back as a value. */
-function safeResolveReadOptions(options: unknown): ReadOptions | MalagasyIntlError {
-  try {
-    return resolveReadOptions(options);
-  } catch (error) {
-    return error as MalagasyIntlError;
-  }
-}
 
 function resolveReadOptions(options: unknown): ReadOptions {
   assertOptionsObject(options);
@@ -63,12 +50,10 @@ function resolveReadOptions(options: unknown): ReadOptions {
     );
   }
   const { as: kind = 'number', ...separators } = options as AriaryParseOptions;
-  if (!RESULT_KINDS.has(kind))
-    throw new MalagasyIntlError('INVALID_TYPE', "as is 'number' or 'text'.");
   const decimal = resolveDecimalSeparator(separators);
   const grouping =
     separators.grouping === undefined ? undefined : resolveGrouping(separators.grouping, decimal);
-  return { grouping: acceptedGroupings(grouping, decimal), decimal, kind };
+  return { grouping: acceptedGroupings(grouping, decimal), decimal, kind: resolveResultKind(kind) };
 }
 
 /**
@@ -88,18 +73,14 @@ export function safeParseAriary(
   text: unknown,
   options: AriaryParseOptions = {},
 ): SafeParseResult<number | string> {
-  if (typeof text !== 'string') return failWith('INVALID_TYPE', 'Expected the amount as text.');
-  const read = safeResolveReadOptions(options);
-  if (read instanceof MalagasyIntlError) return { success: false, error: read };
-  if (text.length > MAX_READ_LENGTH) {
-    return failWith('INVALID_FORMAT', `Amounts are at most ${String(MAX_READ_LENGTH)} characters.`);
-  }
-  const digits = parseTypedDigits(text, read);
-  if (digits === undefined) {
-    return failWith('INVALID_FORMAT', 'Expected an amount such as Ar 1 500 or Ar 1 500,50.');
-  }
+  if (typeof text !== 'string') return failWith('INVALID_TYPE', NOT_TEXT_MESSAGE);
+  const read = safeCall(() => resolveReadOptions(options));
+  if (!read.success) return read;
+  if (text.length > MAX_READ_LENGTH) return failWith('INVALID_FORMAT', TOO_LONG_MESSAGE);
+  const digits = parseTypedDigits(text, read.data);
+  if (digits === undefined) return failWith('INVALID_FORMAT', NOT_AN_AMOUNT_MESSAGE);
   const exact = canonicalDigits(digits);
-  return read.kind === 'text' ? { success: true, data: exact } : toExactNumber(exact);
+  return read.data.kind === 'text' ? { success: true, data: exact } : toExactNumber(exact);
 }
 
 /**

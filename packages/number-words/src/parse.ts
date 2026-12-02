@@ -1,96 +1,38 @@
-import { toPlainDecimal } from './exact-decimal.ts';
+import { DECIMAL_POINT, stripTrailingZeros } from './exact-decimal.ts';
 import { MAX_READ_DIGITS, MAX_WORDS_LENGTH } from './generated/word-tables.ts';
+import { failWith, type SafeParseResult } from './generated/error-codes.ts';
+import { normaliseWords } from './normalise-words.ts';
 import {
-  MalagasyIntlError,
-  type ErrorCode,
-  type SafeParseResult,
-} from './generated/error-codes.ts';
+  readResultKind,
+  toRequestedKind,
+  type ParseResultKind,
+  type ParsedValue,
+  type ParseWordsOptions,
+} from './parse-result.ts';
 import { readWordCandidates } from './words-to-number.ts';
 import { spellWholeAndDecimals } from './spell.ts';
 import { SYSTEMS } from './number-system.ts';
-
-/**
- * What {@link parseWords} gives back: a `number` (default), or the exact decimal `text`.
- *
- * @example
- * ```ts
- * const exact: ParseResultKind = 'text';
- * ```
- */
-export type ParseResultKind = 'number' | 'text';
-
-/**
- * Options for {@link parseWords}.
- *
- * @example
- * ```ts
- * const options: ParseWordsOptions = { as: 'text' };
- * ```
- */
-export interface ParseWordsOptions {
-  /** `number` (default), or `text` for the exact decimal digits of any size. */
-  readonly as?: ParseResultKind;
-}
-
-/**
- * The value a reader gives back for a {@link ParseResultKind}: `string` for `text`, otherwise
- * `number`.
- *
- * @example
- * ```ts
- * const digits: ParsedValue<'text'> = '2000';
- * ```
- */
-export type ParsedValue<Kind extends ParseResultKind> = Kind extends 'text' ? string : number;
-
-const RESULT_KINDS: ReadonlySet<unknown> = new Set<ParseResultKind>(['number', 'text']);
-const OPTION_KEYS: ReadonlySet<string> = new Set(['as']);
-const APOSTROPHES = /[‘’ʼ`´]/g;
-const SPACES = /\s+/gu;
-/** Older spellings of "ambin'ny" (dictionary: "ambin' ny"; Assimil: "amby ny"). */
-const SPLIT_AMBINNY = /\bambin' ny\b|\bamby ny\b/g;
-const AMBINNY = "ambin'ny";
-const TRAILING_ZEROS = /0+$/;
-
-function failWith(code: ErrorCode, message: string): SafeParseResult<never> {
-  return { success: false, error: new MalagasyIntlError(code, message) };
-}
-
-function readResultKind(options: unknown): ParseResultKind | undefined {
-  if (typeof options !== 'object' || options === null) return undefined;
-  if (Object.keys(options).some((key) => !OPTION_KEYS.has(key))) return undefined;
-  const { as = 'number' } = options as ParseWordsOptions;
-  return RESULT_KINDS.has(as) ? as : undefined;
-}
-
-/** Case, apostrophes, spacing and older spellings do not change the number. */
-function normaliseWords(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(APOSTROPHES, "'")
-    .replace(SPACES, ' ')
-    .trim()
-    .replace(SPLIT_AMBINNY, AMBINNY);
-}
 
 /** Every exact value whose spelling is these words: one, none, or (rarely) more. */
 function keepSpelledReadings(words: string): string[] {
   const { wholes, decimals } = readWordCandidates(words);
   const texts = wholes.flatMap((whole) =>
     (decimals ?? ['']).map((digits) => {
-      const significant = digits.replace(TRAILING_ZEROS, '');
-      return significant === '' ? whole.toString() : `${whole.toString()}.${significant}`;
+      const significant = stripTrailingZeros(digits);
+      return significant === ''
+        ? whole.toString()
+        : `${whole.toString()}${DECIMAL_POINT}${significant}`;
     }),
   );
   return [...new Set(texts)].filter((text) => {
-    const [whole = '', decimal] = text.split('.');
+    const [whole = '', decimal] = text.split(DECIMAL_POINT);
     return SYSTEMS.some((system) => spellWholeAndDecimals(whole, decimal, system) === words);
   });
 }
 
 /** Rule 15: a whole part or decimals longer than this may be written the same for two numbers. */
 function isReadable(text: string): boolean {
-  return text.split('.').every((part) => part.length <= MAX_READ_DIGITS);
+  return text.split(DECIMAL_POINT).every((part) => part.length <= MAX_READ_DIGITS);
 }
 
 function requireSingleReading(words: string): SafeParseResult<string> {
@@ -106,18 +48,6 @@ function requireSingleReading(words: string): SafeParseResult<string> {
     );
   }
   return { success: true, data: only };
-}
-
-/** A number only when it holds the digits exactly: never a silent rounding. */
-function toExactNumber(text: string): SafeParseResult<number> {
-  const value = Number(text);
-  if (value <= Number.MAX_SAFE_INTEGER && toPlainDecimal(value) === text) {
-    return { success: true, data: value };
-  }
-  return failWith(
-    'PRECISION_LOSS',
-    `${text} does not fit a number exactly; pass { as: 'text' } for the exact digits.`,
-  );
 }
 
 /**
@@ -139,13 +69,12 @@ export function safeParseWords(
 ): SafeParseResult<number | string> {
   if (typeof text !== 'string') return failWith('INVALID_TYPE', 'Expected the words as text.');
   const kind = readResultKind(options);
-  if (kind === undefined) return failWith('INVALID_TYPE', "as is 'number' or 'text'.");
+  if (!kind.success) return kind;
   if (text.length > MAX_WORDS_LENGTH) {
     return failWith('INVALID_FORMAT', `Words are at most ${String(MAX_WORDS_LENGTH)} characters.`);
   }
   const exact = requireSingleReading(normaliseWords(text));
-  if (!exact.success || kind === 'text') return exact;
-  return toExactNumber(exact.data);
+  return exact.success ? toRequestedKind(exact.data, kind.data) : exact;
 }
 
 /**

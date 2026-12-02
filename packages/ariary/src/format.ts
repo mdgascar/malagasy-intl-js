@@ -7,6 +7,7 @@ import {
   SYMBOL_SEPARATOR,
 } from './generated/currency-format.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
+import { assertKnownOptions } from './known-options.ts';
 import { parseSignedAmount } from './amount-digits.ts';
 import {
   assertOptionsObject,
@@ -17,7 +18,7 @@ import {
 } from './separator-options.ts';
 
 /**
- * Where the currency symbol goes: `before` (default, `Ar 1 500`) or `after` (`1 500 Ar`).
+ * Where the currency symbol goes: `after` (default, `1 500 Ar`) or `before` (`Ar 1 500`).
  *
  * @example
  * ```ts
@@ -27,8 +28,8 @@ import {
 export type AriarySymbolPosition = 'before' | 'after';
 
 /**
- * How the currency is shown: `symbol` (default, `Ar 1 500`) or the ISO 4217 `code`
- * (`MGA 1 500`; `MGF` for old francs).
+ * How the currency is shown: `symbol` (default, `Ar`) or the ISO 4217 `code`
+ * (`MGA`; `MGF` for old francs).
  *
  * @example
  * ```ts
@@ -66,18 +67,32 @@ const SYMBOL_POSITIONS: ReadonlySet<unknown> = new Set<AriarySymbolPosition>(['b
 const DECIMAL_POINT = '.';
 const MINUS = '-';
 const DEFAULT_SYMBOL_POSITION: AriarySymbolPosition = 'after';
+const DEFAULT_CURRENCY_DISPLAY: AriaryCurrencyDisplay = 'symbol';
 const DIGIT_GROUP_BOUNDARY = new RegExp(`\\B(?=(\\d{${String(GROUP_SIZE)}})+(?!\\d))`, 'g');
+const FORMAT_OPTION_NAMES = ['grouping', 'decimal', 'symbolPosition', 'currencyDisplay'] as const;
+
+/**
+ * @internal The digits of a whole number in groups of three.
+ *
+ * @param whole - Digits with no sign or decimals.
+ * @param separator - The thousand separator.
+ * @returns The grouped digits.
+ */
+export function groupThousands(whole: string, separator: string): string {
+  return whole.replace(DIGIT_GROUP_BOUNDARY, separator);
+}
 
 interface Layout {
   readonly grouping: string;
   readonly decimal: string;
-  readonly symbolAfter: boolean;
+  readonly symbolPosition: AriarySymbolPosition;
   readonly display: AriaryCurrencyDisplay;
 }
 
 function resolveLayout(options: unknown): Layout {
   assertOptionsObject(options);
-  const { symbolPosition = DEFAULT_SYMBOL_POSITION, currencyDisplay = 'symbol' } =
+  assertKnownOptions(options, FORMAT_OPTION_NAMES);
+  const { symbolPosition = DEFAULT_SYMBOL_POSITION, currencyDisplay = DEFAULT_CURRENCY_DISPLAY } =
     options as AriaryFormatOptions;
   if (!SYMBOL_POSITIONS.has(symbolPosition)) {
     throw new MalagasyIntlError('INVALID_TYPE', 'symbolPosition is before or after.');
@@ -87,7 +102,13 @@ function resolveLayout(options: unknown): Layout {
   }
   const decimal = resolveDecimalSeparator(options);
   const grouping = resolveGrouping(formatGroupingId(options), decimal);
-  return { grouping, decimal, symbolAfter: symbolPosition === 'after', display: currencyDisplay };
+  return { grouping, decimal, symbolPosition, display: currencyDisplay };
+}
+
+function placeSymbol(text: string, symbol: string, position: AriarySymbolPosition): string {
+  return position === 'after'
+    ? `${text}${SYMBOL_SEPARATOR}${symbol}`
+    : `${symbol}${SYMBOL_SEPARATOR}${text}`;
 }
 
 /** Groups the whole part only; decimals follow a comma as they are, never grouped or rounded. */
@@ -100,51 +121,55 @@ function assembleAmountText(
   const layout = resolveLayout(options);
   const symbol = currency[layout.display];
   const [whole = '', decimals] = digits.split(DECIMAL_POINT);
-  const grouped = whole.replace(DIGIT_GROUP_BOUNDARY, layout.grouping);
+  const grouped = groupThousands(whole, layout.grouping);
   const number = decimals === undefined ? grouped : `${grouped}${layout.decimal}${decimals}`;
-  const text = isNegative ? `${MINUS}${number}` : number;
-  return layout.symbolAfter
-    ? `${text}${SYMBOL_SEPARATOR}${symbol}`
-    : `${symbol}${SYMBOL_SEPARATOR}${text}`;
+  return placeSymbol(isNegative ? `${MINUS}${number}` : number, symbol, layout.symbolPosition);
 }
 
 /**
- * Writes an Ariary amount the Malagasy way: symbol `Ar`, digits grouped by no-break spaces.
+ * Writes an Ariary amount the Malagasy way: digits grouped by no-break spaces, then the symbol `Ar`.
  *
- * @param amount - Ariary from 0 to `Number.MAX_SAFE_INTEGER`, whole or decimal, or decimal
- *   text such as `'1500.25'`, written exactly.
+ * @param amount - Ariary from 0 to `Number.MAX_SAFE_INTEGER` (negative amounts too), whole or
+ *   decimal, a `bigint`, or decimal text such as `'1500.25'`, written exactly.
  * @param options - Optional `grouping` (`space`, `dot` or `comma`), `decimal` (`comma` or `dot`),
- *   `symbolPosition` (`before` or `after`) and `currencyDisplay` (`symbol` or `code`). The defaults are the Malagasy way.
- * @returns The formatted amount, e.g. `Ar 1 500` or `Ar 1 500,5` (the spaces are U+00A0).
+ *   `symbolPosition` (`after` or `before`) and `currencyDisplay` (`symbol` or `code`). The defaults are the Malagasy way.
+ * @returns The formatted amount, e.g. `1 500 Ar` or `1 500,5 Ar` (the spaces are U+00A0).
  * @throws {@link MalagasyIntlError} `INVALID_TYPE` for a value that is not a finite number or text, or
  *   unknown options; `INVALID_FORMAT` for text that is not plain decimal; `OUT_OF_RANGE` for a
  *   number outside 0 to `Number.MAX_SAFE_INTEGER`.
  *
  * @example
  * ```ts
- * formatAriary(1500); // 'Ar 1 500'
- * formatAriary(1500, { grouping: 'dot', symbolPosition: 'after' }); // '1.500 Ar'
- * formatAriary(1500.5); // 'Ar 1 500,5'
- * formatAriary(1500, { currencyDisplay: 'code' }); // 'MGA 1 500'
+ * formatAriary(1500); // '1 500 Ar'
+ * formatAriary(1500, { grouping: 'dot', symbolPosition: 'before' }); // 'Ar 1.500'
+ * formatAriary(1500.5); // '1 500,5 Ar'
+ * formatAriary(1500, { currencyDisplay: 'code' }); // '1 500 MGA'
  * ```
  */
-export function formatAriary(amount: number | string, options: AriaryFormatOptions = {}): string {
+export function formatAriary(
+  amount: number | string | bigint,
+  options: AriaryFormatOptions = {},
+): string {
   return assembleAmountText(amount, ARIARY, options);
 }
 
 /**
  * Writes an amount in old Malagasy francs, with the same layout as {@link formatAriary}.
  *
- * @param francs - Francs from 0 to `Number.MAX_SAFE_INTEGER`, whole or decimal, or decimal text.
+ * @param francs - Francs from 0 to `Number.MAX_SAFE_INTEGER` (negative too), whole or decimal,
+ *   a `bigint`, or decimal text.
  * @param options - Same options as {@link formatAriary}.
- * @returns The formatted amount, e.g. `Fmg 7 500`.
+ * @returns The formatted amount, e.g. `7 500 Fmg`.
  * @throws {@link MalagasyIntlError} as {@link formatAriary}.
  *
  * @example
  * ```ts
- * formatFmg(7500); // 'Fmg 7 500'
+ * formatFmg(7500); // '7 500 Fmg'
  * ```
  */
-export function formatFmg(francs: number | string, options: AriaryFormatOptions = {}): string {
+export function formatFmg(
+  francs: number | string | bigint,
+  options: AriaryFormatOptions = {},
+): string {
   return assembleAmountText(francs, FRANC, options);
 }

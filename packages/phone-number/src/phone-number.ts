@@ -7,9 +7,8 @@ import {
   OPERATOR_PREFIX_LENGTH,
   type OperatorId,
 } from './generated/numbering-plan.ts';
-import type { SafeParseResult } from './generated/error-codes.ts';
+import { failWith, type SafeParseResult } from './generated/error-codes.ts';
 import { readNationalNumber } from './read-national-number.ts';
-import { failWith } from './failed-result.ts';
 
 declare const phoneNumberBrand: unique symbol;
 
@@ -38,6 +37,8 @@ export interface PhoneArea {
   readonly province: string;
 }
 
+const NOT_TEXT_MESSAGE = 'Expected the number as a string, or a whole number of digits.';
+const UNASSIGNED_PREFIX_MESSAGE = 'The prefix is not assigned to a Malagasy operator.';
 const FIXED_ZONES: ReadonlySet<string> = new Set(FIXED_ZONE_DIGITS);
 
 /**
@@ -69,6 +70,42 @@ function findArea(nationalNumber: string): PhoneArea | null {
   return area === undefined ? null : { name: area.name, province: area.province };
 }
 
+/** Whether a value is a number that `parsePhone` already returned. */
+function isParsedPhone(input: unknown): input is PhoneNumber {
+  return (
+    typeof input === 'object' &&
+    input !== null &&
+    typeof (input as { e164?: unknown }).e164 === 'string'
+  );
+}
+
+/** The text of a phone input: a string as it is, a whole number as its digits, else nothing. */
+function phoneTextOf(input: unknown): string | undefined {
+  if (typeof input === 'string') return input;
+  if (isParsedPhone(input)) return input.e164;
+  return typeof input === 'number' && Number.isSafeInteger(input) && input >= 0
+    ? String(input)
+    : undefined;
+}
+
+/** The operator, line type and town of a valid national number, or `UNKNOWN_OPERATOR`. */
+function describeNationalNumber(nationalNumber: string): SafeParseResult<PhoneNumber> {
+  const prefix = nationalNumber.slice(0, OPERATOR_PREFIX_LENGTH);
+  const holder = OPERATOR_BY_PREFIX.get(prefix);
+  const zone = nationalNumber.charAt(OPERATOR_PREFIX_LENGTH);
+  if (holder === undefined || (prefix === FIXED_ZONE_PREFIX && !FIXED_ZONES.has(zone))) {
+    return failWith('UNKNOWN_OPERATOR', UNASSIGNED_PREFIX_MESSAGE);
+  }
+  const phone = {
+    e164: `+${COUNTRY_CODE}${nationalNumber}`,
+    nationalNumber,
+    operator: holder.operator,
+    type: holder.type,
+    area: findArea(nationalNumber),
+  };
+  return { success: true, data: phone as PhoneNumber };
+}
+
 /**
  * Reads a Malagasy phone number, mobile or fixed, without throwing.
  *
@@ -82,24 +119,12 @@ function findArea(nationalNumber: string): PhoneArea | null {
  * ```
  */
 export function safeParsePhone(input: unknown): SafeParseResult<PhoneNumber> {
-  if (typeof input !== 'string')
-    return failWith('INVALID_TYPE', 'Expected the number as a string.');
-  const national = readNationalNumber(input);
-  if (!national.success) return national;
-  const prefix = national.data.slice(0, OPERATOR_PREFIX_LENGTH);
-  const holder = OPERATOR_BY_PREFIX.get(prefix);
-  const zone = national.data.charAt(OPERATOR_PREFIX_LENGTH);
-  if (holder === undefined || (prefix === FIXED_ZONE_PREFIX && !FIXED_ZONES.has(zone))) {
-    return failWith('UNKNOWN_OPERATOR', 'The prefix is not assigned to a Malagasy operator.');
+  const text = phoneTextOf(input);
+  if (text === undefined) {
+    return failWith('INVALID_TYPE', NOT_TEXT_MESSAGE);
   }
-  const phone = {
-    e164: `+${COUNTRY_CODE}${national.data}`,
-    nationalNumber: national.data,
-    operator: holder.operator,
-    type: holder.type,
-    area: findArea(national.data),
-  };
-  return { success: true, data: phone as PhoneNumber };
+  const national = readNationalNumber(text);
+  return national.success ? describeNationalNumber(national.data) : national;
 }
 
 /**
@@ -110,7 +135,7 @@ export function safeParsePhone(input: unknown): SafeParseResult<PhoneNumber> {
  *
  * @param input - The number as typed by a user.
  * @returns The validated {@link PhoneNumber}.
- * @throws {@link MalagasyIntlError} `INVALID_TYPE` for non-strings, `INVALID_FORMAT` for text that is
+ * @throws {@link MalagasyIntlError} `INVALID_TYPE` for anything but text or a whole number, `INVALID_FORMAT` for text that is
  *   not a Malagasy number, `UNKNOWN_OPERATOR` for an unassigned prefix.
  *
  * @example
@@ -120,7 +145,7 @@ export function safeParsePhone(input: unknown): SafeParseResult<PhoneNumber> {
  * parsePhone('020 53 123 45').area; // { name: 'Toamasina', province: 'Toamasina' }
  * ```
  */
-export function parsePhone(input: string): PhoneNumber {
+export function parsePhone(input: string | number | PhoneNumber): PhoneNumber {
   const result = safeParsePhone(input);
   if (!result.success) throw result.error;
   return result.data;

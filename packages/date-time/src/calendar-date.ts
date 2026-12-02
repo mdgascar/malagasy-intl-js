@@ -1,29 +1,14 @@
 import { MAX_YEAR, MIN_YEAR, WEEKDAY_NAMES } from './generated/date-formats.ts';
+import { assertValidDate, isEpochMilliseconds, madagascarMoment } from './epoch-time.ts';
+import { readZonedTime, shiftToMadagascar } from './time-text.ts';
 import { MalagasyIntlError } from './generated/error-codes.ts';
+import type { CalendarDate, IsoWeekday } from './calendar-types.ts';
 
-/**
- * A calendar date: year 1–9999, month 1–12, day of the month.
- *
- * @example
- * ```ts
- * const independenceDay: CalendarDate = { year: 1960, month: 6, day: 26 };
- * ```
- */
-export interface CalendarDate {
-  /** Year, 1 to 9999. */
-  readonly year: number;
-  /** Month, 1 (Janoary) to 12 (Desambra). */
-  readonly month: number;
-  /** Day of the month, 1 to 31. */
-  readonly day: number;
-}
-
-/** @internal ISO month number. */
-export type MonthNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
-/** @internal ISO weekday: Monday 1 … Sunday 7. */
-export type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
-
-const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const ISO_DATE = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](.+))?$/;
+const NOT_A_DATE_MESSAGE = 'Expected a date as YYYY-MM-DD.';
+const NOT_A_DATE_AND_TIME_MESSAGE =
+  'Expected a date as YYYY-MM-DD, then an optional time with an optional time zone.';
+const INVALID_INPUT_MESSAGE = 'Expected YYYY-MM-DD text, { year, month, day } or a Date.';
 const DAYS_PER_WEEK = WEEKDAY_NAMES.length - 1;
 /** JavaScript numbers Sunday 0; ISO 8601 numbers it 7. */
 const JAVASCRIPT_SUNDAY = 0;
@@ -70,12 +55,39 @@ export function assertRealTextDate(date: CalendarDate): CalendarDate {
   return assertRealDate(date, 'INVALID_FORMAT');
 }
 
+/**
+ * @internal A date some days later (or earlier), from the calendar of UTC so no local time zone
+ * can move it. Years outside 1 to 9999 are `OUT_OF_RANGE`.
+ *
+ * @param date - The date to move.
+ * @param days - How many days to add: -1, 0 or 1 for a time zone shift.
+ * @returns The moved date.
+ */
+export function addDays(date: CalendarDate, days: number): CalendarDate {
+  if (days === 0) return date;
+  const moved = utcDate(date);
+  moved.setUTCDate(moved.getUTCDate() + days);
+  return assertRealDate(
+    { year: moved.getUTCFullYear(), month: moved.getUTCMonth() + 1, day: moved.getUTCDate() },
+    'OUT_OF_RANGE',
+  );
+}
+
 function calendarDateFromText(text: string): CalendarDate {
   const match = ISO_DATE.exec(text);
-  if (match === null)
-    throw new MalagasyIntlError('INVALID_FORMAT', 'Expected a date as YYYY-MM-DD.');
-  const [, year, month, day] = match;
-  return assertRealTextDate({ year: Number(year), month: Number(month), day: Number(day) });
+  if (match === null) throw new MalagasyIntlError('INVALID_FORMAT', NOT_A_DATE_MESSAGE);
+  const [, year, month, day, time] = match;
+  const written = assertRealTextDate({
+    year: Number(year),
+    month: Number(month),
+    day: Number(day),
+  });
+  if (time === undefined) return written;
+  const read = readZonedTime(time);
+  if (read === undefined) {
+    throw new MalagasyIntlError('INVALID_FORMAT', NOT_A_DATE_AND_TIME_MESSAGE);
+  }
+  return addDays(written, shiftToMadagascar(read).dayShift);
 }
 
 function calendarDateFromFields(fields: object): CalendarDate {
@@ -87,7 +99,7 @@ function calendarDateFromFields(fields: object): CalendarDate {
 }
 
 function calendarDateFromDate(date: Date): CalendarDate {
-  if (Number.isNaN(date.getTime())) throw new MalagasyIntlError('INVALID_FORMAT', 'Invalid Date.');
+  assertValidDate(date);
   const fields = { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
   return assertRealDate(fields, 'OUT_OF_RANGE');
 }
@@ -99,13 +111,11 @@ function calendarDateFromDate(date: Date): CalendarDate {
  * @returns The validated calendar date.
  */
 export function toCalendarDate(input: unknown): CalendarDate {
-  if (typeof input === 'string') return calendarDateFromText(input);
+  if (typeof input === 'string') return calendarDateFromText(input.trim());
+  if (isEpochMilliseconds(input)) return madagascarMoment(input).date;
   if (input instanceof Date) return calendarDateFromDate(input);
   if (typeof input === 'object' && input !== null) return calendarDateFromFields(input);
-  throw new MalagasyIntlError(
-    'INVALID_TYPE',
-    'Expected YYYY-MM-DD text, { year, month, day } or a Date.',
-  );
+  throw new MalagasyIntlError('INVALID_TYPE', INVALID_INPUT_MESSAGE);
 }
 
 /**

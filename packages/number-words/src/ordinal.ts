@@ -1,5 +1,5 @@
 import { spellWholeNumber } from './cardinal-speller.ts';
-import { splitDecimalParts } from './exact-decimal.ts';
+import { DECIMAL_POINT, splitDecimalParts, stripLeadingZeros } from './exact-decimal.ts';
 import {
   ORDINAL_FIRST,
   ORDINAL_PREFIX,
@@ -10,13 +10,11 @@ import { MalagasyIntlError } from './generated/error-codes.ts';
 import { requireNumberSystem, type SpellOptions } from './number-system.ts';
 
 const STARTS_WITH_VOWEL: ReadonlySet<string> = new Set(VOWELS);
-const LEADING_ZEROS = /^0+/;
 const ONE = '1';
-const POINT = '.';
 
 /** Rule 14: whole digits from 1 up; a point in text or decimals in a number are not ordinals. */
 function ordinalDigits(value: unknown): string {
-  if (typeof value === 'string' && value.includes(POINT)) {
+  if (typeof value === 'string' && value.includes(DECIMAL_POINT)) {
     throw new MalagasyIntlError(
       'INVALID_FORMAT',
       'spellOrdinal reads whole digits, with no point.',
@@ -26,7 +24,7 @@ function ordinalDigits(value: unknown): string {
   if (decimals !== undefined) {
     throw new MalagasyIntlError('INVALID_TYPE', 'spellOrdinal expects a whole number.');
   }
-  const significant = whole.replace(LEADING_ZEROS, '');
+  const significant = stripLeadingZeros(whole);
   if (significant === '') {
     throw new MalagasyIntlError('OUT_OF_RANGE', 'Ordinals start at 1 (voalohany).');
   }
@@ -37,8 +35,8 @@ function ordinalDigits(value: unknown): string {
  * Writes the Malagasy ordinal of a whole number: `faha` before the cardinal words, `fah`
  * before a vowel, and `voalohany` for 1.
  *
- * @param value - A whole number from 1 to `Number.MAX_SAFE_INTEGER`, or digit text such as
- *   `'1000000000000000000'`, read exactly.
+ * @param value - A whole number from 1 to `Number.MAX_SAFE_INTEGER`, a `bigint`, or digit text
+ *   such as `'1000000000000000000'`, read exactly.
  * @param options - Optional `system`: `standard` (default) or `traditional`.
  * @returns The ordinal: `3` → `'fahatelo'`.
  * @throws {@link MalagasyIntlError} `INVALID_TYPE` for a number with decimals, a value that is not a
@@ -54,10 +52,11 @@ function ordinalDigits(value: unknown): string {
  * spellOrdinal(1000); // 'faharivo'
  * ```
  */
-export function spellOrdinal(value: number | string, options: SpellOptions = {}): string {
+export function spellOrdinal(value: number | string | bigint, options: SpellOptions = {}): string {
   const digits = ordinalDigits(value);
-  const cardinal = spellWholeNumber(digits, requireNumberSystem(options));
+  const system = requireNumberSystem(options);
   if (digits === ONE) return ORDINAL_FIRST;
+  const cardinal = spellWholeNumber(digits, system);
   const prefix = STARTS_WITH_VOWEL.has(cardinal.charAt(0))
     ? ORDINAL_PREFIX_BEFORE_VOWEL
     : ORDINAL_PREFIX;

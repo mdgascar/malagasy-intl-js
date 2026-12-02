@@ -124,7 +124,7 @@ export function tryWeekdayName(
  *
  * @example
  * ```ts
- * safeSpellTime('14:30'); // { success: true, data: "amin'ny roa sy telopolo minitra tolakandro" }
+ * safeSpellTime('14:30'); // { success: true, data: "amin'ny roa ora sy telopolo minitra tolakandro" }
  * safeSpellTime('25:00').success; // false
  * ```
  */
@@ -142,7 +142,7 @@ export function safeSpellTime(
  *
  * @example
  * ```ts
- * trySpellTime('14:30'); // "amin'ny roa sy telopolo minitra tolakandro"
+ * trySpellTime('14:30'); // "amin'ny roa ora sy telopolo minitra tolakandro"
  * trySpellTime('25:00'); // undefined
  * ```
  */
@@ -160,7 +160,7 @@ export function trySpellTime(
  *
  * @example
  * ```ts
- * safeSpellDateTime('2026-11-23T14:30'); // { success: true, data: "23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro" }
+ * safeSpellDateTime('2026-11-23T14:30'); // { success: true, data: "23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro" }
  * safeSpellDateTime('2026-11-23').success; // false
  * ```
  */
@@ -178,7 +178,7 @@ export function safeSpellDateTime(
  *
  * @example
  * ```ts
- * trySpellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
+ * trySpellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro"
  * trySpellDateTime('2026-11-23'); // undefined
  * ```
  */

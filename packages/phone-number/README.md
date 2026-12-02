@@ -3,7 +3,7 @@
 Parse, validate and format Madagascar (+261) phone numbers, mobile and fixed. Zero dependencies,
 ESM + CommonJS + types.
 
-Implements spec 0.15.0.
+Implements spec 0.16.0.
 
 ```sh
 npm install @mdgascar/phone-number
@@ -21,6 +21,8 @@ import {
 
 parsePhone('034 12 345 67');
 // { e164: '+261341234567', nationalNumber: '341234567', operator: 'yas', type: 'mobile', area: null }
+parsePhone('+261 (0)34 12 345 67'); // the same number: a (0) after +261 is ignored
+parsePhone(341234567); // the same number: a whole number is read as its digits
 parsePhone('020 22 421 19').area; // { name: 'Antananarivo', province: 'Antananarivo' }
 
 formatPhone('+261341234567', 'national'); // '034 12 345 67'
