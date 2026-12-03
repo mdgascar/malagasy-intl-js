@@ -61,7 +61,7 @@ docs/                coding handbook
 ## Contributing
 
 Data and test vectors go to [malagasy-intl-spec](https://github.com/mdgascar/malagasy-intl-spec), no code needed. Code changes: start with
-[CONTRIBUTING.md](CONTRIBUTING.md) and issues labelled
+[CONTRIBUTING.md](.github/CONTRIBUTING.md) and issues labelled
 [`good first issue`](https://github.com/mdgascar/malagasy-intl-js/labels/good%20first%20issue) or
 [`no-code`](https://github.com/mdgascar/malagasy-intl-js/labels/no-code).
 
