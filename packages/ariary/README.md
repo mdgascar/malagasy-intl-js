@@ -65,8 +65,8 @@ Nothing is ever rounded: an amount a number cannot hold exactly throws `PRECISIO
 
 Node.js 22.18 or later (tested on 22, 24 and 26), Bun, Deno, or a browser with ES2022 (Chrome
 and Edge 94+, Firefox 93+, Safari 16.4+). ESM and CommonJS. Full list:
-[Supported versions](https://mdgascar.github.io/malagasy-intl-docs/docs/supported-versions/).
+[Supported versions](https://mdgascar.github.io/malagasy-docs/docs/supported-versions/).
 
 Rules, sources and recorded decisions: [spec/ariary](https://github.com/mdgascar/malagasy-intl-spec/blob/dev/modules/ariary/README.md).
 
-Docs, API reference and a live playground: [mdgascar.github.io/malagasy-intl-docs/docs/ariary/](https://mdgascar.github.io/malagasy-intl-docs/docs/ariary/).
+Docs, API reference and a live playground: [mdgascar.github.io/malagasy-docs/docs/ariary/](https://mdgascar.github.io/malagasy-docs/docs/ariary/).

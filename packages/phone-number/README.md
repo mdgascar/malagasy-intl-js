@@ -41,8 +41,8 @@ Every writing function (`formatPhone`) also has a safe form that never throws: `
 
 Node.js 22.18 or later (tested on 22, 24 and 26), Bun, Deno, or a browser with ES2022 (Chrome
 and Edge 94+, Firefox 93+, Safari 16.4+). ESM and CommonJS. Full list:
-[Supported versions](https://mdgascar.github.io/malagasy-intl-docs/docs/supported-versions/).
+[Supported versions](https://mdgascar.github.io/malagasy-docs/docs/supported-versions/).
 
 Rules, operator prefixes and sources: [spec/phone](https://github.com/mdgascar/malagasy-intl-spec/blob/dev/modules/phone-number/README.md).
 
-Docs, API reference and a live playground: [mdgascar.github.io/malagasy-intl-docs/docs/phone/](https://mdgascar.github.io/malagasy-intl-docs/docs/phone/).
+Docs, API reference and a live playground: [mdgascar.github.io/malagasy-docs/docs/phone-number/](https://mdgascar.github.io/malagasy-docs/docs/phone-number/).
