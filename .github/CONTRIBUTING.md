@@ -61,7 +61,7 @@ See [malagasy-intl-spec](https://github.com/mdgascar/malagasy-intl-spec/blob/dev
 
 ## Code rules
 
-See [docs/CODING.md](docs/CODING.md). Most rules are enforced by tools, so CI tells you before
+See [docs/CODING.md](../docs/CODING.md). Most rules are enforced by tools, so CI tells you before
 a reviewer does.
 
 ## Versioning
