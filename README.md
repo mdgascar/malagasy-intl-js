@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/mdgascar/.github/main/profile/assets/mark.png" alt="md.gascar" width="72"></p>
+
 # malagasy-intl-js
 
 Small, dependency-free JavaScript helpers for Malagasy data, number words, phone numbers,
