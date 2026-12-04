@@ -47,8 +47,8 @@ Every writing function (`formatDate`, `monthName`, `weekdayName`, `spellTime`, `
 
 Node.js 22.18 or later (tested on 22, 24 and 26), Bun, Deno, or a browser with ES2022 (Chrome
 and Edge 94+, Firefox 93+, Safari 16.4+). ESM and CommonJS. Full list:
-[Supported versions](https://mdgascar.github.io/malagasy-intl-docs/docs/supported-versions/).
+[Supported versions](https://mdgascar.github.io/malagasy-docs/docs/supported-versions/).
 
 Rules, sources and recorded decisions: [spec/date](https://github.com/mdgascar/malagasy-intl-spec/blob/dev/modules/date-time/README.md).
 
-Docs, API reference and a live playground: [mdgascar.github.io/malagasy-intl-docs/docs/date/](https://mdgascar.github.io/malagasy-intl-docs/docs/date/).
+Docs, API reference and a live playground: [mdgascar.github.io/malagasy-docs/docs/date-time/](https://mdgascar.github.io/malagasy-docs/docs/date-time/).
